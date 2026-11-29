@@ -26,11 +26,12 @@
    unmount. */
 #app-root.stream-view {
   width: 100%;
+  min-width: 0;
   max-width: var(--workspace-content-max, 1800px);
   margin-inline: auto;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  grid-template-columns: 100%;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
   background: var(--bg);
@@ -41,6 +42,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-4, 16px);
+  min-width: 0;
   padding: 18px var(--space-5, 24px);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -235,6 +237,7 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
+  min-width: 0;
   padding: 12px var(--space-5, 24px);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
@@ -320,18 +323,19 @@
 /* ── 3. Table ─────────────────────────────────────────────────────── */
 #app-root .stream-table {
   overflow: auto;
+  min-width: 0;
   min-height: 0;
 }
 /* One track definition, two consumers — the sticky header and every row.
    Kept in a custom property so the narrow breakpoint retunes both at once
    and they can never drift apart. */
 #app-root .stream-table {
-  /* 112+84+140+130+88+110 fixed/min track widths, +48px of side padding.
+  /* 112+84+140+130+88+110 fixed/min track widths + action CTA + 48px padding.
      TIME is wider than a clock reading needs because a payload from the
      server's replay buffer can be from another day, and index.js prints
      "DD.MM HH:MM:SS" for those rather than a bare time that would read as
      "just now". Ellipsising the date would defeat the point of showing it. */
-  --stream-cols: 112px 84px minmax(140px, 1fr) 130px 88px 110px;
+  --stream-cols: 112px 84px minmax(140px, 1fr) 130px 88px 110px max-content;
   --stream-min: 712px;
 }
 #app-root .stream-thead,
@@ -361,6 +365,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-right: var(--space-2, 8px);
+}
+#app-root .stream-thead [data-col='action'] {
+  padding-right: 0;
 }
 
 #app-root .stream-row {
@@ -475,6 +482,9 @@
   font-weight: 600;
   color: var(--text-dim);
 }
+#app-root .stream-cell--findings[data-threat='1'] {
+  overflow: visible;
+}
 #app-root .stream-cell--findings[data-sev='ok'] {
   color: var(--success);
 }
@@ -487,6 +497,61 @@
 #app-root .stream-cell--findings[data-sev='pending'],
 #app-root .stream-cell--findings[data-sev='unknown'] {
   font-weight: 400;
+}
+
+#app-root .stream-threat-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-chip);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--badge-danger-ink, var(--danger));
+  font-family: var(--font-body);
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+[data-theme='dark'] #app-root .stream-threat-badge {
+  border-color: rgba(248, 113, 113, 0.36);
+  background: rgba(248, 113, 113, 0.16);
+}
+
+#app-root .stream-cell--action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 0;
+  overflow: visible;
+}
+#app-root .stream-row__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+#app-root .stream-row__cta::after {
+  content: '→';
+  font-family: var(--font-mono);
+}
+#app-root .stream-row:not(:disabled):hover .stream-row__cta,
+#app-root .stream-row:not(:disabled):focus-visible .stream-row__cta {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 #app-root .stream-empty {
@@ -506,7 +571,7 @@
    columns rather than clipping FINDINGS off the right edge. */
 @media (max-width: 1180px) {
   #app-root .stream-table {
-    --stream-cols: 102px 60px minmax(120px, 1fr) 108px 74px 96px;
+    --stream-cols: 102px 60px minmax(120px, 1fr) 108px 74px 96px max-content;
     --stream-min: 592px;
   }
   #app-root .stream-head,
@@ -518,20 +583,63 @@
   }
 }
 
-/* Phones get a compact two-line row instead of a six-column table that must
-   be discovered by horizontal swiping. The first line keeps the decision
-   fields visible together (time, source, findings); the second carries the
-   compact metadata (kind, format, size). Wider layouts retain the shared
-   six-track table above unchanged. */
+/* Phones get a compact stacked row instead of a horizontal-scrolling table.
+   The first line keeps the decision fields visible together (time, source,
+   findings); the second carries the compact metadata (kind, format, size);
+   and the Inspector action badge sits cleanly on the third track below. */
 @media (max-width: 600px) {
+  #app-root .stream-head {
+    flex-wrap: wrap;
+    gap: var(--space-3, 12px);
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  #app-root .stream-head__text,
+  #app-root .stream-head__actions {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  #app-root .stream-head__actions {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  #app-root .stream-state {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  #app-root .stream-state__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #app-root .stream-freeze,
+  #app-root .stream-reconnect {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+  #app-root .stream-filters {
+    flex-wrap: wrap;
+    row-gap: var(--space-2, 8px);
+  }
+  #app-root .stream-chip {
+    min-height: 34px;
+    padding: 5px 11px;
+    display: inline-flex;
+    align-items: center;
+  }
   #app-root .stream-table {
     --stream-cols: 112px minmax(0, 1fr) max-content;
     --stream-min: 0px;
     overflow-x: hidden;
   }
+  #app-root .stream-rows {
+    min-width: 0;
+    width: 100%;
+  }
   #app-root .stream-thead {
     grid-template-areas: 'time source findings';
     column-gap: var(--space-2, 8px);
+    max-width: 100%;
     padding-top: 8px;
     padding-bottom: 8px;
   }
@@ -548,7 +656,8 @@
   }
   #app-root .stream-thead [data-col='kind'],
   #app-root .stream-thead [data-col='format'],
-  #app-root .stream-thead [data-col='size'] {
+  #app-root .stream-thead [data-col='size'],
+  #app-root .stream-thead [data-col='action'] {
     display: none;
   }
   #app-root .stream-row {
@@ -556,7 +665,8 @@
       'time source findings'
       'kind format size';
     column-gap: var(--space-2, 8px);
-    row-gap: 3px;
+    row-gap: 4px;
+    max-width: 100%;
     padding-top: 10px;
     padding-bottom: 10px;
   }
@@ -585,6 +695,16 @@
     grid-area: size;
     justify-self: end;
     text-align: right;
+  }
+  #app-root .stream-cell--action {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: end;
+    padding-top: 2px;
+  }
+  #app-root .stream-row__cta {
+    min-height: 32px;
+    padding: 5px 12px;
   }
   #app-root .stream-row[data-replay='1']::before {
     top: 20px;

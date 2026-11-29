@@ -207,6 +207,11 @@
         en: 'clean',
         ru: 'чисто',
       },
+      'stream.findings.threat': {
+        uk: 'загроза',
+        en: 'threat',
+        ru: 'угроза',
+      },
       // uk/ru need agreement here: 1 блокує, 2–4/5+ блокують.
       'stream.findings.blocking.one': {
         uk: '{count} блокує',
@@ -260,6 +265,11 @@
       },
 
       // ── row affordance ───────────────────────────────────
+      'stream.row.inspect': {
+        uk: 'В Інспектор',
+        en: 'Inspect',
+        ru: 'В Инспектор',
+      },
       'stream.row.open': {
         uk: 'Відкрити в Inspector',
         en: 'Open in the Inspector',
