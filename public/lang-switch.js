@@ -271,6 +271,37 @@
     applyThemeTooltipI18n();
   }
 
+  function hasSignedInSession() {
+    try {
+      const s = window.ktSession || window.OrtbtoolsSession;
+      if (!s) return false;
+      const user = typeof s.getUser === 'function' ? s.getUser() : s.user;
+      return !!user;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function persistLocalePreference(lang, opts) {
+    // Only POST when a signed-in user session exists; anonymous visitors
+    // persist via cookie + localStorage without triggering 401 noise.
+    if (!hasSignedInSession()) return;
+    try {
+      const fetchOpts = {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ locale: lang }),
+      };
+      if (opts && opts.keepalive) fetchOpts.keepalive = true;
+      fetch('/api/auth/preferences', fetchOpts).catch(() => {
+        /* non-fatal — cookie + localStorage already carried the choice */
+      });
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
   async function switchLang(targetUrl, opts) {
     const push = !(opts && opts.push === false);
 
@@ -344,18 +375,8 @@
       } catch (_) {
         /* ignore */
       }
-      // Best-effort POST so cross-device preference updates.
-      try {
-        fetch('/api/auth/preferences', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ locale: newLangFromUrl }),
-          keepalive: true,
-        }).catch(() => {});
-      } catch (_) {
-        /* ignore */
-      }
+      // Best-effort POST so cross-device preference updates for signed-in users.
+      persistLocalePreference(newLangFromUrl, { keepalive: true });
       // Snapshot textarea content so the inspector module can restore it
       // after kt:inspector-ready (same pattern as the old hard-nav branch).
       try {
@@ -418,17 +439,9 @@
       } catch (_) {
         /* cookie disabled — anon browser stays on URL/localStorage */
       }
-      // Best-effort POST. Auth-gated on the server (401 if anon) — we
-      // don't block the lang swap on the result. Network failure is
-      // also fine: cookie + localStorage already carried the choice.
-      fetch('/api/auth/preferences', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ locale: newLang }),
-      }).catch(() => {
-        /* non-fatal — anon or network blip */
-      });
+      // Best-effort POST for signed-in users (cross-device sync). Anonymous
+      // users skip this call so lang switches never emit 401 console errors.
+      persistLocalePreference(newLang);
 
       if (push) history.pushState({ lang: newLang }, '', targetUrl);
 

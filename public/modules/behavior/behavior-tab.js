@@ -33,6 +33,165 @@
   let _pendingTimer = null;
   let _lastEventCount = -1;
   let _renderGeneration = 0;
+  let _updatingBadges = false;
+  let _lastDangerCount = 0;
+  let _lastLocale = '';
+  let _observedBehaviorBadge = null;
+  let _observedVerdict = null;
+
+  const BADGE_SEVERITY_CLASSES = ['danger', 'warn', 'info', 'ok', 'sev-danger', 'sev-warning'];
+
+  function classifyFindingSeverity(finding) {
+    const raw = String((finding && (finding.level || finding.severity)) || '').toLowerCase();
+    if (
+      raw === 'error' ||
+      raw === 'danger' ||
+      raw === 'crit' ||
+      raw === 'critical' ||
+      raw === 'high'
+    ) {
+      return 'danger';
+    }
+    if (raw === 'warning' || raw === 'warn' || raw === 'medium') {
+      return 'warning';
+    }
+    const id = String((finding && finding.id) || '');
+    if (id.indexOf('behavior.malicious.') === 0 && raw !== 'info') {
+      return 'danger';
+    }
+    return 'info';
+  }
+
+  function applyBadgeState(el, text, severity, dataSeverity) {
+    if (!el) return;
+    for (let i = 0; i < BADGE_SEVERITY_CLASSES.length; i++) {
+      el.classList.remove(BADGE_SEVERITY_CLASSES[i]);
+    }
+    const str = text == null ? '' : String(text).trim();
+    if (!str || str === '0') {
+      el.textContent = '';
+      el.hidden = true;
+      if (el.dataset) delete el.dataset.severity;
+      return;
+    }
+    el.textContent = str;
+    el.hidden = false;
+    if (severity === 'danger') {
+      el.classList.add('danger', 'sev-danger');
+    } else if (severity === 'warning') {
+      el.classList.add('warn', 'sev-warning');
+    } else if (severity === 'info') {
+      el.classList.add('info');
+    }
+    if (el.dataset) {
+      if (dataSeverity) el.dataset.severity = dataSeverity;
+      else delete el.dataset.severity;
+    }
+  }
+
+  function verdictThreatText(dangerCount, locale) {
+    const loc = String(locale || '').toLowerCase();
+    if (loc === 'uk') {
+      return 'Виявлено загрозу поведінки (' + dangerCount + ') — див. Ще → поведінка';
+    }
+    if (loc === 'ru') {
+      return 'Обнаружена угроза поведения (' + dangerCount + ') — см. Ещё → поведение';
+    }
+    return 'Behavior threat detected (' + dangerCount + ') — see More → behavior';
+  }
+
+  function updateVerdictThreat(dangerCount, locale) {
+    const verdict = document.getElementById('verdict');
+    const detail = document.getElementById('verdictDetail');
+    if (detail) {
+      const existing = detail.querySelectorAll('.verdict-behavior-alert');
+      for (let i = 0; i < existing.length; i++) existing[i].remove();
+    }
+    if (!verdict) return;
+    if (dangerCount > 0 && !verdict.hidden) {
+      verdict.dataset.behaviorThreat = '1';
+      if (detail) {
+        const alertEl = document.createElement('span');
+        alertEl.className = 'verdict-behavior-alert';
+        alertEl.textContent = verdictThreatText(dangerCount, locale);
+        detail.appendChild(alertEl);
+        detail.hidden = false;
+      }
+    } else {
+      delete verdict.dataset.behaviorThreat;
+    }
+  }
+
+  function updateBehaviorIndicators(findings, eventCount, opts) {
+    const list = Array.isArray(findings) ? findings : [];
+    let dangerCount = 0;
+    let warningCount = 0;
+    let infoCount = 0;
+    for (let i = 0; i < list.length; i++) {
+      const sev = classifyFindingSeverity(list[i]);
+      if (sev === 'danger') dangerCount++;
+      else if (sev === 'warning') warningCount++;
+      else infoCount++;
+    }
+    const alertCount = dangerCount + warningCount;
+    const worstSev =
+      dangerCount > 0 ? 'danger' : warningCount > 0 ? 'warning' : infoCount > 0 ? 'info' : '';
+    const dataSev = dangerCount > 0 ? 'error' : warningCount > 0 ? 'warning' : '';
+    const locale = (opts && opts.locale) || _lastLocale;
+
+    _lastDangerCount = dangerCount;
+    if (opts && opts.locale) _lastLocale = opts.locale;
+
+    _updatingBadges = true;
+    try {
+      const behaviorBadge = document.getElementById('behaviorBadge');
+      const moreBadge = document.getElementById('moreTabsBadge');
+      if (list.length > 0) {
+        applyBadgeState(behaviorBadge, list.length, worstSev, dataSev);
+      } else if (eventCount > 0) {
+        applyBadgeState(behaviorBadge, eventCount, '', '');
+      } else {
+        applyBadgeState(behaviorBadge, '', '', '');
+      }
+      if (alertCount > 0) {
+        applyBadgeState(moreBadge, alertCount, worstSev, dataSev);
+      } else {
+        applyBadgeState(moreBadge, '', '', '');
+      }
+      updateVerdictThreat(dangerCount, locale);
+    } finally {
+      _updatingBadges = false;
+    }
+  }
+
+  function ensureLifecycleObservers() {
+    if (typeof MutationObserver !== 'function') return;
+    const behaviorBadge = document.getElementById('behaviorBadge');
+    if (behaviorBadge && behaviorBadge !== _observedBehaviorBadge) {
+      _observedBehaviorBadge = behaviorBadge;
+      const badgeObs = new MutationObserver(function () {
+        if (_updatingBadges) return;
+        if (behaviorBadge.hidden && !String(behaviorBadge.textContent || '').trim()) {
+          _lastDangerCount = 0;
+          applyBadgeState(document.getElementById('moreTabsBadge'), '', '', '');
+          updateVerdictThreat(0, '');
+        }
+      });
+      badgeObs.observe(behaviorBadge, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    const verdict = document.getElementById('verdict');
+    if (verdict && verdict !== _observedVerdict) {
+      _observedVerdict = verdict;
+      const verdictObs = new MutationObserver(function () {
+        if (verdict.hidden) {
+          updateVerdictThreat(0, '');
+        } else if (_lastDangerCount > 0) {
+          updateVerdictThreat(_lastDangerCount, _lastLocale);
+        }
+      });
+      verdictObs.observe(verdict, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
 
   function escapeHtml(s) {
     return String(s == null ? '' : s)
@@ -223,6 +382,7 @@
   function render(container, allEvents, opts) {
     if (!container) return;
     opts = opts || {};
+    ensureLifecycleObservers();
     const generation = ++_renderGeneration;
     const events = (allEvents || []).filter(function (e) {
       return e && e.kind !== 'probe_ready';
@@ -245,12 +405,15 @@
       container.innerHTML =
         '<div class="empty-hint">' + escapeHtml(opts.emptyMessage || '') + '</div>';
       _lastEventCount = 0;
+      updateBehaviorIndicators([], 0, opts);
       if (!admB64) {
         if (_pendingTimer) clearTimeout(_pendingTimer);
         _pendingTimer = null;
         return;
       }
     } else {
+      // Clear stale alert indicators synchronously while fresh analysis runs.
+      updateBehaviorIndicators([], events.length, opts);
       // Fast path: render timeline first, before the fetch resolves.
       paint(container, [], events, opts);
     }
@@ -271,6 +434,7 @@
         if (generation !== _renderGeneration) return;
         if ((Number(current.creative_revision) || 0) !== creativeRevision) return;
         const findings = data.findings || [];
+        updateBehaviorIndicators(findings, events.length, opts);
         if (!findings.length && !events.length) {
           container.innerHTML =
             '<div class="empty-hint">' + escapeHtml(opts.emptyMessage || '') + '</div>';
