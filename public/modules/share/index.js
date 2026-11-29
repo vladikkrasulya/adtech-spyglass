@@ -460,7 +460,9 @@
     const scoreEl = pillEl.querySelector('.quality-score');
     const statusEl = pillEl.querySelector('.quality-status');
     const num =
-      rawScore != null && rawScore !== '' ? normText(rawScore) : normText(scoreEl && scoreEl.textContent);
+      rawScore != null && rawScore !== ''
+        ? normText(rawScore)
+        : normText(scoreEl && scoreEl.textContent);
     const status = normText(statusEl && statusEl.textContent);
     if (num && status) return num + '/100 ' + status;
     if (num) return num + '/100';
@@ -498,12 +500,15 @@
     const out = [];
     for (let i = 0; i < nodes.length; i++) {
       const item = nodes[i];
-      const pathEl = item.querySelector('.finding-path-text') || item.querySelector('.finding-path');
+      const pathEl =
+        item.querySelector('.finding-path-text') || item.querySelector('.finding-path');
       const codeEl = item.querySelector('.finding-code');
       out.push({
         severity: readFindingSeverity(item),
         title: readFindingTitle(item),
-        path: normText((pathEl && pathEl.textContent) || (item.dataset && item.dataset.findingPath)),
+        path: normText(
+          (pathEl && pathEl.textContent) || (item.dataset && item.dataset.findingPath),
+        ),
         code: normText((codeEl && codeEl.textContent) || (item.dataset && item.dataset.findingId)),
       });
     }

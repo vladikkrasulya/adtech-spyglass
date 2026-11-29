@@ -46,16 +46,16 @@ test('escaped-json: multi-line raw backslash-escaped JSON with nested quotes', (
 
 test('curl: -d with single-quoted JSON body', () => {
   const raw =
-    "curl -X POST https://dsp.example/bid -H 'Content-Type: application/json' -d '{\"id\":\"1\",\"imp\":[{\"id\":\"1\"}]}'";
+    'curl -X POST https://dsp.example/bid -H \'Content-Type: application/json\' -d \'{"id":"1","imp":[{"id":"1"}]}\'';
   const res = extractSmartPayload(raw);
   assert.ok(res);
   assert.equal(res.extractedFrom, 'curl');
   assert.deepEqual(JSON.parse(res.text), { id: '1', imp: [{ id: '1' }] });
 });
 
-test('curl: --data-raw, --data, --data-binary, --data-ascii, double-quoted, and $\'...\'', () => {
+test("curl: --data-raw, --data, --data-binary, --data-ascii, double-quoted, and $'...'", () => {
   const dataRaw =
-    "curl 'https://dsp.example/bid' \\\n  -H 'Content-Type: application/json' \\\n  --data-raw '{\"id\":\"raw-1\",\"imp\":[]}'";
+    'curl \'https://dsp.example/bid\' \\\n  -H \'Content-Type: application/json\' \\\n  --data-raw \'{"id":"raw-1","imp":[]}\'';
   const resRaw = extractSmartPayload(dataRaw);
   assert.ok(resRaw);
   assert.equal(resRaw.extractedFrom, 'curl');
@@ -68,7 +68,7 @@ test('curl: --data-raw, --data, --data-binary, --data-ascii, double-quoted, and 
   assert.deepEqual(JSON.parse(resDq.text), { id: 'dq-1', imp: [] });
 
   const ansiC =
-    "curl --data-binary $'{\\n  \"id\": \"ansi-1\",\\n  \"note\": \"it\\'s\\\\nok\"\\n}' https://dsp.example/bid";
+    'curl --data-binary $\'{\\n  "id": "ansi-1",\\n  "note": "it\\\'s\\\\nok"\\n}\' https://dsp.example/bid';
   const resAnsi = extractSmartPayload(ansiC);
   assert.ok(resAnsi);
   assert.equal(resAnsi.extractedFrom, 'curl');

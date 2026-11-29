@@ -47,7 +47,10 @@ test('EN report formats heading, score, detail, findings, and footer link', asyn
   );
   assert.match(md, /^2 blockers · 1 to fix · Analyzed 14:22$/m);
   assert.match(md, /^#### Findings$/m);
-  assert.match(md, /^- \*\*\[ERROR\]\*\* Missing required imp array \(`imp`\) · `REQ_IMP_MISSING`$/m);
+  assert.match(
+    md,
+    /^- \*\*\[ERROR\]\*\* Missing required imp array \(`imp`\) · `REQ_IMP_MISSING`$/m,
+  );
   assert.match(md, /^- \*\*\[WARN\]\*\* tmax is above recommended threshold \(`tmax`\)$/m);
   assert.match(md, /^- \*\*\[INFO\]\*\* OpenRTB 2\.6 detected$/m);
   assert.match(md, /^- \*\*\[INFO\]\*\* Unmapped vendor field ext\.foo \(`ext\.foo`\)$/m);
@@ -74,7 +77,10 @@ test('UK report formats cleanly in Ukrainian without surzhyk', async () => {
 
   assert.match(md, /^### ortbtools v1\.25\.0 — Є 1 блокер \(52\/100 Критично\)/m);
   assert.match(md, /^#### Знахідки$/m);
-  assert.match(md, /^- \*\*\[ERROR\]\*\* Відсутнє обовʼязкове поле imp\[0\]\.id \(`imp\[0\]\.id`\)$/m);
+  assert.match(
+    md,
+    /^- \*\*\[ERROR\]\*\* Відсутнє обовʼязкове поле imp\[0\]\.id \(`imp\[0\]\.id`\)$/m,
+  );
   assert.match(md, /\[Відкрити в ortbtools\]\(https:\/\/ortbtools\.com\/uk\/inspector\)$/);
 });
 
