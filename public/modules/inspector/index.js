@@ -102,16 +102,12 @@ export function setupWorkbenchPolish(root, ctx) {
   const tValidation = document.getElementById('tValidation');
 
   // ── 1. Confirmed-action flash ────────────────────────────────────────
+  // Pure class toggle (no innerHTML/style mutation) so we never race with
+  // ortbtools.app.js's own icon status flash on copy-text / format-json.
   const confirmTimers = new Map();
-  const CLEAN_CHECK =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-mark" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
   function restoreConfirmButton(btn) {
     btn.classList.remove('is-confirmed');
-    const check = btn.querySelector('.check-mark');
-    if (check) check.remove();
-    const origSvg = btn.querySelector('svg:not(.check-mark)');
-    if (origSvg && origSvg.style.display === 'none') origSvg.style.display = '';
   }
 
   ctx.addCleanup(() => {
@@ -132,18 +128,6 @@ export function setupWorkbenchPolish(root, ctx) {
     }
 
     btn.classList.add('is-confirmed');
-
-    const isPayloadIconBtn =
-      Boolean(btn.closest('.workbench-payload')) && btn.classList.contains('btn-icon');
-    if (isPayloadIconBtn) {
-      const origSvg = btn.querySelector('svg:not(.check-mark)');
-      if (origSvg) {
-        origSvg.style.display = 'none';
-      }
-      if (!btn.querySelector('.check-mark')) {
-        btn.insertAdjacentHTML('beforeend', CLEAN_CHECK);
-      }
-    }
 
     const timerId = setTimeout(() => {
       confirmTimers.delete(btn);
