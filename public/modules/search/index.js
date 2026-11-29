@@ -279,15 +279,24 @@ async function loadIndex() {
     if (results[2].status === 'fulfilled') {
       const raw = results[2].value;
       const list = Array.isArray(raw) ? raw : raw.findings || raw.items || [];
-      list.forEach((f) =>
+      list.forEach((f) => {
+        const cleanedMessage = cleanFindingText(f.message || '');
+        if (isRawI18nKey(cleanedMessage)) return;
+        const { title, description } = splitFindingText(cleanedMessage);
+        const rawTitle = cleanFindingText(f.title || f.label || '');
+        const resolvedTitle =
+          rawTitle && !isRawI18nKey(rawTitle) ? rawTitle : title || formatRawKeyTitle(f.id || '');
+        if (!resolvedTitle) return;
         items.push({
           type: 'finding',
           id: f.id || '',
           severity: f.severity || 'info',
-          message: f.message || '',
+          title: resolvedTitle,
+          description,
+          message: cleanedMessage,
           specRef: f.specRef || f.spec_ref || '',
-        }),
-      );
+        });
+      });
     } else {
       console.warn('[search] findings fetch failed:', results[2].reason);
     }
@@ -338,6 +347,55 @@ function pickStrFrom(val, lang) {
   if (!val) return '';
   if (typeof val === 'string') return val;
   return val[lang] || val.en || Object.values(val)[0] || '';
+}
+
+const RAW_I18N_KEY_RE = /^[a-z0-9_]+(?:\.[a-z0-9_]+){2,}$/i;
+
+function isRawI18nKey(text) {
+  return typeof text === 'string' && RAW_I18N_KEY_RE.test(text.trim());
+}
+
+function formatRawKeyTitle(key) {
+  if (!key) return '';
+  const parts = String(key).trim().split('.');
+  const tail = parts[parts.length - 1].replace(/_/g, ' ');
+  const prefix = parts.slice(0, -1).join('.');
+  return prefix ? `${prefix}: ${tail}` : tail;
+}
+
+/** Replace raw message-template tokens (#{num}, {pos}, …) with readable
+ *  placeholders while leaving double-brace macros (${{macro}}) and JSON
+ *  snippets ({ua, ip, geo}) intact. */
+function cleanFindingText(text) {
+  if (!text) return '';
+  return String(text)
+    .replace(/#\{[a-zA-Z_][a-zA-Z0-9_]*\}/g, '#N')
+    .replace(/(\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})|\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, (m, dbl) =>
+      dbl ? dbl : '…',
+    )
+    .trim();
+}
+
+/** Split a cleaned finding message into a concise first-sentence title and
+ *  an optional trailing description without breaking abbreviations like e.g. */
+function splitFindingText(cleaned) {
+  if (!cleaned) return { title: '', description: '' };
+  const re = /[.!?]\s+/g;
+  let match;
+  while ((match = re.exec(cleaned)) !== null) {
+    const endIdx = match.index + 1;
+    if (endIdx < 15) continue;
+    const before = cleaned.slice(0, endIdx);
+    if (/\b(?:e\.g|i\.e|etc|vs|напр)\.$/.test(before)) continue;
+    const opens = (before.match(/\(/g) || []).length;
+    const closes = (before.match(/\)/g) || []).length;
+    if (opens > closes) continue;
+    const after = cleaned.slice(match.index + match[0].length).trim();
+    if (/^[A-ZА-ЯІЇЄҐ0-9"«]/.test(after)) {
+      return { title: before, description: after };
+    }
+  }
+  return { title: cleaned, description: '' };
 }
 
 // ── Search algorithm ─────────────────────────────────────────────
@@ -601,11 +659,17 @@ function renderDropdown(state, query, groups, idPrefix) {
     `;
     for (const item of group.items) {
       const url = buildUrl(item);
-      const primaryText = item.label || item.name || item.title || item.id || '';
-      const previewText = truncate(
-        item.description || item.note || item.summary || item.message || item.demonstrates || '',
-        80,
-      );
+      let primaryText = item.label || item.name || item.title || item.id || '';
+      if (isRawI18nKey(primaryText)) {
+        primaryText = item.message
+          ? cleanFindingText(item.message)
+          : formatRawKeyTitle(primaryText);
+      }
+      const rawPreview =
+        item.type === 'finding'
+          ? item.description || ''
+          : item.description || item.note || item.summary || item.message || item.demonstrates || '';
+      const previewText = rawPreview && rawPreview !== primaryText ? truncate(rawPreview, 80) : '';
       const bClass = badgeClass(item);
       const bText = badgeText(item);
       // tabindex="-1" was already here before F-07, but for the wrong
