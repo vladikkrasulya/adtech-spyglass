@@ -6500,3 +6500,89 @@ body:has(.app-footer) .toast-container {
     transition: none;
   }
 }
+
+/* ── Behavior threat surfacing on More toggle, badges, and verdict ─────── */
+.tab-btn .tab-badge.sev-danger,
+.tab-badge.sev-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 1px #dc2626;
+}
+[data-theme='dark'] .tab-btn .tab-badge.sev-danger,
+[data-theme='dark'] .tab-badge.sev-danger {
+  background: #b91c1c;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px #b91c1c;
+}
+.tab-btn .tab-badge.sev-warning,
+.tab-badge.sev-warning {
+  background: var(--warning);
+  color: var(--surface-ink);
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 1px var(--warning);
+}
+.tab-more:has(.tab-badge.sev-danger) > summary.tab-more-toggle {
+  border-color: #dc2626;
+  color: var(--text);
+  font-weight: 600;
+}
+[data-theme='dark'] .tab-more:has(.tab-badge.sev-danger) > summary.tab-more-toggle {
+  border-color: var(--danger);
+}
+.tab-more:has(.tab-badge.sev-warning) > summary.tab-more-toggle {
+  border-color: var(--warning);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.verdict[data-behavior-threat='1'] {
+  border-left: 3px solid #dc2626;
+}
+[data-theme='dark'] .verdict[data-behavior-threat='1'] {
+  border-left-color: var(--danger);
+}
+.verdict-behavior-alert {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: var(--r-chip, 3px);
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  color: #991b1b;
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  line-height: 1.4;
+}
+[data-theme='dark'] .verdict-behavior-alert {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+/* ── Narrow/mobile empty-state CTA spacing ────────────────────────────── */
+@media (max-width: 760px) {
+  .workbench-payload:has(#cardReq.is-shown:not(.has-content)) {
+    max-height: none;
+  }
+  #cardReq:not(.has-content) .json-editor {
+    min-height: 260px;
+  }
+  #cardReq:not(.has-content) .json-input {
+    padding-bottom: 108px;
+  }
+  .editor-empty-cta {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+@media (max-width: 420px) {
+  #cardReq:not(.has-content) .json-editor {
+    min-height: 290px;
+  }
+  #cardReq:not(.has-content) .json-input {
+    padding-bottom: 132px;
+  }
+}
