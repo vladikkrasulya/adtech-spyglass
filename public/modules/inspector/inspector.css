@@ -6499,6 +6499,9 @@ body:has(.app-footer) .toast-container {
   .findings-filter-chip {
     transition: none;
   }
+  .verdict-behavior-alert {
+    transition: none;
+  }
 }
 
 /* ── Behavior threat surfacing on More toggle, badges, and verdict ─────── */
@@ -6553,14 +6556,36 @@ body:has(.app-footer) .toast-container {
   background: rgba(220, 38, 38, 0.08);
   border: 1px solid rgba(220, 38, 38, 0.28);
   color: #991b1b;
+  font-family: inherit;
   font-size: var(--fs-mono);
   font-weight: 600;
   line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+.verdict-behavior-alert:hover {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+.verdict-behavior-alert:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
 }
 [data-theme='dark'] .verdict-behavior-alert {
   background: rgba(248, 113, 113, 0.14);
   border-color: rgba(248, 113, 113, 0.35);
   color: #fecaca;
+}
+[data-theme='dark'] .verdict-behavior-alert:hover {
+  background: rgba(248, 113, 113, 0.22);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+[data-theme='dark'] .verdict-behavior-alert:focus-visible {
+  outline-color: var(--danger, #f87171);
 }
 
 /* ── Narrow/mobile empty-state CTA spacing ──────────────────────────────

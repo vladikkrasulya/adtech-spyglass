@@ -89,8 +89,28 @@
     }
   }
 
+  function resolveLocale(locale) {
+    const raw = String(
+      locale ||
+        _lastLocale ||
+        (typeof document !== 'undefined' &&
+          document.documentElement &&
+          document.documentElement.lang) ||
+        '',
+    ).toLowerCase();
+    if (raw.indexOf('uk') === 0) return 'uk';
+    if (raw.indexOf('ru') === 0) return 'ru';
+    return 'en';
+  }
+
+  function criticalQualityLabel(locale) {
+    const loc = resolveLocale(locale);
+    if (loc === 'uk' || loc === 'ru') return 'КРИТИЧНО';
+    return 'CRITICAL';
+  }
+
   function verdictThreatText(dangerCount, locale) {
-    const loc = String(locale || '').toLowerCase();
+    const loc = resolveLocale(locale);
     if (loc === 'uk') {
       return 'Виявлено загрозу поведінки (' + dangerCount + ') — див. Ще → поведінка';
     }
@@ -100,6 +120,128 @@
     return 'Behavior threat detected (' + dangerCount + ') — see More → behavior';
   }
 
+  function bindVerdictAlertAction(alertEl) {
+    if (!alertEl || (alertEl.dataset && alertEl.dataset.bound === '1')) return;
+    if (alertEl.dataset) alertEl.dataset.bound = '1';
+    alertEl.addEventListener('click', function () {
+      const more = document.querySelector('.tab-more');
+      const behaviorBtn = document.querySelector(
+        '[data-action="switch-tab"][data-target="tBehavior"]',
+      );
+      if (behaviorBtn) {
+        if (more && !more.open) more.open = true;
+        behaviorBtn.click();
+      }
+      const panel = document.getElementById('tBehavior');
+      if (panel && typeof panel.scrollIntoView === 'function') {
+        let smooth = true;
+        try {
+          smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (_e) {
+          /* no matchMedia — default to smooth */
+        }
+        try {
+          panel.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest' });
+        } catch (_e) {
+          panel.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    });
+  }
+
+  const QUALITY_TIER_CLASSES = [
+    'q-excellent',
+    'q-good',
+    'q-needs-attention',
+    'q-critical',
+    'quality-excellent',
+    'quality-good',
+    'quality-warn',
+    'quality-warning',
+    'quality-critical',
+  ];
+
+  function getAnalysisQualityPill() {
+    const strip = document.getElementById('analysisStrip');
+    return strip ? strip.querySelector('.analysis-strip-quality .quality-pill') : null;
+  }
+
+  function applyQualityBehaviorCap(locale) {
+    const pill = getAnalysisQualityPill();
+    if (!pill) return;
+    const scoreEl = pill.querySelector('.quality-score');
+    const statusEl = pill.querySelector('.quality-status');
+    if (pill.dataset.behaviorCapped !== '1') {
+      pill.dataset.origClass = pill.className;
+      pill.dataset.origText = pill.textContent;
+      pill.dataset.origScore =
+        pill.dataset.score !== undefined
+          ? pill.dataset.score
+          : scoreEl
+            ? scoreEl.textContent.trim()
+            : '';
+      pill.dataset.origStatus = statusEl ? statusEl.textContent : '';
+      pill.dataset.origTitle = pill.getAttribute('title') || '';
+    }
+    const rawScore = pill.dataset.origScore || pill.textContent.trim();
+    const numScore = Number(rawScore);
+    const parsedScore =
+      Number.isFinite(numScore) && rawScore !== '' ? numScore : parseInt(rawScore, 10);
+    const capped = Math.min(Number.isFinite(parsedScore) ? parsedScore : 0, 25);
+
+    for (let i = 0; i < QUALITY_TIER_CLASSES.length; i++) {
+      pill.classList.remove(QUALITY_TIER_CLASSES[i]);
+    }
+    pill.classList.add('q-critical');
+    pill.dataset.score = String(capped);
+    pill.dataset.behaviorCapped = '1';
+
+    const label = criticalQualityLabel(locale);
+    if (scoreEl && statusEl) {
+      // Replace .quality-score so any in-flight tickQuality() count-up
+      // animation in ortbtools.app.js writes to the detached node instead.
+      const freshScoreEl = document.createElement('span');
+      freshScoreEl.className = 'quality-score';
+      freshScoreEl.textContent = String(capped);
+      scoreEl.replaceWith(freshScoreEl);
+      statusEl.textContent = label;
+    } else {
+      pill.textContent = capped + '/100 ' + label;
+    }
+  }
+
+  function restoreQualityBehaviorCap() {
+    const pill = getAnalysisQualityPill();
+    if (!pill || pill.dataset.behaviorCapped !== '1') return;
+    if (pill.dataset.origClass !== undefined) {
+      pill.className = pill.dataset.origClass;
+    }
+    if (pill.dataset.origScore) {
+      pill.dataset.score = pill.dataset.origScore;
+    } else {
+      delete pill.dataset.score;
+    }
+    if (pill.dataset.origTitle) {
+      pill.setAttribute('title', pill.dataset.origTitle);
+    } else {
+      pill.removeAttribute('title');
+    }
+    const scoreEl = pill.querySelector('.quality-score');
+    const statusEl = pill.querySelector('.quality-status');
+    if (scoreEl && statusEl && pill.dataset.origStatus !== undefined) {
+      scoreEl.textContent = pill.dataset.origScore || '0';
+      statusEl.textContent = pill.dataset.origStatus;
+    } else if (pill.dataset.origText !== undefined) {
+      pill.textContent = pill.dataset.origText;
+    }
+    delete pill.dataset.behaviorCapped;
+    delete pill.dataset.origClass;
+    delete pill.dataset.origText;
+    delete pill.dataset.origScore;
+    delete pill.dataset.origStatus;
+    delete pill.dataset.origTitle;
+  }
+
   function updateVerdictThreat(dangerCount, locale) {
     const verdict = document.getElementById('verdict');
     const detail = document.getElementById('verdictDetail');
@@ -107,18 +249,25 @@
       const existing = detail.querySelectorAll('.verdict-behavior-alert');
       for (let i = 0; i < existing.length; i++) existing[i].remove();
     }
-    if (!verdict) return;
+    if (!verdict) {
+      if (!(dangerCount > 0)) restoreQualityBehaviorCap();
+      return;
+    }
     if (dangerCount > 0 && !verdict.hidden) {
       verdict.dataset.behaviorThreat = '1';
       if (detail) {
-        const alertEl = document.createElement('span');
+        const alertEl = document.createElement('button');
+        alertEl.type = 'button';
         alertEl.className = 'verdict-behavior-alert';
         alertEl.textContent = verdictThreatText(dangerCount, locale);
+        bindVerdictAlertAction(alertEl);
         detail.appendChild(alertEl);
         detail.hidden = false;
       }
+      applyQualityBehaviorCap(locale);
     } else {
       delete verdict.dataset.behaviorThreat;
+      restoreQualityBehaviorCap();
     }
   }
 
