@@ -51,6 +51,13 @@ All notable changes to ortbtools are documented here. Format follows
 - `/.well-known/security.txt` (RFC 9116) added; `tests/api-hardening.test.js` fails once its `Expires` date has passed, as a renewal reminder.
 - Storage quotas. Anonymous share links (`POST /api/v1/gists`) are now capped globally (`ORTBTOOLS_GIST_MAX_TOTAL_BYTES`, default 256 MiB of live ciphertext, `507 gist_storage_full`) and per address (`ORTBTOOLS_GIST_IP_DAILY_BYTES`, default 24 MiB per rolling 24 h, `429 gist_quota_exceeded`). Each account's library is capped (`ORTBTOOLS_LIBRARY_MAX_SAMPLES`/`_PARTNERS`/`_CORPUS`/`_DIALECTS`/`_MAPPINGS`/`_BYTES`; `413 quota_exceeded`), partner name and notes are length-bounded, and library writes share a per-user limiter (`LIBRARY_WRITE_MAX_PER_WINDOW`, default 120/min, `429 rate_limited`).
 
+### v1.25.0 — smart paste, instant quick-start, threat scoring & Markdown reports (2026-11-29)
+
+- **Smart Paste (`smart-paste.js`, `inspector/index.js`)**: Automatically unwraps JSON payloads pasted as `curl` commands (`-d` / `--data-raw` / `--data-binary`), log lines with prefixes, or double-encoded / escaped JSON strings (`"{\"id\":...}"`), with a localized toast notification and full unit test coverage (`tests/smart-paste.test.js`).
+- **One-click Quick-Start auto-analyze (`inspector/index.js`)**: Clicking any empty-state quick-start sample chip now loads the fixture and triggers analysis automatically.
+- **Clickable behavior threat alert & score downgrade (`behavior-tab.js`, `inspector.css`)**: Turned `.verdict-behavior-alert` into an interactive button that jumps straight to `More → behavior` (`Ще → поведінка`) and caps the quality pill to `<= 25/100 CRITICAL` when malicious behavior findings are detected (restoring cleanly on Clear).
+- **Markdown Debug Report (`report-markdown.js`, `share/index.js`, `template.{en,uk,ru}.html`)**: Added a localized `copy report` (`скопіювати звіт` / `скопировать отчёт`) action inside the Share menu that copies a ready-to-paste Markdown summary (verdict, score, threat alert, top findings with JSONPath, and link) for Slack, Jira, or Telegram, with unit tests (`tests/report-markdown.test.js`).
+
 ### v1.24.1 — anonymous UX audit fixes (2026-11-29)
 
 - **Behavior threat visibility (`behavior-tab.js`, `inspector.css`, `template.{en,uk,ru}.html`)**: Surface malicious/warning behavior findings (such as `Frame-bust`) via a `#moreTabsBadge` alert on the `More` (`Ще`) tab toggle and a localized threat notice inside `#verdictDetail`. Fixed mobile/narrow-viewport overlap between `#emptyCtaReq` quick-start chips and the `#bidReq` placeholder.
