@@ -2,8 +2,8 @@
 
 :root {
   --kt-topbar-height: 52px;
-  --kt-topbar-bg: var(--bg, #f6f8fa);
-  --kt-topbar-border: var(--border, rgba(13, 23, 38, 0.08));
+  --kt-topbar-bg: var(--surface, #ffffff);
+  --kt-topbar-border: var(--border, rgba(13, 23, 38, 0.11));
 }
 
 .kt-topbar {

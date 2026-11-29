@@ -19,6 +19,7 @@
 }
 
 .kt-nav {
+  --kt-nav-bg: var(--surface, #ffffff);
   width: var(--kt-nav-width);
   flex-shrink: 0;
   background: var(--kt-nav-bg);
@@ -67,12 +68,12 @@
 }
 .kt-nav__group-label {
   padding: 6px 12px;
-  /* Mockup: 10px with 1.2px tracking — smaller and wider than the label it
-     heads, which is what lets a group title recede without disappearing. */
-  font-size: 10px;
+  /* 11px with 1.2px tracking — legible group title that recedes without disappearing. */
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   color: var(--text-dim, #5c6b82);
+  opacity: 0.9;
   text-transform: uppercase;
 }
 .kt-nav__list {
