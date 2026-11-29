@@ -668,7 +668,12 @@ function renderDropdown(state, query, groups, idPrefix) {
       const rawPreview =
         item.type === 'finding'
           ? item.description || ''
-          : item.description || item.note || item.summary || item.message || item.demonstrates || '';
+          : item.description ||
+            item.note ||
+            item.summary ||
+            item.message ||
+            item.demonstrates ||
+            '';
       const previewText = rawPreview && rawPreview !== primaryText ? truncate(rawPreview, 80) : '';
       const bClass = badgeClass(item);
       const bText = badgeText(item);
