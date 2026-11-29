@@ -51,6 +51,12 @@ All notable changes to ortbtools are documented here. Format follows
 - `/.well-known/security.txt` (RFC 9116) added; `tests/api-hardening.test.js` fails once its `Expires` date has passed, as a renewal reminder.
 - Storage quotas. Anonymous share links (`POST /api/v1/gists`) are now capped globally (`ORTBTOOLS_GIST_MAX_TOTAL_BYTES`, default 256 MiB of live ciphertext, `507 gist_storage_full`) and per address (`ORTBTOOLS_GIST_IP_DAILY_BYTES`, default 24 MiB per rolling 24 h, `429 gist_quota_exceeded`). Each account's library is capped (`ORTBTOOLS_LIBRARY_MAX_SAMPLES`/`_PARTNERS`/`_CORPUS`/`_DIALECTS`/`_MAPPINGS`/`_BYTES`; `413 quota_exceeded`), partner name and notes are length-bounded, and library writes share a per-user limiter (`LIBRARY_WRITE_MAX_PER_WINDOW`, default 120/min, `429 rate_limited`).
 
+### v1.24.0 — dark-theme hierarchy, inspector layout & C-4 micro-interactions (2026-11-29)
+
+- **Dark theme & global shell (`ortbtools-v2.css`, `nav.css`, `topbar.css`)**: Replaced near-identical dark surface shades with a clear elevation ladder (`--bg`, `--bg-2`, `--surface`, `--bg-elev`, `--bg-elev-2`), stronger borders, and improved secondary text contrast across all pages while keeping the vendored `design-system.css` untouched. Anchored the topbar on `--surface` and raised sidebar group labels to `11px`.
+- **Inspector layout (`inspector.css`)**: Fixed desktop `.workbench` / `.workbench-split` grid overflow so the open left drawer scrolls internally instead of clipping `.app-footer`, widened the open drawer column (`240–280px`), and separated payload/results panels with surface and border hierarchy.
+- **Workbench micro-interactions (`setupWorkbenchPolish`)**: Added per-button confirmed-action flash on toolbar icon buttons, relative-anchored `.is-dirty` indicator on `#analyzeBtn`, verdict fade-in and clean-badge pulse, bottom-left quick-start empty-state chips with working clipboard `paste-input` and `#reqCount` `MutationObserver` sync, and a localized (`en`/`uk`/`ru`) findings severity filter bar with full `ctx.signal` / `ctx.addCleanup` teardown.
+
 ### v1.23.0 — close the remaining product questions (2026-09-09)
 
 - Make logout and password-reset revocation survive failed SQLite deletion and process restarts. Private bounded recovery state fences uncertain starts; orderly shutdown drains authentication before checkpointing. Upgrading old sessions or restoring without trusted recovery state requires login again.

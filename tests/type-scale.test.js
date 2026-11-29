@@ -93,7 +93,8 @@ const BUDGET = {
   // and the three badge variants at 10px/11px. The vendored scale's nearest
   // step is 11px, which is the label size — a group title set the same size
   // as the items under it stops being a group title.
-  'modules/nav/nav.css': 4,
+  // Group label moved onto the 11px scale step for better dark-mode legibility.
+  'modules/nav/nav.css': 3,
   'modules/search/search.css': 6,
   // Was 9. The v2 rewrite of /live (mockup parity: one full-width table
   // instead of a feed + detail pane) rebuilt every rule in the file, and the

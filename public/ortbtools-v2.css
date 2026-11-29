@@ -65,11 +65,6 @@
   --border-strong: rgba(13, 23, 38, 0.22);
 }
 
-[data-theme='dark'] .kt-shell {
-  --border: rgba(233, 238, 247, 0.12);
-  --border-strong: rgba(233, 238, 247, 0.26);
-}
-
 /* ------------------------------------------------------------
    Warning, split into two roles.
 
@@ -213,9 +208,22 @@
   --bg: #f2f5f8;
 }
 
+/* Dark-mode surface ladder — vendored design-system.css spaces --bg (#0A111F),
+   --bg-2 (#0C1424), and --surface (#0E1626) only 2-4 hex steps apart, flattening
+   cards, rail, and topbar into the page canvas. Stepping #080E1A -> #0D1526 ->
+   #111B2E -> #162238 -> #1C2B46 separates every elevation tier while keeping
+   --syn-*, --sem-*, and --badge-* AA-safe (>= 4.5:1). */
 [data-theme='dark'],
 [data-theme='dark'] .kt-shell {
-  --bg: #0a111f;
+  --bg: #080e1a;
+  --bg-2: #0d1526;
+  --surface: #111b2e;
+  --bg-elev: #162238;
+  --bg-elev-2: #1c2b46;
+  --text-muted: #a3b5d0;
+  --text-dim: #95a7c4;
+  --border: rgba(226, 236, 250, 0.13);
+  --border-strong: rgba(226, 236, 250, 0.25);
 }
 
 /* ------------------------------------------------------------

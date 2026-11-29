@@ -79,6 +79,407 @@ async function fetchTemplate(lang, signal) {
   return html;
 }
 
+/* ============================================================
+   setupWorkbenchPolish(root, ctx) — Phase C-4 micro-interactions.
+   Implements five tactile / interactive features:
+     1. Confirmed-action flash on paste/format/copy buttons
+     2. Dirty-indicator dot on #analyzeBtn
+     3. Verdict fade-in + clean-badge pulse
+     4. Editor empty-state quick-start CTA overlay
+     5. Findings filter-bar with severity chips
+   All listeners use { signal: ctx.signal }; all timers/observers
+   are registered via ctx.addCleanup for safe teardown.
+   ============================================================ */
+export function setupWorkbenchPolish(root, ctx) {
+  const btnSelector =
+    '[data-action="paste-input"], [data-action="format-json"], [data-action="copy-text"]';
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const verdictEl = document.getElementById('verdict');
+  const cardReq = document.getElementById('cardReq');
+  const bidReq = document.getElementById('bidReq');
+  const bidRes = document.getElementById('bidRes');
+  const emptyCtaReq = document.getElementById('emptyCtaReq');
+  const tValidation = document.getElementById('tValidation');
+
+  // ── 1. Confirmed-action flash ────────────────────────────────────────
+  // Pure class toggle (no innerHTML/style mutation) so we never race with
+  // ortbtools.app.js's own icon status flash on copy-text / format-json.
+  const confirmTimers = new Map();
+
+  function restoreConfirmButton(btn) {
+    btn.classList.remove('is-confirmed');
+  }
+
+  ctx.addCleanup(() => {
+    for (const [btn, timerId] of confirmTimers) {
+      clearTimeout(timerId);
+      restoreConfirmButton(btn);
+    }
+    confirmTimers.clear();
+  });
+
+  function flashConfirm(btn) {
+    if (ctx.signal.aborted) return;
+
+    const existingTimer = confirmTimers.get(btn);
+    if (existingTimer !== undefined) {
+      clearTimeout(existingTimer);
+      confirmTimers.delete(btn);
+    }
+
+    btn.classList.add('is-confirmed');
+
+    const timerId = setTimeout(() => {
+      confirmTimers.delete(btn);
+      if (ctx.signal.aborted) return;
+      restoreConfirmButton(btn);
+    }, 1200);
+    confirmTimers.set(btn, timerId);
+  }
+
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (ctx.signal.aborted) return;
+      const target = e.target.closest(btnSelector);
+      if (!target) return;
+      flashConfirm(target);
+    },
+    { signal: ctx.signal },
+  );
+
+  // ── 2. Dirty indicator on #analyzeBtn ────────────────────────────────
+  function updateDirtyState() {
+    if (ctx.signal.aborted || !analyzeBtn) return;
+    const hasContent =
+      Boolean(bidReq && bidReq.value.trim().length > 0) ||
+      Boolean(bidRes && bidRes.value.trim().length > 0);
+    analyzeBtn.classList.toggle('is-dirty', hasContent);
+  }
+
+  updateDirtyState();
+
+  // Listen on both textareas for input & change
+  [bidReq, bidRes].forEach((el) => {
+    if (!el) return;
+    for (const evt of ['input', 'change']) {
+      el.addEventListener(
+        evt,
+        () => {
+          if (ctx.signal.aborted) return;
+          updateDirtyState();
+        },
+        { signal: ctx.signal },
+      );
+    }
+  });
+
+  // Remove dirty when analyze is clicked
+  if (analyzeBtn) {
+    analyzeBtn.addEventListener(
+      'click',
+      () => {
+        if (ctx.signal.aborted) return;
+        analyzeBtn.classList.remove('is-dirty');
+      },
+      { signal: ctx.signal },
+    );
+  }
+
+  // ── 3. Verdict fade-in + clean-badge pulse ───────────────────────────
+  let pulseTimerId = null;
+
+  function onVerdictChange() {
+    if (ctx.signal.aborted || !verdictEl) return;
+    if (verdictEl.hidden) return;
+    analyzeBtn?.classList.remove('is-dirty');
+    // Check for clean verdict and trigger one-shot pulse
+    if (verdictEl.dataset.verdict === 'clean') {
+      const badge = document.getElementById('verdictIcon');
+      if (badge) {
+        if (pulseTimerId !== null) {
+          clearTimeout(pulseTimerId);
+          pulseTimerId = null;
+        }
+        badge.classList.add('is-clean-pulse');
+        // Remove after animation completes so it can fire again
+        pulseTimerId = setTimeout(() => {
+          pulseTimerId = null;
+          if (ctx.signal.aborted) return;
+          badge.classList.remove('is-clean-pulse');
+        }, 520);
+      }
+    }
+  }
+
+  if (verdictEl) {
+    const verdictMo = new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.attributeName === 'hidden' || r.attributeName === 'data-verdict') {
+          onVerdictChange();
+          break;
+        }
+      }
+    });
+    verdictMo.observe(verdictEl, { attributes: true });
+    ctx.addCleanup(() => {
+      verdictMo.disconnect();
+      if (pulseTimerId !== null) {
+        clearTimeout(pulseTimerId);
+        pulseTimerId = null;
+      }
+      document.getElementById('verdictIcon')?.classList.remove('is-clean-pulse');
+    });
+  }
+
+  // ── 4. Editor empty-state CTA overlay + paste-input ──────────────────
+  function updateEmptyCta() {
+    if (ctx.signal.aborted || !emptyCtaReq) return;
+    const hasContent = Boolean(bidReq && bidReq.value.trim().length > 0);
+    emptyCtaReq.hidden = hasContent;
+    cardReq?.classList.toggle('has-content', hasContent);
+  }
+
+  // Initial sync
+  updateEmptyCta();
+
+  // Listen for content changes on bidReq
+  if (bidReq) {
+    for (const evt of ['input', 'change']) {
+      bidReq.addEventListener(
+        evt,
+        () => {
+          if (ctx.signal.aborted) return;
+          updateEmptyCta();
+        },
+        { signal: ctx.signal },
+      );
+    }
+  }
+
+  // Handle [data-action="paste-input"] (not wired in ortbtools.app.js)
+  root.addEventListener(
+    'click',
+    async (e) => {
+      if (ctx.signal.aborted) return;
+      const target = e.target.closest('[data-action="paste-input"]');
+      if (!target) return;
+      const targetId = target.dataset.target || 'bidReq';
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      try {
+        const text = await navigator.clipboard?.readText();
+        if (ctx.signal.aborted) return;
+        if (text) {
+          el.value = text;
+          el.focus();
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          el.focus();
+        }
+      } catch {
+        if (ctx.signal.aborted) return;
+        el.focus();
+      }
+    },
+    { signal: ctx.signal },
+  );
+
+  // Observe #reqCount / #resCount so programmatic loads/clears stay in sync
+  const reqCount = document.getElementById('reqCount');
+  const resCount = document.getElementById('resCount');
+  if (reqCount || resCount) {
+    const countMo = new MutationObserver(() => {
+      if (ctx.signal.aborted) return;
+      updateEmptyCta();
+      updateDirtyState();
+    });
+    const observeOpts = { childList: true, characterData: true, subtree: true };
+    if (reqCount) countMo.observe(reqCount, observeOpts);
+    if (resCount) countMo.observe(resCount, observeOpts);
+    ctx.addCleanup(() => {
+      countMo.disconnect();
+    });
+  }
+
+  // ── 5. Findings filter bar ───────────────────────────────────────────
+  const FILTER_I18N = {
+    en: {
+      all: 'All',
+      danger: 'Errors',
+      warning: 'Warnings',
+      info: 'Info',
+      aria: 'Filter findings by severity',
+    },
+    uk: {
+      all: 'Всі',
+      danger: 'Помилки',
+      warning: 'Попередження',
+      info: 'Інфо',
+      aria: 'Фільтрувати знахідки за важливістю',
+    },
+    ru: {
+      all: 'Все',
+      danger: 'Ошибки',
+      warning: 'Предупреждения',
+      info: 'Инфо',
+      aria: 'Фильтровать находки по важности',
+    },
+  };
+
+  function insertFilterBar() {
+    if (!tValidation || tValidation.querySelector('.findings-filter-bar')) return;
+    const container = tValidation;
+    const docLang = (document.documentElement.lang || '').toLowerCase().split('-')[0];
+    const labels = FILTER_I18N[docLang] || FILTER_I18N.en;
+
+    const filterBar = document.createElement('div');
+    filterBar.className = 'findings-filter-bar';
+    filterBar.setAttribute('role', 'toolbar');
+    filterBar.setAttribute('aria-label', labels.aria);
+
+    const chips = [
+      { key: 'all', label: labels.all },
+      { key: 'danger', label: labels.danger },
+      { key: 'warning', label: labels.warning },
+      { key: 'info', label: labels.info },
+    ];
+
+    function updateCounts() {
+      const items = container.querySelectorAll('.validation-item');
+      const counts = { all: items.length, danger: 0, warning: 0, info: 0 };
+      for (const item of items) {
+        if (item.classList.contains('danger')) counts.danger++;
+        else if (item.classList.contains('warning')) counts.warning++;
+        else if (item.classList.contains('info') || item.classList.contains('question')) {
+          counts.info++;
+        }
+      }
+      return counts;
+    }
+
+    function applyFilter(filterKey) {
+      const items = container.querySelectorAll('.validation-item');
+      for (const item of items) {
+        let show = false;
+        if (filterKey === 'all') {
+          show = true;
+        } else if (filterKey === 'danger' && item.classList.contains('danger')) {
+          show = true;
+        } else if (filterKey === 'warning' && item.classList.contains('warning')) {
+          show = true;
+        } else if (
+          filterKey === 'info' &&
+          (item.classList.contains('info') || item.classList.contains('question'))
+        ) {
+          show = true;
+        }
+        item.classList.toggle('is-filtered-out', !show);
+      }
+
+      // Hide empty group wrappers without matching .validation-item itself
+      const groups = container.querySelectorAll(
+        'section, .finding-group, details:not(.validation-item)',
+      );
+      for (const group of groups) {
+        const groupItems = group.querySelectorAll('.validation-item');
+        let anyVisible = false;
+        for (const gi of groupItems) {
+          if (!gi.classList.contains('is-filtered-out')) {
+            anyVisible = true;
+            break;
+          }
+        }
+        if (groupItems.length > 0 && !anyVisible) {
+          group.classList.add('is-filtered-out');
+        } else {
+          group.classList.remove('is-filtered-out');
+        }
+      }
+    }
+
+    const counts = updateCounts();
+
+    chips.forEach((chip) => {
+      const isInitialActive = chip.key === 'all';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'findings-filter-chip' + (isInitialActive ? ' is-active' : '');
+      btn.setAttribute('data-filter', chip.key);
+      btn.setAttribute('aria-pressed', String(isInitialActive));
+
+      const displayCount = counts[chip.key] ?? 0;
+      const isHidden = displayCount === 0 && chip.key !== 'all';
+      btn.hidden = isHidden;
+      btn.style.display = isHidden ? 'none' : '';
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = chip.label;
+
+      const countSpan = document.createElement('span');
+      countSpan.className = 'findings-filter-count';
+      countSpan.textContent = `(${displayCount})`;
+
+      btn.appendChild(labelSpan);
+      btn.appendChild(countSpan);
+
+      btn.addEventListener(
+        'click',
+        () => {
+          if (ctx.signal.aborted) return;
+          filterBar.querySelectorAll('.findings-filter-chip').forEach((b) => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-pressed', 'true');
+          applyFilter(chip.key);
+        },
+        { signal: ctx.signal },
+      );
+
+      filterBar.appendChild(btn);
+    });
+
+    container.insertBefore(filterBar, container.firstChild);
+  }
+
+  // MutationObserver to watch for findings appearing in tValidation
+  if (tValidation) {
+    let observerRunning = false;
+    const findingsMo = new MutationObserver((mutations) => {
+      if (observerRunning || ctx.signal.aborted) return;
+      observerRunning = true;
+
+      let foundItems = false;
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (
+            node.nodeType === Node.ELEMENT_NODE &&
+            (node.classList?.contains('validation-item') ||
+              node.querySelector?.('.validation-item'))
+          ) {
+            foundItems = true;
+            break;
+          }
+        }
+        if (foundItems) break;
+      }
+
+      if (foundItems && !tValidation.querySelector('.findings-filter-bar')) {
+        insertFilterBar();
+      }
+
+      observerRunning = false;
+    });
+
+    findingsMo.observe(tValidation, { childList: true, subtree: true });
+    ctx.addCleanup(() => {
+      findingsMo.disconnect();
+    });
+  }
+}
+
 export default {
   id: 'inspector',
   // Stage 0 multi-section site: client router maps /inspector to this
@@ -131,6 +532,10 @@ export default {
     //    dispatcher, auth widget, history list, etc. against the
     //    DOM we just injected.
     await mountInspector(root, ctx);
+
+    // 4b. Tactile polish — micro-interactions, dirty indicator, empty-state CTA,
+    //     findings filter bar. All listeners scoped to ctx.signal and cleaned up.
+    setupWorkbenchPolish(root, ctx);
 
     // 5. Notify classic <script> files (share.js etc.) that the
     //    inspector DOM is ready. Listeners use { once: true } so a

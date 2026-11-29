@@ -64,13 +64,20 @@ body {
    lines instead of 8) and the verdict starts at the top of its column. */
 .workbench {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'banner'
     'header'
     'main'
     'footer';
   height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+.kt-shell #app-root.workbench {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 .inspector-banners {
   grid-area: banner;
@@ -102,21 +109,20 @@ body {
 .workbench-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
 }
-/* The payload column is the white surface and the results column carries the
-   page tint — the mockup's way round, and the reverse of the first cut. The
-   payload is the thing being worked ON, so it gets the paper; the results
-   are its context, so they get the ground and the finding cards read as
-   white objects lying on it. */
+/* The payload column carries a recessed tray holding the white editor paper
+   card, while the results column carries the page ground and white finding
+   cards so the two panes remain clearly separated. */
 .workbench-payload {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-right: 1px solid var(--border);
-  background: var(--surface);
+  border-right: 1px solid var(--border-strong);
+  background: var(--bg-2);
 }
 .center-panel {
   display: flex;
@@ -250,7 +256,7 @@ body {
        the thing the reader came for — below the fold. */
     max-height: 42vh;
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-strong);
   }
   .center-panel {
     min-height: 60vh;
@@ -271,11 +277,17 @@ body {
     overflow: auto;
     overflow-x: hidden;
   }
+  .workbench,
+  .kt-shell #app-root.workbench {
+    height: auto;
+    overflow: visible;
+  }
 }
 @media (max-width: 720px) {
   .workbench {
     height: auto;
     min-height: 100vh;
+    overflow: visible;
   }
   /* Mobile: input section stacks vertically; the resize handle is
      pointless on a scrollable page (just scroll). Hide it + revert
@@ -4996,14 +5008,18 @@ body:not(.sb-left-hidden) .workbar-drawer-btn {
   border: 0;
   background: transparent;
 }
-/* The editor card is the column now — no inner border or inset. */
+/* Elevated editor paper card framed inside the payload column tray. */
 .workbench-payload .input-card {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm, 6px);
+  background: var(--surface);
+}
+.workbench-payload .input-card:focus-within {
+  border-color: var(--accent);
 }
 .workbench-payload .input-section {
-  padding: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background: transparent;
 }
 
 /* Card internals: a top row that pairs the text column with the finding's
@@ -5080,8 +5096,11 @@ body:not(.sb-left-hidden) .workbar-drawer-btn {
    height. The entity is dropped from it because the verdict states the
    payload's outcome directly above, in a full sentence. */
 .app-footer {
-  height: 34px;
-  min-height: 0;
+  height: var(--app-footer-h, 30px);
+  min-height: var(--app-footer-h, 30px);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
   padding: 0 var(--space-4);
   display: flex;
   align-items: center;
@@ -5130,9 +5149,9 @@ body:not(.sb-left-hidden) .workbar-drawer-btn {
   margin: var(--space-3) var(--space-3) 0;
   padding: 3px;
   gap: 2px;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: var(--r-sm, 6px);
-  background: var(--bg-2);
+  background: var(--bg);
 }
 .payload-switch-btn {
   height: 27px;
@@ -5166,7 +5185,8 @@ body:not(.sb-left-hidden) .workbar-drawer-btn {
   gap: 2px;
   padding: 0 var(--space-3) 0 0;
   border: 0;
-  background: transparent;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-2);
   min-height: 34px;
 }
 .workbench-payload .char-count {
@@ -5225,6 +5245,10 @@ body:not(.sb-left-hidden) .workbar-drawer-btn {
    space, so a narrow viewport drops spacing rather than stacking glyphs. */
 .app-footer {
   height: var(--app-footer-h, 30px);
+  min-height: var(--app-footer-h, 30px);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
   padding: 0 var(--space-4);
   color: var(--text-dim);
   font-size: var(--fs-mono, 11px);
@@ -5816,7 +5840,7 @@ body:has(.app-footer) .toast-container {
    no width to share in the first place. */
 @media (min-width: 1101px) {
   body:not(.sb-left-hidden) .workbench-split {
-    grid-template-columns: clamp(200px, 16%, 240px) minmax(0, 1fr) minmax(0, min(44%, 800px));
+    grid-template-columns: clamp(216px, 17%, 240px) minmax(0, 1fr) minmax(0, min(44%, 800px));
   }
   body:not(.sb-left-hidden) .sidebar-left {
     position: relative;
@@ -5824,6 +5848,10 @@ body:has(.app-footer) .toast-container {
     z-index: auto;
     width: auto;
     min-width: 0;
+    max-height: 100%;
+    padding: var(--space-3);
+    overflow-y: auto;
+    border-right: 1px solid var(--border-strong);
     transform: none;
     /* A cast shadow says "this floats above the page". It does not any more. */
     box-shadow: none;
@@ -6261,4 +6289,214 @@ body:has(.app-footer) .toast-container {
   cursor: default;
   outline: none;
   background: transparent;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Micro-interactions (Phase C-4 — tactile polish)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Confirmed-action flash on paste / format / copy buttons ──────────── */
+.btn-icon.is-confirmed {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+.btn-icon.is-confirmed svg {
+  animation: icon-confirm-pop 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes icon-confirm-pop {
+  0% {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── Analyze button — dirty indicator ─────────────────────────────────── */
+#analyzeBtn {
+  position: relative;
+}
+#analyzeBtn.is-dirty::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 6px 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: dirty-pulse 1.4s ease-in-out infinite;
+}
+@keyframes dirty-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+/* ── Verdict — smooth slide-in on reveal (keep opacity: 1 for a11y contrast) */
+#verdict:not([hidden]) {
+  animation: verdict-appear 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes verdict-appear {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Clean verdict — one-shot badge pulse */
+.verdict[data-verdict='clean'] .verdict-badge.is-clean-pulse {
+  animation: clean-badge-pulse 500ms ease;
+}
+@keyframes clean-badge-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--success) 18%, transparent);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+/* ── Editor empty-state CTA overlay ──────────────────────────────────── */
+.editor-empty-cta {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  pointer-events: none;
+  z-index: 5;
+  padding: var(--space-4) var(--space-5);
+}
+.editor-empty-cta[hidden] {
+  display: none;
+}
+.editor-empty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+.editor-empty-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: var(--r-chip);
+  background: var(--bg-elev, var(--surface));
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-chip, 12px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease;
+}
+.editor-empty-chip:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.editor-empty-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ── Findings filter bar ─────────────────────────────────────────────── */
+.findings-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px var(--space-3) 4px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+}
+.findings-filter-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--r-chip);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--t-fast) ease,
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+.findings-filter-chip:hover {
+  color: var(--text);
+  background: var(--bg-2);
+}
+.findings-filter-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.findings-filter-chip.is-active {
+  color: var(--accent-text, var(--accent));
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.findings-filter-count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono, 11px);
+  padding: 0 3px;
+  opacity: 0.75;
+}
+.findings-filter-chip.is-active .findings-filter-count {
+  opacity: 1;
+}
+
+/* Filter utility — toggled by JS on items and empty-wrap groups */
+.is-filtered-out {
+  display: none !important;
+}
+
+/* ── Reduced-motion guards for new animations ────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .btn-icon.is-confirmed svg {
+    animation: none;
+  }
+  #analyzeBtn.is-dirty::after {
+    animation: none;
+    opacity: 0.7;
+  }
+  #verdict:not([hidden]) {
+    animation: none;
+  }
+  .verdict[data-verdict='clean'] .verdict-badge.is-clean-pulse {
+    animation: none;
+  }
+  .editor-empty-chip {
+    transition: none;
+  }
+  .findings-filter-chip {
+    transition: none;
+  }
 }
