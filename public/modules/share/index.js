@@ -34,6 +34,7 @@
 
    Exposed window.* (consumed by other modules):
      - window.copyShareLink()       — wired to topnav share button
+     - window.copyDebugReport()     — wired to share menu copy-report button
      - window.buildShareUrl(req,res) — used by mirror module to build
                                         permalinks for the canonical pair
      - window.ortbtoolsShareSupported() — feature-detect for embed.js
@@ -416,6 +417,172 @@
     }
   }
 
+  const REPORT_TOAST = {
+    en: {
+      copied: 'Markdown report copied to clipboard',
+      failed: 'Could not copy Markdown report',
+    },
+    uk: {
+      copied: 'Markdown-звіт скопійовано в буфер обміну',
+      failed: 'Не вдалося скопіювати Markdown-звіт',
+    },
+    ru: {
+      copied: 'Markdown-отчёт скопирован в буфер обмена',
+      failed: 'Не удалось скопировать Markdown-отчёт',
+    },
+  };
+
+  function reportLang() {
+    const raw = (document.documentElement && document.documentElement.lang) || 'en';
+    const norm = String(raw).trim().toLowerCase();
+    if (norm === 'uk' || norm.startsWith('uk-')) return 'uk';
+    if (norm === 'ru' || norm.startsWith('ru-')) return 'ru';
+    return 'en';
+  }
+
+  function normText(value) {
+    return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function readVerdictDetail() {
+    const detailEl = document.getElementById('verdictDetail');
+    if (!detailEl) return '';
+    const clone = detailEl.cloneNode(true);
+    const alerts = clone.querySelectorAll('.verdict-behavior-alert');
+    for (let i = 0; i < alerts.length; i++) alerts[i].remove();
+    return normText(clone.textContent);
+  }
+
+  function readScoreText() {
+    const pillEl = document.querySelector('.analysis-strip-quality .quality-pill');
+    if (!pillEl) return '';
+    const rawScore = pillEl.getAttribute('data-score');
+    const scoreEl = pillEl.querySelector('.quality-score');
+    const statusEl = pillEl.querySelector('.quality-status');
+    const num =
+      rawScore != null && rawScore !== '' ? normText(rawScore) : normText(scoreEl && scoreEl.textContent);
+    const status = normText(statusEl && statusEl.textContent);
+    if (num && status) return num + '/100 ' + status;
+    if (num) return num + '/100';
+    return normText(pillEl.textContent);
+  }
+
+  function readFindingTitle(item) {
+    const titleEl = item.querySelector('.finding-title');
+    if (!titleEl) return normText(item.textContent);
+    const sideEl = titleEl.querySelector('.finding-side');
+    if (!sideEl) return normText(titleEl.textContent);
+    const side = normText(sideEl.textContent);
+    const clone = titleEl.cloneNode(true);
+    const sideClones = clone.querySelectorAll('.finding-side');
+    for (let i = 0; i < sideClones.length; i++) sideClones[i].remove();
+    const main = normText(clone.textContent);
+    if (side && main) return side + ': ' + main;
+    return main || side;
+  }
+
+  function readFindingSeverity(item) {
+    if (item.classList.contains('danger')) return 'danger';
+    if (item.classList.contains('warning')) return 'warning';
+    if (item.classList.contains('question')) return 'question';
+    if (item.classList.contains('info')) return 'info';
+    const lvl = (item.dataset && item.dataset.findingLevel) || '';
+    if (lvl === 'error' || lvl === 'danger') return 'danger';
+    if (lvl === 'warning') return 'warning';
+    if (lvl === 'question') return 'question';
+    return 'info';
+  }
+
+  function readFindingsFromDom() {
+    const nodes = document.querySelectorAll('#tValidation .validation-item');
+    const out = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const item = nodes[i];
+      const pathEl = item.querySelector('.finding-path-text') || item.querySelector('.finding-path');
+      const codeEl = item.querySelector('.finding-code');
+      out.push({
+        severity: readFindingSeverity(item),
+        title: readFindingTitle(item),
+        path: normText((pathEl && pathEl.textContent) || (item.dataset && item.dataset.findingPath)),
+        code: normText((codeEl && codeEl.textContent) || (item.dataset && item.dataset.findingId)),
+      });
+    }
+    return out;
+  }
+
+  function collectDebugReportSnapshot() {
+    const headlineEl = document.getElementById('verdictHeadline');
+    const alertEl = document.querySelector('.verdict-behavior-alert');
+    return {
+      verdictHeadline: normText(headlineEl && headlineEl.textContent),
+      verdictDetail: readVerdictDetail(),
+      scoreText: readScoreText(),
+      findings: readFindingsFromDom(),
+      behaviorAlert: normText(alertEl && alertEl.textContent),
+      url: window.location.href,
+      lang: (document.documentElement && document.documentElement.lang) || 'en',
+      version: window.OrtbtoolsVersion || '',
+    };
+  }
+
+  async function copyTextWithFallback(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (_e) {
+        // Fall through to execCommand textarea fallback.
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } finally {
+      ta.remove();
+    }
+    if (!ok) throw new Error('clipboard_copy_failed');
+  }
+
+  function closeShareMenu(triggerEl) {
+    const menu =
+      (triggerEl && triggerEl.closest && triggerEl.closest('details.kt-share-menu')) ||
+      document.querySelector('details.kt-share-menu[open]');
+    if (menu) menu.removeAttribute('open');
+  }
+
+  async function copyDebugReport(triggerEl) {
+    closeShareMenu(triggerEl);
+    const lang = reportLang();
+    const copy = REPORT_TOAST[lang] || REPORT_TOAST.en;
+    try {
+      const { buildDebugReportMarkdown } = await import('/modules/inspector/report-markdown.js');
+      const md = buildDebugReportMarkdown(collectDebugReportSnapshot());
+      await copyTextWithFallback(md);
+      toastOk(copy.copied);
+      return md;
+    } catch (_e) {
+      toastErr(copy.failed);
+      return null;
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    const target =
+      ev.target && ev.target.closest ? ev.target.closest('[data-action="copy-report"]') : null;
+    if (!target) return;
+    ev.preventDefault();
+    copyDebugReport(target);
+  });
+
   function bootShare() {
     // setTimeout 0 yields to any sibling kt:inspector-ready listeners
     // (so renderHistory + bootAuth land first), then populate panes.
@@ -431,6 +598,7 @@
   window.addEventListener('kt:inspector-ready', bootShare, { once: true });
 
   window.copyShareLink = copyShareLink;
+  window.copyDebugReport = copyDebugReport;
   // Exposed so embed.js + mirror module can build URLs without
   // duplicating the compress + base64url pipeline.
   window.buildShareUrl = buildShareUrl;
