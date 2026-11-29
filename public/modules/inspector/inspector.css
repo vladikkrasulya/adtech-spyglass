@@ -6313,11 +6313,20 @@ body:has(.app-footer) .toast-container {
   animation: icon-flash-in 180ms ease forwards;
 }
 @keyframes icon-flash-out {
-  to { opacity: 0; transform: scale(0.85); }
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
 }
 @keyframes icon-flash-in {
-  from { opacity: 0; transform: scale(0.85); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ── Analyze button — dirty indicator ─────────────────────────────────── */
@@ -6333,12 +6342,21 @@ body:has(.app-footer) .toast-container {
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 6px 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 6px 1px color-mix(in srgb, var(--accent) 45%, transparent);
   animation: dirty-pulse 1.4s ease-in-out infinite;
 }
 @keyframes dirty-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.55; transform: scale(0.82); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
 }
 
 /* ── Verdict — fade-in on reveal ─────────────────────────────────────── */
@@ -6346,8 +6364,14 @@ body:has(.app-footer) .toast-container {
   animation: verdict-appear 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes verdict-appear {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Clean verdict — one-shot badge pulse */
@@ -6355,9 +6379,15 @@ body:has(.app-footer) .toast-container {
   animation: clean-badge-pulse 500ms ease;
 }
 @keyframes clean-badge-pulse {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 40%, transparent); }
-  50%  { box-shadow: 0 0 0 6px color-mix(in srgb, var(--success) 18%, transparent); }
-  100% { box-shadow: none; }
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--success) 18%, transparent);
+  }
+  100% {
+    box-shadow: none;
+  }
 }
 
 /* ── Editor empty-state CTA overlay ──────────────────────────────────── */
@@ -6394,8 +6424,9 @@ body:has(.app-footer) .toast-container {
   font-size: var(--fs-chip, 12px);
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color var(--t-fast) ease,
-              box-shadow var(--t-fast) ease;
+  transition:
+    border-color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease;
 }
 .editor-empty-chip:hover {
   border-color: var(--accent);
@@ -6429,9 +6460,10 @@ body:has(.app-footer) .toast-container {
   font-size: var(--fs-sm);
   cursor: pointer;
   white-space: nowrap;
-  transition: color var(--t-fast) ease,
-              background-color var(--t-fast) ease,
-              border-color var(--t-fast) ease;
+  transition:
+    color var(--t-fast) ease,
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
 }
 .findings-filter-chip:hover {
   color: var(--text);
