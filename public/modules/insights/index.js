@@ -111,9 +111,19 @@ const L = {
     ru: 'Нет анализов за это окно',
   },
   emptyBody: {
-    en: 'This window counts /api/analyze calls — there were none in the last hour. Run a payload through the Inspector, then press Refresh.',
-    uk: 'Це вікно рахує виклики /api/analyze — за останню годину не було жодного. Прожени payload через Інспектор і натисни «Оновити».',
-    ru: 'Это окно считает вызовы /api/analyze — за последний час не было ни одного. Прогони payload через Инспектор и нажми «Обновить».',
+    en: 'This window counts platform-wide /api/analyze calls over the last hour — none have been recorded yet. Run a payload through the Inspector, then press Refresh (new analyses may take up to ~15s to appear).',
+    uk: 'Це вікно рахує виклики /api/analyze по всій платформі за останню годину — поки не зафіксовано жодного. Прожени payload через Інспектор і натисни «Оновити» (нові аналізи можуть зʼявитися до ~15 с).',
+    ru: 'Это окно считает вызовы /api/analyze по всей платформе за последний час — пока не зафиксировано ни одного. Прогони payload через Инспектор и нажми «Обновить» (новые анализы могут появиться до ~15 с).',
+  },
+  disabledTitle: {
+    en: 'Analytics telemetry is disabled',
+    uk: 'Телеметрію аналітики вимкнено',
+    ru: 'Телеметрия аналитики отключена',
+  },
+  disabledBody: {
+    en: 'ClickHouse analytics logging is disabled on this server, so Inspector /api/analyze calls are not recorded or aggregated here.',
+    uk: 'Логування аналітики у ClickHouse вимкнено на цьому сервері, тому виклики /api/analyze з Інспектора тут не записуються й не агрегуються.',
+    ru: 'Логирование аналитики в ClickHouse отключено на этом сервере, поэтому вызовы /api/analyze из Инспектора здесь не записываются и не агрегируются.',
   },
   loading: { en: 'Loading…', uk: 'Завантаження…', ru: 'Загрузка…' },
   errFetch: {
@@ -351,20 +361,25 @@ function renderLoading(lang) {
     </div>`;
 }
 
-function renderEmpty(lang) {
+function renderEmpty(lang, isDisabled = false) {
+  const titleKey = isDisabled ? L.disabledTitle : L.emptyTitle;
+  const bodyKey = isDisabled ? L.disabledBody : L.emptyBody;
   return `
     <div class="ins-card ins-empty">
-      <h2 class="ins-card__title">${escapeHtml(pick(L.emptyTitle, lang))}</h2>
-      <p class="ins-empty__body">${escapeHtml(pick(L.emptyBody, lang))}</p>
+      <h2 class="ins-card__title">${escapeHtml(pick(titleKey, lang))}</h2>
+      <p class="ins-empty__body">${escapeHtml(pick(bodyKey, lang))}</p>
     </div>`;
 }
 
 function renderBody(data, lang) {
   const m = metricsOf(data);
+  if (data && data.enabled === false) {
+    return renderKpis(m, lang) + renderEmpty(lang, true);
+  }
   const empty = m.analyses === 0 && m.errors + m.warnings + m.info === 0;
 
   if (empty) {
-    return renderKpis(m, lang) + renderEmpty(lang);
+    return renderKpis(m, lang) + renderEmpty(lang, false);
   }
 
   return (
@@ -446,8 +461,11 @@ function getLang() {
   return document.documentElement.getAttribute('lang') || 'en';
 }
 
-async function fetchSummary() {
-  const resp = await fetch('/api/v1/analytics/summary', { cache: 'no-store' });
+async function fetchSummary(signal) {
+  const resp = await fetch('/api/v1/analytics/summary', {
+    cache: 'no-store',
+    ...(signal ? { signal } : {}),
+  });
   if (!resp.ok) throw new Error('HTTP ' + resp.status);
   return resp.json();
 }
@@ -456,6 +474,10 @@ export default {
   id: 'insights',
   css: '/modules/insights/insights.css',
   route: '/insights',
+  manifest: {
+    title: L.title,
+    description: L.subtitle,
+  },
 
   async mount(container, ctx) {
     const lang = getLang();
@@ -509,12 +531,15 @@ export default {
       // visually, and both are true only while a request is in flight.
       bodyRoot.setAttribute('aria-busy', 'true');
       try {
-        const data = await fetchSummary();
+        const signal = ctx && ctx.signal ? ctx.signal : undefined;
+        const data = await fetchSummary(signal);
+        if (signal && signal.aborted) return;
         lastFetch = Date.now();
         bodyRoot.innerHTML = renderBody(data, lang);
         setState('ok');
         updateAgoLabel();
       } catch (_e) {
+        if ((_e && _e.name === 'AbortError') || (ctx && ctx.signal && ctx.signal.aborted)) return;
         setState('error');
         if (!bodyRoot.querySelector('.ins-kpis')) {
           // With a retry control. Before this the failure state was a dead

@@ -24,6 +24,10 @@ const FALLBACK_LANG = 'en';
 // everything after it unreachable from the UI on a corpus the firehose grows
 // every day.
 const PAGE_SIZE = 50;
+// Must exceed server CH_TIMEOUT_MS (8s) so ClickHouse-unavailable fallback
+// still resolves cleanly, while guaranteeing the UI never stays stuck on
+// "Loading…" if a request stalls indefinitely.
+const LIST_TIMEOUT_MS = 12_000;
 
 const CATEGORY_LABELS = {
   news: { en: 'News', uk: 'Новини', ru: 'Новости' },
@@ -364,6 +368,11 @@ async function mountListing(root, ctx, lang) {
     const onOuterAbort = () => ctrl.abort();
     if (ctx.signal.aborted) return;
     ctx.signal.addEventListener('abort', onOuterAbort, { once: true });
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      ctrl.abort();
+    }, LIST_TIMEOUT_MS);
 
     const offset = append ? loaded.length : 0;
     if (append) {
@@ -387,9 +396,9 @@ async function mountListing(root, ctx, lang) {
       const resp = await fetch(`/api/v1/blog/list?${params}`, { signal: ctrl.signal });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
-      if (gen !== generation) return; // a newer filter click already won
-      if (!data.ok || !Array.isArray(data.items)) throw new Error('bad response');
-      const items = data.items;
+      if (gen !== generation || ctx.signal.aborted) return; // a newer filter click or unmount won
+      if (!data || !data.ok || !Array.isArray(data.items)) throw new Error('bad response');
+      const items = data.items.filter(Boolean);
       let added = items.length;
       if (append) {
         // The firehose inserts while the reader is paging: a post published
@@ -408,21 +417,23 @@ async function mountListing(root, ctx, lang) {
       if (items.length < PAGE_SIZE || !added) total = loaded.length;
       renderGrid();
     } catch (e) {
-      if (gen !== generation) return;
-      if (e.name === 'AbortError') return;
+      if (gen !== generation || ctx.signal.aborted) return;
+      if (e && e.name === 'AbortError' && !timedOut) return;
+      const detail = timedOut ? 'Request timed out' : e && e.message ? e.message : '';
       if (append) {
         const pager = pagerEl();
         if (pager) {
           pager.hidden = false;
-          pager.innerHTML = errorHtml(e.message);
+          pager.innerHTML = errorHtml(detail);
           wireRetry(pager, true);
         }
       } else {
-        grid.innerHTML = errorHtml(e.message);
+        grid.innerHTML = errorHtml(detail);
         hidePager();
         wireRetry(grid, false);
       }
     } finally {
+      clearTimeout(timeoutId);
       ctx.signal.removeEventListener('abort', onOuterAbort);
       if (inFlight === ctrl) inFlight = null;
     }
