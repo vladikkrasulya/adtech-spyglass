@@ -702,8 +702,7 @@ export function setupWorkbenchPolish(root, ctx) {
     }
 
     if (summary.mediaFiles.length > 0) {
-      const primary =
-        summary.mediaFiles.find((m) => m.width && m.height) || summary.mediaFiles[0];
+      const primary = summary.mediaFiles.find((m) => m.width && m.height) || summary.mediaFiles[0];
       const dims = primary.width && primary.height ? `${primary.width}×${primary.height}` : '';
       const detail = [dims, primary.type].filter(Boolean).join(' · ');
       const mediaVal = detail

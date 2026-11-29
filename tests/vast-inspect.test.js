@@ -35,7 +35,11 @@ test('formatXmlPretty formats minified VAST XML preserving CDATA, XML declaratio
 
   const pretty = formatXmlPretty(minified);
 
-  assert.ok(pretty.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<!-- vast payload -->\n<VAST version="4.2">\n'));
+  assert.ok(
+    pretty.startsWith(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<!-- vast payload -->\n<VAST version="4.2">\n',
+    ),
+  );
   assert.ok(pretty.includes('  <Ad id="ad-1">\n    <InLine>\n'));
   assert.ok(pretty.includes('      <AdSystem>SpyglassAdServer</AdSystem>\n'));
   assert.ok(pretty.includes('      <AdTitle><![CDATA[Hero <Video> & Promo]]></AdTitle>\n'));
@@ -139,7 +143,10 @@ test('summarizeVastXml extracts vastAdTagUri and type for Wrapper VAST XML', asy
 test('summarizeVastXml returns null on non-VAST HTML and invalid inputs without throwing', async () => {
   const { summarizeVastXml } = await loadVastInspect();
 
-  assert.equal(summarizeVastXml('<!doctype html><html><body><div>Hello Ad</div></body></html>'), null);
+  assert.equal(
+    summarizeVastXml('<!doctype html><html><body><div>Hello Ad</div></body></html>'),
+    null,
+  );
   assert.equal(summarizeVastXml('<div><!-- <VAST> --></div>'), null);
   assert.equal(summarizeVastXml(''), null);
   assert.equal(summarizeVastXml(/** @type {any} */ (null)), null);

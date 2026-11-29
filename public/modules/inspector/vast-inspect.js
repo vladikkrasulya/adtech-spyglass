@@ -26,10 +26,7 @@ function extractTagName(rawTag) {
 function isValidTagName(name) {
   if (!name) return false;
   const first = name.charCodeAt(0);
-  const isStart =
-    (first >= 65 && first <= 90) ||
-    (first >= 97 && first <= 122) ||
-    first === 95;
+  const isStart = (first >= 65 && first <= 90) || (first >= 97 && first <= 122) || first === 95;
   if (!isStart) return false;
   for (let i = 1; i < name.length; i++) {
     const c = name.charCodeAt(i);
@@ -184,7 +181,13 @@ function parseTagAttrs(rawTag) {
     if (i >= len) break;
 
     const nameStart = i;
-    while (i < len && !isWs(rawTag[i]) && rawTag[i] !== '=' && rawTag[i] !== '>' && rawTag[i] !== '/') {
+    while (
+      i < len &&
+      !isWs(rawTag[i]) &&
+      rawTag[i] !== '=' &&
+      rawTag[i] !== '>' &&
+      rawTag[i] !== '/'
+    ) {
       i++;
     }
     const attrName = rawTag.slice(nameStart, i).toLowerCase();
@@ -253,7 +256,12 @@ export function formatXmlPretty(xml) {
     for (let idx = 0; idx < tokens.length; idx++) {
       const tok = tokens[idx];
 
-      if (tok.type === 'pi' || tok.type === 'decl' || tok.type === 'comment' || tok.type === 'self') {
+      if (
+        tok.type === 'pi' ||
+        tok.type === 'decl' ||
+        tok.type === 'comment' ||
+        tok.type === 'self'
+      ) {
         lines.push(INDENT_UNIT.repeat(indent) + tok.raw.trim());
         continue;
       }
@@ -296,7 +304,9 @@ export function formatXmlPretty(xml) {
           if (!hasCdata) {
             innerText = innerText.trim();
           }
-          lines.push(INDENT_UNIT.repeat(indent) + tok.raw.trim() + innerText + tokens[k].raw.trim());
+          lines.push(
+            INDENT_UNIT.repeat(indent) + tok.raw.trim() + innerText + tokens[k].raw.trim(),
+          );
           idx = k;
           continue;
         }
@@ -459,7 +469,10 @@ export function summarizeVastXml(xml) {
 
       if (tok.type === 'close') {
         const local = localTagName(tok.name);
-        if (activeCapture && (local === activeCapture.tagName || local === 'mediafiles' || local === 'vast')) {
+        if (
+          activeCapture &&
+          (local === activeCapture.tagName || local === 'mediafiles' || local === 'vast')
+        ) {
           finishCapture();
         }
       }

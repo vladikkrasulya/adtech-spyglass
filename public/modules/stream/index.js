@@ -943,7 +943,9 @@ export default {
         case 'responses':
           return rec.kind === 'res';
         case 'findings':
-          return rec.threat || (!!rec.grade && (rec.grade.sev === 'danger' || rec.grade.sev === 'warn'));
+          return (
+            rec.threat || (!!rec.grade && (rec.grade.sev === 'danger' || rec.grade.sev === 'warn'))
+          );
         case 'pops':
           return rec.media === 'pops';
         case 'vast':
