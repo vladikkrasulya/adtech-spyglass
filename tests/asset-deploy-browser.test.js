@@ -36,6 +36,7 @@ async function fixture(t) {
     'core/events.js',
     'modules/inspector/index.js',
     'modules/inspector/smart-paste.js',
+    'modules/inspector/vast-inspect.js',
   ]) {
     write(name, fs.readFileSync(path.join(ROOT, 'public', name), 'utf8'));
   }

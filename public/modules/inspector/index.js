@@ -30,6 +30,7 @@
 import { mountInspector } from '/ortbtools.app.js';
 import { loadSpecimenIntoEditor } from '/modules/inspector/specimen-handoff.js';
 import { extractSmartPayload } from './smart-paste.js';
+import { formatXmlPretty, summarizeVastXml } from './vast-inspect.js';
 
 // Bundle hash for the inspector module. The literal `__INSPECTOR_BUNDLE_HASH__`
 // is replaced at serve time by server.js → injectModuleBundleHashes() with the
@@ -101,6 +102,7 @@ export function setupWorkbenchPolish(root, ctx) {
   const bidRes = document.getElementById('bidRes');
   const emptyCtaReq = document.getElementById('emptyCtaReq');
   const tValidation = document.getElementById('tValidation');
+  const tCreative = document.getElementById('tCreative');
 
   // ── 1. Confirmed-action flash ────────────────────────────────────────
   // Pure class toggle (no innerHTML/style mutation) so we never race with
@@ -584,6 +586,196 @@ export function setupWorkbenchPolish(root, ctx) {
     findingsMo.observe(tValidation, { childList: true, subtree: true });
     ctx.addCleanup(() => {
       findingsMo.disconnect();
+    });
+  }
+
+  // ── 6. VAST creative pretty-print & summary card ───────────────────────
+  const VAST_I18N = {
+    en: {
+      region: 'VAST summary',
+      vast: 'VAST',
+      inline: 'InLine',
+      wrapper: 'Wrapper',
+      duration: 'Duration',
+      media: 'Media',
+      click: 'ClickThrough',
+      tagUri: 'Tag URI',
+      tracking: 'Tracking',
+      impressions: 'imp',
+      events: 'events',
+    },
+    uk: {
+      region: 'Зведення VAST',
+      vast: 'VAST',
+      inline: 'InLine',
+      wrapper: 'Wrapper',
+      duration: 'Тривалість',
+      media: 'Медіа',
+      click: 'ClickThrough',
+      tagUri: 'Tag URI',
+      tracking: 'Трекінг',
+      impressions: 'показів',
+      events: 'подій',
+    },
+    ru: {
+      region: 'Сводка VAST',
+      vast: 'VAST',
+      inline: 'InLine',
+      wrapper: 'Wrapper',
+      duration: 'Длительность',
+      media: 'Медиа',
+      click: 'ClickThrough',
+      tagUri: 'Tag URI',
+      tracking: 'Трекинг',
+      impressions: 'показов',
+      events: 'событий',
+    },
+  };
+
+  function extractVastHostname(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+    try {
+      return new URL(trimmed).hostname || trimmed;
+    } catch {
+      return trimmed.replace(/^https?:\/\//i, '').split(/[/?#]/)[0] || trimmed;
+    }
+  }
+
+  function buildVastSummaryCard(summary) {
+    const docLang = (ctx?.lang || document.documentElement.lang || '').toLowerCase().split('-')[0];
+    const labels = VAST_I18N[docLang] || VAST_I18N.en;
+
+    const card = document.createElement('div');
+    card.className = 'vast-summary-card';
+    card.setAttribute('role', 'region');
+    card.setAttribute('aria-label', labels.region);
+
+    const head = document.createElement('div');
+    head.className = 'vast-summary-head';
+
+    const verChip = document.createElement('span');
+    verChip.className = 'vast-summary-chip vast-summary-chip--version';
+    verChip.textContent = summary.version ? `${labels.vast} ${summary.version}` : labels.vast;
+    head.appendChild(verChip);
+
+    const typeChip = document.createElement('span');
+    typeChip.className = 'vast-summary-chip vast-summary-chip--type';
+    typeChip.textContent =
+      summary.type === 'Wrapper'
+        ? labels.wrapper
+        : summary.type === 'InLine'
+          ? labels.inline
+          : labels.vast;
+    head.appendChild(typeChip);
+
+    const titleText = [summary.adSystem, summary.adTitle].filter(Boolean).join(' · ');
+    if (titleText) {
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'vast-summary-title';
+      titleSpan.textContent = titleText;
+      head.appendChild(titleSpan);
+    }
+
+    card.appendChild(head);
+
+    const grid = document.createElement('div');
+    grid.className = 'vast-summary-grid';
+
+    const addKv = (key, val) => {
+      const kv = document.createElement('div');
+      kv.className = 'vast-summary-kv';
+      const k = document.createElement('span');
+      k.className = 'vast-summary-k';
+      k.textContent = key;
+      const v = document.createElement('span');
+      v.className = 'vast-summary-v';
+      v.textContent = val;
+      kv.appendChild(k);
+      kv.appendChild(v);
+      grid.appendChild(kv);
+    };
+
+    if (summary.duration) {
+      addKv(labels.duration, summary.duration);
+    }
+
+    if (summary.mediaFiles.length > 0) {
+      const primary =
+        summary.mediaFiles.find((m) => m.width && m.height) || summary.mediaFiles[0];
+      const dims = primary.width && primary.height ? `${primary.width}×${primary.height}` : '';
+      const detail = [dims, primary.type].filter(Boolean).join(' · ');
+      const mediaVal = detail
+        ? `${summary.mediaFiles.length} (${detail})`
+        : String(summary.mediaFiles.length);
+      addKv(labels.media, mediaVal);
+    } else if (summary.type === 'InLine') {
+      addKv(labels.media, '0');
+    }
+
+    const clickHost = extractVastHostname(summary.clickThrough);
+    if (clickHost) {
+      addKv(labels.click, clickHost);
+    }
+
+    const tagHost = extractVastHostname(summary.vastAdTagUri);
+    if (tagHost) {
+      addKv(labels.tagUri, tagHost);
+    }
+
+    addKv(
+      labels.tracking,
+      `${summary.impressionCount} ${labels.impressions} · ${summary.trackingCount} ${labels.events}`,
+    );
+
+    card.appendChild(grid);
+    return card;
+  }
+
+  if (tCreative) {
+    let isVastMutating = false;
+
+    const enhanceVastBlocks = () => {
+      if (isVastMutating || ctx.signal.aborted) return;
+      const candidates = Array.from(tCreative.querySelectorAll('pre, code')).filter((el) => {
+        if (el.tagName === 'CODE' && el.closest('pre')) return false;
+        if (el.dataset.vastEnhanced === '1') return false;
+        const text = el.textContent || '';
+        return /<vast/i.test(text);
+      });
+      if (!candidates.length) return;
+
+      isVastMutating = true;
+      try {
+        for (const block of candidates) {
+          const rawText = block.textContent || '';
+          block.dataset.vastEnhanced = '1';
+          const pretty = formatXmlPretty(rawText);
+          if (pretty && pretty !== rawText) {
+            block.textContent = pretty;
+          }
+          const summary = summarizeVastXml(rawText);
+          if (summary && block.parentNode) {
+            for (const prev of tCreative.querySelectorAll('.vast-summary-card')) {
+              prev.remove();
+            }
+            block.parentNode.insertBefore(buildVastSummaryCard(summary), block);
+          }
+        }
+      } finally {
+        isVastMutating = false;
+      }
+    };
+
+    enhanceVastBlocks();
+
+    const vastMo = new MutationObserver(() => {
+      enhanceVastBlocks();
+    });
+    vastMo.observe(tCreative, { childList: true, subtree: true });
+    ctx.addCleanup(() => {
+      vastMo.disconnect();
     });
   }
 }
