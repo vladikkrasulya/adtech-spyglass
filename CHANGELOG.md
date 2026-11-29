@@ -51,6 +51,12 @@ All notable changes to ortbtools are documented here. Format follows
 - `/.well-known/security.txt` (RFC 9116) added; `tests/api-hardening.test.js` fails once its `Expires` date has passed, as a renewal reminder.
 - Storage quotas. Anonymous share links (`POST /api/v1/gists`) are now capped globally (`ORTBTOOLS_GIST_MAX_TOTAL_BYTES`, default 256 MiB of live ciphertext, `507 gist_storage_full`) and per address (`ORTBTOOLS_GIST_IP_DAILY_BYTES`, default 24 MiB per rolling 24 h, `429 gist_quota_exceeded`). Each account's library is capped (`ORTBTOOLS_LIBRARY_MAX_SAMPLES`/`_PARTNERS`/`_CORPUS`/`_DIALECTS`/`_MAPPINGS`/`_BYTES`; `413 quota_exceeded`), partner name and notes are length-bounded, and library writes share a per-user limiter (`LIBRARY_WRITE_MAX_PER_WINDOW`, default 120/min, `429 rate_limited`).
 
+### v1.24.1 — anonymous UX audit fixes (2026-11-29)
+
+- **Behavior threat visibility (`behavior-tab.js`, `inspector.css`, `template.{en,uk,ru}.html`)**: Surface malicious/warning behavior findings (such as `Frame-bust`) via a `#moreTabsBadge` alert on the `More` (`Ще`) tab toggle and a localized threat notice inside `#verdictDetail`. Fixed mobile/narrow-viewport overlap between `#emptyCtaReq` quick-start chips and the `#bidReq` placeholder.
+- **Blog & Insights (`blog/index.js`, `insights/index.js`)**: Added a client-side timeout and error fallback for `/api/v1/blog/list` so `"All languages"` never hangs on loading; exported `manifest.title` on Insights so `document.title` updates cleanly instead of retaining `"Dialects | ortbtools"`; distinguished analytics-disabled (`enabled: false`) from empty-window states on Insights.
+- **Language switch & Search (`lang-switch.js`, `search/index.js`)**: Skip `POST /api/auth/preferences` for anonymous visitors (eliminating HTTP 401 console noise on language switch); cleaned raw `{num}` / `{pos}` template placeholders and internal dotted i18n keys out of topbar Finding Catalog search results.
+
 ### v1.24.0 — dark-theme hierarchy, inspector layout & C-4 micro-interactions (2026-11-29)
 
 - **Dark theme & global shell (`ortbtools-v2.css`, `nav.css`, `topbar.css`)**: Replaced near-identical dark surface shades with a clear elevation ladder (`--bg`, `--bg-2`, `--surface`, `--bg-elev`, `--bg-elev-2`), stronger borders, and improved secondary text contrast across all pages while keeping the vendored `design-system.css` untouched. Anchored the topbar on `--surface` and raised sidebar group labels to `11px`.
