@@ -47,6 +47,8 @@
    ============================================================ */
 'use strict';
 
+import { localePath } from '/core/routes.js';
+
 const FALLBACK_LANG = 'en';
 
 const L = {
@@ -124,6 +126,36 @@ const L = {
     en: 'ClickHouse analytics logging is disabled on this server, so Inspector /api/analyze calls are not recorded or aggregated here.',
     uk: 'Логування аналітики у ClickHouse вимкнено на цьому сервері, тому виклики /api/analyze з Інспектора тут не записуються й не агрегуються.',
     ru: 'Логирование аналитики в ClickHouse отключено на этом сервере, поэтому вызовы /api/analyze из Инспектора здесь не записываются и не агрегируются.',
+  },
+  coverageTitle: {
+    en: 'OpenRTB Validator Coverage',
+    uk: 'Покриття валідатора OpenRTB',
+    ru: 'Покрытие валидатора OpenRTB',
+  },
+  coverageSub: {
+    en: 'Deterministic rule coverage across oRTB 2.5/2.6/3.0, Native 1.x, VAST 4.x, and crosscheck.',
+    uk: 'Детерміноване покриття правил для oRTB 2.5/2.6/3.0, Native 1.x, VAST 4.x та крос-перевірки.',
+    ru: 'Детерминированное покрытие правил для oRTB 2.5/2.6/3.0, Native 1.x, VAST 4.x и кросс-проверки.',
+  },
+  coverageTotal: {
+    en: 'Active rules',
+    uk: 'Активні правила',
+    ru: 'Активные правила',
+  },
+  coverageInfo: {
+    en: 'Info',
+    uk: 'Інфо',
+    ru: 'Инфо',
+  },
+  coverageCtaInspector: {
+    en: 'Try in Inspector',
+    uk: 'Спробувати в Інспекторі',
+    ru: 'Открыть в Инспекторе',
+  },
+  coverageCtaLibrary: {
+    en: 'Browse Sample Library',
+    uk: 'Бібліотека зразків',
+    ru: 'Библиотека примеров',
   },
   loading: { en: 'Loading…', uk: 'Завантаження…', ru: 'Загрузка…' },
   errFetch: {
@@ -371,10 +403,96 @@ function renderEmpty(lang, isDisabled = false) {
     </div>`;
 }
 
-function renderBody(data, lang) {
+function computeCoverage(items) {
+  if (!Array.isArray(items)) return null;
+  const active = items.filter((it) => it && it.family !== 'unknown');
+  let errors = 0;
+  let warnings = 0;
+  let info = 0;
+  for (const it of active) {
+    const sev = String(it.severity || '').toLowerCase();
+    if (sev === 'error' || sev === 'crit') errors++;
+    else if (sev === 'warning' || sev === 'warn') warnings++;
+    else info++;
+  }
+  return { total: active.length, errors, warnings, info };
+}
+
+function renderCoverage(catalogItems, lang) {
+  const cov = computeCoverage(catalogItems);
+  const inspectorHref = localePath('/inspector', lang);
+  const libraryHref = localePath('/library', lang);
+
+  let statsHtml = '';
+  let barsHtml = '';
+  if (cov) {
+    statsHtml = `
+      <div class="ins-coverage__stats">
+        <div class="ins-coverage__stat">
+          <div class="ins-coverage__stat-label">${escapeHtml(pick(L.coverageTotal, lang))}</div>
+          <div class="ins-coverage__stat-val">${escapeHtml(fmtNum(cov.total))}</div>
+        </div>
+        <div class="ins-coverage__stat">
+          <div class="ins-coverage__stat-label">${escapeHtml(pick(L.errors, lang))}</div>
+          <div class="ins-coverage__stat-val" data-tone="bad">${escapeHtml(fmtNum(cov.errors))}</div>
+        </div>
+        <div class="ins-coverage__stat">
+          <div class="ins-coverage__stat-label">${escapeHtml(pick(L.warnings, lang))}</div>
+          <div class="ins-coverage__stat-val" data-tone="warn">${escapeHtml(fmtNum(cov.warnings))}</div>
+        </div>
+        <div class="ins-coverage__stat">
+          <div class="ins-coverage__stat-label">${escapeHtml(pick(L.coverageInfo, lang))}</div>
+          <div class="ins-coverage__stat-val" data-tone="info">${escapeHtml(fmtNum(cov.info))}</div>
+        </div>
+      </div>`;
+
+    const rows = [
+      { key: 'error', label: pick(L.errors, lang), count: cov.errors },
+      { key: 'warning', label: pick(L.warnings, lang), count: cov.warnings },
+      { key: 'info', label: pick(L.coverageInfo, lang), count: cov.info },
+    ];
+    barsHtml =
+      `<div class="ins-find-list ins-coverage__bars">` +
+      rows
+        .map((r) => {
+          const pct = cov.total ? (r.count / cov.total) * 100 : 0;
+          const width = Math.max(0, Math.min(100, pct));
+          const share = cov.total ? pct.toFixed(1) + '%' : '—';
+          return `
+            <div class="ins-find-row">
+              <div class="ins-find-main">
+                <div class="ins-find-head">
+                  <span class="ins-find-share">${escapeHtml(share)}</span>
+                  <span class="ins-find-label">${escapeHtml(r.label)}</span>
+                </div>
+                <div class="ins-find-track">
+                  <span class="ins-find-fill" data-sev="${r.key}" style="width:${width.toFixed(1)}%"></span>
+                </div>
+              </div>
+              <span class="ins-find-count">${escapeHtml(fmtNum(r.count))}</span>
+            </div>`;
+        })
+        .join('') +
+      `</div>`;
+  }
+
+  return `
+    <div class="ins-card ins-coverage">
+      <h2 class="ins-card__title">${escapeHtml(pick(L.coverageTitle, lang))}</h2>
+      <p class="ins-coverage__sub">${escapeHtml(pick(L.coverageSub, lang))}</p>
+      ${statsHtml}
+      ${barsHtml}
+      <div class="ins-coverage__actions">
+        <a class="ins-cta ins-cta--primary" href="${escapeHtml(inspectorHref)}">${escapeHtml(pick(L.coverageCtaInspector, lang))}</a>
+        <a class="ins-cta" href="${escapeHtml(libraryHref)}">${escapeHtml(pick(L.coverageCtaLibrary, lang))}</a>
+      </div>
+    </div>`;
+}
+
+function renderBody(data, lang, catalogItems) {
   const m = metricsOf(data);
   if (data && data.enabled === false) {
-    return renderKpis(m, lang) + renderEmpty(lang, true);
+    return renderKpis(m, lang) + renderEmpty(lang, true) + renderCoverage(catalogItems, lang);
   }
   const empty = m.analyses === 0 && m.errors + m.warnings + m.info === 0;
 
@@ -470,6 +588,15 @@ async function fetchSummary(signal) {
   return resp.json();
 }
 
+async function fetchCatalog(lang, signal) {
+  const resp = await fetch(`/api/v1/finding-catalog?lang=${encodeURIComponent(lang)}`, {
+    ...(signal ? { signal } : {}),
+  });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const data = await resp.json();
+  return Array.isArray(data && data.items) ? data.items : [];
+}
+
 export default {
   id: 'insights',
   css: '/modules/insights/insights.css',
@@ -534,8 +661,18 @@ export default {
         const signal = ctx && ctx.signal ? ctx.signal : undefined;
         const data = await fetchSummary(signal);
         if (signal && signal.aborted) return;
+        let catalogItems = null;
+        if (data && data.enabled === false) {
+          try {
+            catalogItems = await fetchCatalog(lang, signal);
+          } catch (catErr) {
+            if ((catErr && catErr.name === 'AbortError') || (signal && signal.aborted)) return;
+            catalogItems = null;
+          }
+          if (signal && signal.aborted) return;
+        }
         lastFetch = Date.now();
-        bodyRoot.innerHTML = renderBody(data, lang);
+        bodyRoot.innerHTML = renderBody(data, lang, catalogItems);
         setState('ok');
         updateAgoLabel();
       } catch (_e) {

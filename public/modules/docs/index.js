@@ -74,6 +74,11 @@ const L = {
 
   // Finding catalog page
   catalogTitle: { en: 'Finding catalog', uk: 'Каталог findings', ru: 'Каталог findings' },
+  tryInspector: {
+    en: 'Try in Inspector',
+    uk: 'Спробувати в Інспекторі',
+    ru: 'Открыть в Инспекторе',
+  },
   catalogSub: {
     en: 'Auto-generated from finding message files. Each ID maps to a severity, human-readable message, and IAB spec section.',
     uk: 'Автоматично згенеровано з файлів повідомлень. Кожен ID → серйозність, читабельне повідомлення, розділ специфікації IAB.',
@@ -1322,10 +1327,16 @@ function severityCell(item, lang) {
 }
 
 function renderCatalogArticle(lang) {
+  const inspectorHref = localePath('/inspector', lang);
   return `
     <article class="docs-article docs-catalog">
-      <p class="docs-eyebrow">${escapeHtml(pick(L.groupValidation, lang))}</p>
-      <h1 class="docs-h1">${escapeHtml(pick(L.catalogTitle, lang))}</h1>
+      <div class="docs-catalog__head">
+        <div class="docs-catalog__titles">
+          <p class="docs-eyebrow">${escapeHtml(pick(L.groupValidation, lang))}</p>
+          <h1 class="docs-h1">${escapeHtml(pick(L.catalogTitle, lang))}</h1>
+        </div>
+        <a class="docs-cta" href="${escapeHtml(inspectorHref)}">${escapeHtml(pick(L.tryInspector, lang))}</a>
+      </div>
       <p class="docs-lead">${escapeHtml(pick(L.catalogSub, lang))}</p>
       <!-- Chips are built from the response, not hardcoded: a hardcoded
            all/error/warning/info left 60 of the 346 served rows matching no

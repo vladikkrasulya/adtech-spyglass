@@ -119,6 +119,8 @@
   /* A reading measure, not a container width. Prose set to the full
      1100px of this column loses the line the eye is on. */
   max-width: 680px;
+  min-width: 0;
+  width: 100%;
 }
 /* The finding catalog is a table, and a table is not prose — it gets
    the column instead of the measure, and the column gives back some of
@@ -129,7 +131,7 @@
   padding-left: var(--space-5, 24px);
 }
 .docs-column--wide .docs-article {
-  max-width: none;
+  max-width: 100%;
 }
 
 .docs-eyebrow {
@@ -203,6 +205,7 @@
   font-size: 16px;
   line-height: 1.6;
   color: var(--text-muted, #46556b);
+  overflow-wrap: break-word;
 }
 
 /* Inline literals you are meant to type. Relative size, not a step: mono at
@@ -217,6 +220,11 @@
   background: var(--bg-2, #ecf1f6);
   color: var(--text);
   overflow-wrap: anywhere;
+}
+.docs-article pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ── Numbered callout ── */
@@ -255,6 +263,8 @@
   font-size: var(--fs-card, 14px);
   line-height: 1.55;
   color: var(--text);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .docs-callout__text b {
   font-weight: 700;
@@ -271,6 +281,11 @@
   font-size: var(--fs-sm, 13px);
   line-height: 1.5;
   color: var(--text);
+  min-width: 0;
+}
+.docs-note > span {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .docs-note__icon {
   flex: 0 0 auto;
@@ -283,6 +298,48 @@
 /* ── Finding catalog ── */
 .docs-catalog {
   /* the reader shell supplies frame, measure and rhythm */
+}
+.docs-catalog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3, 12px) var(--space-4, 16px);
+  min-width: 0;
+}
+.docs-catalog__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+  min-width: 0;
+}
+.docs-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: var(--r-sm, 6px);
+  border: 1px solid var(--control-primary-background, #0369a1);
+  background: var(--control-primary-background, #0369a1);
+  color: var(--control-primary-foreground, #ffffff);
+  font-size: var(--fs-sm, 13px);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  max-width: 100%;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.docs-cta:hover {
+  background: var(--control-primary-hover, #075985);
+  border-color: var(--control-primary-hover, #075985);
+}
+.docs-cta:focus-visible {
+  outline: 2px solid var(--accent, #0284c7);
+  outline-offset: 2px;
 }
 
 /* Filter chips */
@@ -365,8 +422,16 @@
 }
 
 /* Table */
+.docs-content-wrap {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
 .docs-table-wrap {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface, #fff);
   border: 1px solid var(--border);
   border-radius: var(--r-md, 9px);
@@ -559,9 +624,13 @@
 @media (max-width: 1023px) {
   .docs-reader {
     display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
   .docs-toc {
     width: auto;
+    max-width: 100%;
     padding: 0;
     border-right: none;
     border-bottom: 1px solid var(--border);
@@ -594,7 +663,19 @@
     border-left-color: transparent;
     border-bottom-color: var(--accent, #0284c7);
   }
-  .docs-column {
+  .docs-column,
+  .docs-column--wide {
     padding: var(--space-5, 24px) 16px;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .docs-column,
+  .docs-column--wide {
+    padding: var(--space-4, 16px);
+  }
+  .docs-table .col-msg {
+    min-width: 200px;
   }
 }
