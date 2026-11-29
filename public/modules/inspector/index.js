@@ -29,6 +29,7 @@
 // Note: ?v=… is auto-injected by server.js rewriteAssetVersions() — no manual bump needed.
 import { mountInspector } from '/ortbtools.app.js';
 import { loadSpecimenIntoEditor } from '/modules/inspector/specimen-handoff.js';
+import { extractSmartPayload } from './smart-paste.js';
 
 // Bundle hash for the inspector module. The literal `__INSPECTOR_BUNDLE_HASH__`
 // is replaced at serve time by server.js → injectModuleBundleHashes() with the
@@ -232,7 +233,73 @@ export function setupWorkbenchPolish(root, ctx) {
     });
   }
 
-  // ── 4. Editor empty-state CTA overlay + paste-input ──────────────────
+  // ── 4. Editor empty-state CTA overlay + smart paste + chip auto-analyze ──
+  const SMART_PASTE_I18N = {
+    en: {
+      curl: 'Extracted JSON from cURL command',
+      'escaped-json': 'Unescaped JSON payload',
+      'log-line': 'Extracted JSON from log line',
+    },
+    uk: {
+      curl: 'JSON витягнуто з cURL-команди',
+      'escaped-json': 'JSON розекрановано',
+      'log-line': 'JSON витягнуто з рядка логу',
+    },
+    ru: {
+      curl: 'JSON извлечён из cURL-команды',
+      'escaped-json': 'JSON разэкранирован',
+      'log-line': 'JSON извлечён из строки лога',
+    },
+  };
+
+  function notifySmartPaste(extractedFrom) {
+    const docLang = (ctx?.lang || document.documentElement.lang || '').toLowerCase().split('-')[0];
+    const dict = SMART_PASTE_I18N[docLang] || SMART_PASTE_I18N.en;
+    const msg = dict[extractedFrom];
+    if (!msg) return;
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, 'info');
+    } else if (typeof ctx?.toast === 'function') {
+      ctx.toast(msg, 'info');
+    } else {
+      window.toast?.(msg, 'info');
+    }
+  }
+
+  let chipAnalyzeTimerId = null;
+  let pendingChipAutoAnalyze = false;
+  let pendingChipDeadline = 0;
+
+  function scheduleChipAutoAnalyze() {
+    if (ctx.signal.aborted || !pendingChipAutoAnalyze) return;
+    if (chipAnalyzeTimerId !== null) {
+      clearTimeout(chipAnalyzeTimerId);
+      chipAnalyzeTimerId = null;
+    }
+    chipAnalyzeTimerId = setTimeout(() => {
+      chipAnalyzeTimerId = null;
+      if (ctx.signal.aborted || !pendingChipAutoAnalyze) return;
+      if (Date.now() > pendingChipDeadline) {
+        pendingChipAutoAnalyze = false;
+        return;
+      }
+      if (bidReq && bidReq.value.trim().length > 0) {
+        pendingChipAutoAnalyze = false;
+        if (analyzeBtn && !analyzeBtn.disabled) {
+          analyzeBtn.click();
+        }
+      }
+    }, 150);
+  }
+
+  ctx.addCleanup(() => {
+    pendingChipAutoAnalyze = false;
+    if (chipAnalyzeTimerId !== null) {
+      clearTimeout(chipAnalyzeTimerId);
+      chipAnalyzeTimerId = null;
+    }
+  });
+
   function updateEmptyCta() {
     if (ctx.signal.aborted || !emptyCtaReq) return;
     const hasContent = Boolean(bidReq && bidReq.value.trim().length > 0);
@@ -251,11 +318,33 @@ export function setupWorkbenchPolish(root, ctx) {
         () => {
           if (ctx.signal.aborted) return;
           updateEmptyCta();
+          if (pendingChipAutoAnalyze && bidReq.value.trim().length > 0) {
+            scheduleChipAutoAnalyze();
+          }
         },
         { signal: ctx.signal },
       );
     }
   }
+
+  // Smart paste on #bidReq and #bidRes
+  [bidReq, bidRes].forEach((el) => {
+    if (!el) return;
+    el.addEventListener(
+      'paste',
+      (e) => {
+        if (ctx.signal.aborted) return;
+        const pasted = e.clipboardData?.getData('text');
+        const res = extractSmartPayload(pasted);
+        if (!res) return;
+        e.preventDefault();
+        el.value = res.text;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        notifySmartPaste(res.extractedFrom);
+      },
+      { signal: ctx.signal },
+    );
+  });
 
   // Handle [data-action="paste-input"] (not wired in ortbtools.app.js)
   root.addEventListener(
@@ -271,9 +360,11 @@ export function setupWorkbenchPolish(root, ctx) {
         const text = await navigator.clipboard?.readText();
         if (ctx.signal.aborted) return;
         if (text) {
-          el.value = text;
+          const res = extractSmartPayload(text);
+          el.value = res ? res.text : text;
           el.focus();
           el.dispatchEvent(new Event('input', { bubbles: true }));
+          if (res) notifySmartPaste(res.extractedFrom);
         } else {
           el.focus();
         }
@@ -281,6 +372,20 @@ export function setupWorkbenchPolish(root, ctx) {
         if (ctx.signal.aborted) return;
         el.focus();
       }
+    },
+    { signal: ctx.signal },
+  );
+
+  // Auto-analyze when clicking a quick-start demo chip in #emptyCtaReq
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (ctx.signal.aborted) return;
+      const chip = e.target.closest('#emptyCtaReq .editor-empty-chip[data-action="load-demo"]');
+      if (!chip) return;
+      pendingChipAutoAnalyze = true;
+      pendingChipDeadline = Date.now() + 5000;
+      scheduleChipAutoAnalyze();
     },
     { signal: ctx.signal },
   );
@@ -293,6 +398,9 @@ export function setupWorkbenchPolish(root, ctx) {
       if (ctx.signal.aborted) return;
       updateEmptyCta();
       updateDirtyState();
+      if (pendingChipAutoAnalyze && bidReq && bidReq.value.trim().length > 0) {
+        scheduleChipAutoAnalyze();
+      }
     });
     const observeOpts = { childList: true, characterData: true, subtree: true };
     if (reqCount) countMo.observe(reqCount, observeOpts);
