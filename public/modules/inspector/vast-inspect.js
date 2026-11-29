@@ -201,7 +201,7 @@ function parseTagAttrs(rawTag) {
     i++; // skip '='
     while (i < len && isWs(rawTag[i])) i++;
 
-    let val = '';
+    let val;
     if (i < len && (rawTag[i] === '"' || rawTag[i] === "'")) {
       const q = rawTag[i++];
       const valStart = i;
