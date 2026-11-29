@@ -51,6 +51,13 @@ All notable changes to ortbtools are documented here. Format follows
 - `/.well-known/security.txt` (RFC 9116) added; `tests/api-hardening.test.js` fails once its `Expires` date has passed, as a renewal reminder.
 - Storage quotas. Anonymous share links (`POST /api/v1/gists`) are now capped globally (`ORTBTOOLS_GIST_MAX_TOTAL_BYTES`, default 256 MiB of live ciphertext, `507 gist_storage_full`) and per address (`ORTBTOOLS_GIST_IP_DAILY_BYTES`, default 24 MiB per rolling 24 h, `429 gist_quota_exceeded`). Each account's library is capped (`ORTBTOOLS_LIBRARY_MAX_SAMPLES`/`_PARTNERS`/`_CORPUS`/`_DIALECTS`/`_MAPPINGS`/`_BYTES`; `413 quota_exceeded`), partner name and notes are length-bounded, and library writes share a per-user limiter (`LIBRARY_WRITE_MAX_PER_WINDOW`, default 120/min, `429 rate_limited`).
 
+### v1.26.0 — VAST inspector, stream threat badges, docs/insights CTAs & mobile polish (2026-11-30)
+
+- **VAST XML pretty-print & summary card (`vast-inspect.js`, `inspector/index.js`, `inspector.css`)**: Automatically pretty-prints minified VAST XML in the Creative tab and renders a localized summary card (VAST version, InLine/Wrapper, duration, MediaFiles dimensions/MIME, ClickThrough host, Impression/Tracking counts), backed by unit tests (`tests/vast-inspect.test.js`).
+- **Streams threat badges & Inspector CTA (`stream/index.js`, `stream/stream.css`, `stream/i18n.js`)**: Surfaces malicious/attack patterns (`frame-bust`, `auto-redirect`, `frozen-thread`, `heavy-cpu`, `trap-invisible-overlay`, `target="_top"`) as red `threat` (`загроза` / `угроза`) badges included in the "with findings" filter, plus a localized `Inspect` (`В Інспектор`) action affordance on rows.
+- **Docs CTA & Insights Validator Coverage (`docs/index.js`, `docs.css`, `insights/index.js`, `insights.css`)**: Added a localized "Try in Inspector" button in the Finding Catalog header, and added a live OpenRTB Validator Coverage card (from `/api/v1/finding-catalog`) beneath the disabled-telemetry notice on Insights with 1-click links to Inspector and Library.
+- **Mobile responsive polish (`412×915` / Pixel 10 Pro)**: Hardened Inspector, Streams, Docs, and Insights layouts against horizontal overflow at narrow phone widths while preserving touch targets and desktop density.
+
 ### v1.25.0 — smart paste, instant quick-start, threat scoring & Markdown reports (2026-11-29)
 
 - **Smart Paste (`smart-paste.js`, `inspector/index.js`)**: Automatically unwraps JSON payloads pasted as `curl` commands (`-d` / `--data-raw` / `--data-binary`), log lines with prefixes, or double-encoded / escaped JSON strings (`"{\"id\":...}"`), with a localized toast notification and full unit test coverage (`tests/smart-paste.test.js`).
