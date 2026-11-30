@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{page.text}}</title>
+    <meta name="description" content="{{page.content}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{page.href}}" />
+    <link rel="alternate" hreflang="{{page.hreflang}}" href="{{page.href_2}}" />
+    <link rel="alternate" hreflang="{{page.hreflang_2}}" href="{{page.href_3}}" />
+    <link rel="alternate" hreflang="en" href="https://ortbtools.com/about" />
+    <link rel="alternate" hreflang="x-default" href="https://ortbtools.com/about" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ortbtools.com" />
+    <meta property="og:title" content="{{page.content_2}}" />
+    <meta property="og:description" content="{{page.content_3}}" />
+    <meta property="og:url" content="{{page.content_4}}" />
+    <meta property="{{page.property}}" content="{{page.content_5}}" />
+    <meta property="og:locale:alternate" content="{{page.content_6}}" />
+    <meta property="{{page.property_2}}" content="{{page.content_7}}" />
+    <meta property="og:image" content="https://ortbtools.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{page.content_8}}" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{page.content_9}}" />
+    <meta name="twitter:description" content="{{page.content_10}}" />
+    <meta name="twitter:image" content="https://ortbtools.com/og-image.png" />
+
+    <script type="application/ld+json">
+      {{script.ld_json_0}}
+    </script>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="mask-icon" href="/icon.svg" color="#0284C7" />
+    <link rel="stylesheet" href="/design-system.css?v=13" />
+    <link rel="stylesheet" href="/ortbtools-controls.css?v=1" />
+    <script>
+      (function () {
+        try {
+          var K = 'kt-theme';
+          var mq = matchMedia('(prefers-color-scheme: dark)');
+          function get() {
+            try {
+              return localStorage.getItem(K);
+            } catch (e) {
+              return null;
+            }
+          }
+          function set(v) {
+            try {
+              v === null ? localStorage.removeItem(K) : localStorage.setItem(K, v);
+            } catch (e) {}
+          }
+          function sys() {
+            return mq.matches ? 'dark' : 'light';
+          }
+          // Three states (auto/light/dark) over two appearances: one press in
+          // the cycle cannot repaint. Ordering cannot remove it, only place it.
+          // It sits on the return INTO auto, where an unchanged appearance is
+          // the correct answer — the stored value already equals the system's.
+          // It used to sit on the first press OUT of auto, which is the press
+          // every new visitor makes, and there it read as a broken button.
+          function next() {
+            var s = get();
+            var a = sys();
+            var o = a === 'dark' ? 'light' : 'dark';
+            return s === null ? o : s === o ? a : null;
+          }
+          var NAME = {
+            auto: '{{theme.name_auto}}',
+            light: '{{theme.name_light}}',
+            dark: '{{theme.name_dark}}',
+          };
+          function title(cur, nxt) {
+            return (
+              '{{theme.prefix}}' +
+              NAME[cur === null ? 'auto' : cur] +
+              '{{theme.click_arrow}}' +
+              NAME[nxt === null ? 'auto' : nxt]
+            );
+          }
+          function eff() {
+            var s = get();
+            return s === 'light' || s === 'dark' ? s : sys();
+          }
+          function apply(opts) {
+            document.documentElement.setAttribute('data-theme', eff());
+            var b = document.querySelector('.kt-theme-toggle');
+            if (b) {
+              var s = get();
+              var n = next();
+              b.textContent = n === null ? '◐' : n === 'dark' ? '☾' : '☀';
+              if (opts && opts.keepTitle) return;
+              b.title = title(s, n);
+            }
+          }
+          apply();
+          if (mq.addEventListener) mq.addEventListener('change', apply);
+          else if (mq.addListener) mq.addListener(apply);
+          // The toggle lives in the static topnav action group.
+          // It used to be created here and appended at DOMContentLoaded,
+          // which left the live document with one more body child than the
+          // freshly-fetched locale document (DOMParser runs no scripts).
+          // lang-switch.js abandons the morph on the first child-count
+          // mismatch, so nothing on this page ever translated. Bind to the
+          // node that is already there.
+          function bind() {
+            var b = document.querySelector('.kt-theme-toggle');
+            if (!b || b.dataset.ktThemeBound) return;
+            b.dataset.ktThemeBound = '1';
+            b.addEventListener('click', function () {
+              set(next());
+              apply();
+            });
+            apply();
+          }
+          if (document.readyState === 'loading')
+            document.addEventListener('DOMContentLoaded', bind);
+          else bind();
+          // After a seamless language swap the morph copies the fetched
+          // document's (empty) button text over the live glyph. Repaint it —
+          // but leave the title alone: the morph just put the NEW locale's
+          // wording there, and the strings below are baked in this locale.
+          window.addEventListener('kt:lang-change', function () {
+            apply({ keepTitle: true });
+          });
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function () {
+        try {
+          var LANG = '{{lang}}';
+          document.documentElement.setAttribute('data-lang', LANG);
+          try {
+            localStorage.setItem('kt-lang', LANG);
+          } catch (e) {}
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      /* ============================================================
+   2026-05-06: Indigo redesign rolled back to classic Yellow-Black
+   palette. Colour roles flow from /design-system.css; no shell-level
+   overrides. Scrollbar / selection / doc-prose typography / lang-menu
+   primitives below are token-driven and recolour automatically.
+   ============================================================ */
+
+      /* Scrollbars — palette-aligned in BOTH themes. Width identical across
+         themes (10px) so theme toggle never reflows content. */
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
+      }
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      *::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      *::-webkit-scrollbar-thumb {
+        background: var(--border-strong);
+        border-radius: 6px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      *::-webkit-scrollbar-thumb:hover {
+        background: var(--text-dim);
+        background-clip: content-box;
+      }
+      *::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+
+      /* Text selection — accent-tinted, contrast-preserved. */
+      ::selection {
+        background: var(--selection-bg);
+        color: var(--text);
+      }
+      ::-moz-selection {
+        background: var(--selection-bg);
+        color: var(--text);
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: var(--fs-base);
+        line-height: 1.6;
+        margin: 0;
+      }
+      .doc-prose {
+        max-width: 70ch;
+      }
+      /* Sticky TOC у правому жолобі (аудит 2026-07-13: права колонка була
+         порожня на всі ~13 000px висоти). Fixed у вільному жолобі контейнера
+         1200px; ховається, коли жолоб зникає. */
+      /* Below 1280px there is no free gutter, and the TOC used to simply
+         vanish (display:none) — together with .kt-topnav-links, which
+         design-system.css hides under 768px. That left a twelve-section,
+         ~13 000px document with no navigation at all on a phone. Render the
+         same list in the flow instead: a bordered card above the article,
+         chips that wrap. The fixed-gutter treatment is re-applied at 1280px. */
+      .doc-toc {
+        display: block;
+        margin: 0 0 var(--space-6, 32px);
+        padding: var(--space-4, 16px);
+        border: 1px solid var(--border);
+        border-radius: var(--r-md, 16px);
+        background: var(--surface);
+      }
+      .doc-toc .mono-label {
+        display: block;
+        margin-bottom: var(--space-3, 12px);
+      }
+      .doc-toc a {
+        display: inline-block;
+        margin: 0 var(--space-4, 16px) 6px 0;
+        color: var(--text-muted);
+        font-size: var(--fs-sm);
+        text-decoration: none;
+        transition: color var(--t-fast);
+      }
+      .doc-toc a:hover {
+        color: var(--text);
+      }
+      /* One in-page nav at a time: below 1280px the header links would have
+         to share a 768px bar with the brand, the language menu and the back
+         button — which is what pushed "← ortbtools" 98px off a 768px screen.
+         The in-flow TOC above covers navigation there. */
+      @media (max-width: 1279px) {
+        .kt-topnav-links {
+          display: none;
+        }
+      }
+      @media (min-width: 1280px) {
+        .doc-toc {
+          position: fixed;
+          top: 110px;
+          right: calc((100vw - var(--maxw-wide, 1200px)) / 2 + var(--space-5, 24px));
+          width: 210px;
+          margin: 0;
+          padding: 0;
+          border: 0;
+          background: transparent;
+        }
+        .doc-toc a {
+          display: block;
+          margin: 0;
+          padding: 5px 0 5px 12px;
+          border-left: 2px solid var(--border);
+          transition:
+            color var(--t-fast),
+            border-color var(--t-fast);
+        }
+        .doc-toc a:hover {
+          border-left-color: var(--accent);
+        }
+      }
+      /* .kt-topnav is position:sticky and 61px tall; without this every
+         in-page anchor parked its heading at top:0, i.e. completely behind
+         the header, and the reader landed mid-paragraph. */
+      .doc-prose h1[id],
+      .doc-prose h2[id],
+      .doc-prose h3[id] {
+        scroll-margin-top: 80px;
+      }
+      /* Bare URLs in "Sources" are long, unbreakable tokens; on a 390px
+         screen they ran 30px past the viewport, and <html> clips rather than
+         scrolls, so the tail was simply unreadable. */
+      .doc-prose a {
+        overflow-wrap: anywhere;
+      }
+      .doc-prose h1 {
+        font-size: clamp(34px, 6vw, 54px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin: 0 0 var(--space-4);
+      }
+      .doc-prose h2 {
+        font-size: clamp(22px, 3.5vw, 30px);
+        margin: var(--space-7) 0 var(--space-3);
+        letter-spacing: -0.01em;
+      }
+      .doc-prose h3 {
+        font-size: var(--fs-lg);
+        margin: var(--space-5) 0 var(--space-2);
+      }
+      .doc-prose p {
+        color: var(--text-muted);
+        margin: 0 0 var(--space-4);
+      }
+      .doc-prose strong {
+        color: var(--text);
+      }
+      .doc-prose ul {
+        padding-left: var(--space-5);
+        margin: 0 0 var(--space-4);
+      }
+      .doc-prose li {
+        color: var(--text-muted);
+        margin: var(--space-1) 0;
+      }
+      .doc-prose li strong {
+        color: var(--text);
+      }
+      .doc-prose code {
+        font-family: var(--font-mono);
+        font-size: 0.92em;
+        background: var(--surface);
+        padding: 1px 6px;
+        border-radius: var(--r-sm);
+        border: 1px solid var(--border);
+      }
+      .doc-prose pre {
+        background: var(--surface-ink);
+        color: var(--text-inv);
+        padding: var(--space-4) var(--space-5);
+        border-radius: var(--r-md);
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: var(--fs-sm);
+        line-height: 1.55;
+        margin: 0 0 var(--space-4);
+      }
+      .doc-prose pre code {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: inherit;
+      }
+      .doc-prose a {
+        color: var(--text);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+      .doc-prose a:hover {
+        color: var(--accent-strong);
+      }
+      .doc-prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: var(--space-7) 0;
+      }
+      .doc-prose blockquote {
+        margin: 0 0 var(--space-4);
+        padding: var(--space-3) var(--space-4);
+        border-left: 3px solid var(--accent);
+        background: var(--accent-soft);
+        color: var(--text);
+        border-radius: 0 var(--r-md) var(--r-md) 0;
+      }
+
+      .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0 0 var(--space-5);
+        font-size: var(--fs-sm);
+      }
+      .doc-table th,
+      .doc-table td {
+        text-align: left;
+        padding: var(--space-3);
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .doc-table th {
+        font-family: var(--font-mono);
+        font-size: var(--fs-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        font-weight: 500;
+        border-bottom: 1px solid var(--border-strong);
+      }
+      .doc-table td:first-child {
+        font-weight: 600;
+        color: var(--text);
+      }
+      .doc-table .ok {
+        color: var(--success);
+      }
+      .doc-table .pending {
+        color: var(--text-dim);
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-4);
+      }
+      /* v0.41.2 perf — same backdrop-filter reduction as account pages */
+      .kt-topnav {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="kt-topnav">
+      <div class="kt-container kt-topnav-inner">
+        <a href="{{page.href_4}}" class="kt-brand">
+          <span class="kt-brand-spark">◆</span>
+          <span>ortbtools · docs</span>
+        </a>
+        <nav class="kt-topnav-links">
+          <a href="#whats-new">{{page.text_2}}</a>
+          <a href="#use">{{page.text_3}}</a>
+          <a href="#layers">{{page.text_4}}</a>
+          <a href="#behavior">{{page.text_5}}</a>
+          <a href="#wont">{{page.text_6}}</a>
+          <a href="#data">{{page.text_7}}</a>
+          <a href="#privacy">{{page.text_8}}</a>
+          <a href="#example">{{page.text_9}}</a>
+          <a href="#sources">{{page.text_10}}</a>
+        </nav>
+        <div class="kt-topnav-actions">
+          <details class="kt-lang-menu">
+            <summary class="kt-lang-toggle" title="{{page.title}}">
+              <span class="kt-lang-current">{{page.text_11}}</span
+              ><span class="kt-lang-caret">▾</span>
+            </summary>
+            <div class="kt-lang-menu-list">
+              <a href="/about" lang="en" aria-current="{{lang_nav.en.aria_current}}"
+                >EN · English</a
+              >
+              <a href="/uk/about" lang="uk" aria-current="{{lang_nav.uk.aria_current}}"
+                >UK · Українська</a
+              >
+              <a href="/ru/about" lang="ru" aria-current="{{lang_nav.ru.aria_current}}"
+                >RU · Русский</a
+              >
+            </div>
+          </details>
+          <button class="kt-theme-toggle" type="button" aria-label="{{page.aria-label}}">◐</button>
+          <a href="{{page.href_5}}" class="btn btn-ghost btn-sm">← ortbtools</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="kt-section" style="padding-top: var(--space-7)">
+      <div class="kt-container">
+        <nav class="doc-toc" aria-label="{{page.aria-label_2}}">
+          <span class="mono-label">{{page.text_12}}</span>
+          <a href="#whats-new">{{page.text_13}}</a>
+          <a href="#use">{{page.text_14}}</a>
+          <a href="#layers">{{page.text_15}}</a>
+          <a href="#behavior">{{page.text_16}}</a>
+          <a href="#wont">{{page.text_17}}</a>
+          <a href="#data">{{page.text_18}}</a>
+          <a href="#privacy">{{page.text_19}}</a>
+          <a href="#reading">{{page.text_20}}</a>
+          <a href="#example">{{page.text_21}}</a>
+          <a href="#versions">{{page.text_22}}</a>
+          <a href="#sources">{{page.text_23}}</a>
+          <a href="#contact">{{page.text_24}}</a>
+        </nav>
+        <div class="doc-prose">
+          <span class="eyebrow">docs · <span data-ortbtools-version>v1.26.0</span></span>
+          <h1 style="margin-top: var(--space-3)">{{page.text_25}}</h1>
+          <p style="font-size: var(--fs-lg); color: var(--text)">{{page.text_26}}</p>
+          <p>{{page.text_27}}</p>
+
+          <hr />
+
+          <h2 id="whats-new">{{whats-new.text}}</h2>
+          <p>{{page.text_28}}</p>
+          <ul>
+            <li>
+              <strong>{{page.text_29}}</strong> {{page.text_30}}
+              <code>rqddurs</code>{{page.text_31}} <code>bid.adomain[]</code>,
+              <code>device.ifa</code>/<code>lmt</code>,
+              <code>banner.pos</code>/<code>banner.mimes</code>.
+            </li>
+            <li>
+              <strong>{{page.text_32}}</strong> {{page.text_33}}
+              <code>/api/analyze</code> {{page.text_34}}
+              <code>ORTBTOOLS_ANALYTICS_DISABLED=1</code>.
+            </li>
+            <li><strong>{{page.text_35}}</strong> {{page.text_36}}</li>
+            <li><strong>{{page.text_37}}</strong> {{page.text_38}}</li>
+            <li><strong>{{page.text_39}}</strong> {{page.text_40}}</li>
+            <li><strong>{{page.text_41}}</strong> {{page.text_42}}</li>
+          </ul>
+
+          <h2 id="use">{{use.text}}</h2>
+
+          <h3>{{page.text_43}}</h3>
+          <ul>
+            <li>
+              <strong>{{page.text_44}}</strong> {{page.text_45}}<code>imp[]</code> {{page.text_46}}
+              <code>id</code> {{page.text_47}} <code>tmax</code> {{page.text_48}}
+              <code>cur[]</code> ISO-4217)
+            </li>
+            <li>
+              <strong>{{page.text_49}}</strong> {{page.text_50}} <code>video.protocols</code>, app
+              vs site, rewarded (<code>imp.rwdd</code>)
+            </li>
+            <li>
+              <strong>Crosscheck request↔response</strong> — <code>bid.impid</code> →
+              <code>imp.id</code> {{page.text_51}} <code>imp.banner/video</code>{{page.text_52}}
+              <code>bidfloor</code>{{page.text_53}} <code>imp.banner.format[]</code>
+            </li>
+            <li><strong>Native crosscheck</strong> {{page.text_54}} <code>adm</code></li>
+          </ul>
+
+          <h3>Detect &amp; inform</h3>
+          <ul>
+            <li>
+              <strong>{{page.text_55}}</strong> {{page.text_56}}<code>imp.rwdd</code>,
+              <code>device.sua</code>, <code>regs.gpp_sid</code>,
+              <code>source.schain</code>{{page.text_57}} <code>confidence</code> {{page.text_58}}
+            </li>
+            <li><strong>Spec deep-links</strong> {{page.text_59}}</li>
+            <li><strong>Severity levels</strong> {{page.text_60}}</li>
+          </ul>
+
+          <h3>Vendor overlays</h3>
+          <ul>
+            <li><strong>IAB</strong> {{page.text_61}}</li>
+            <li>
+              <strong>Vendor overlays</strong> {{page.text_62}} <code>ext.*</code>{{page.text_63}}
+              <code>?dialect=&lt;vendor&gt;</code> {{page.text_64}}
+            </li>
+          </ul>
+
+          <h3>Ad preview</h3>
+          <p>
+            {{page.text_65}}
+            <code>bid.adm</code>
+            {{page.text_66}}<code>sandbox="allow-scripts"</code>{{page.text_67}}
+            <code>allow-same-origin</code>{{page.text_68}}
+          </p>
+          <p data-disclosure="creative-assets">{{page.text_69}}</p>
+          <h3>{{page.text_70}}</h3>
+          <p>{{page.text_71}}</p>
+          <p>{{page.text_72}}</p>
+
+          <h3>{{page.text_73}}</h3>
+          <p>
+            {{page.text_74}} <strong>Behavior</strong> {{page.text_75}}
+            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a>
+            {{page.text_76}}
+          </p>
+
+          <h3>{{page.text_77}}</h3>
+          <ul>
+            <li>
+              <strong>{{page.text_78}}</strong> {{page.text_79}}
+              <code>ortbtools.com/?#req=…&amp;res=…</code>{{page.text_80}}
+              <code>/api/analyze</code> {{page.text_81}}
+            </li>
+            <li>
+              <strong>{{page.text_82}}</strong>
+              {{page.text_83}}<code>ortbtools-{date}-{6-hex}.json</code>{{page.text_84}}
+            </li>
+            <li>
+              <strong>{{page.text_85}}</strong> — <code>?</code> {{page.text_86}}
+              <code>Ctrl+Enter</code> {{page.text_87}} <code>Ctrl+S</code> {{page.text_88}}
+              <code>Esc</code> {{page.text_89}}
+            </li>
+          </ul>
+
+          <h3>{{page.text_90}}</h3>
+          <ul>
+            <li><strong>{{page.text_91}}</strong> {{page.text_92}}</li>
+            <li><strong>{{page.text_93}}</strong> {{page.text_94}}</li>
+            <li>
+              <strong>{{page.text_95}}</strong> {{page.text_96}}
+              <strong>{{page.text_97}}</strong> {{page.text_98}}
+            </li>
+          </ul>
+
+          <h3>{{page.text_99}}</h3>
+          <p>{{page.text_100}}</p>
+          <ul>
+            <li>
+              <strong>Banner</strong> {{page.text_101}}
+              <code>banner.format[]</code>{{page.text_102}}
+            </li>
+            <li><strong>Video</strong> {{page.text_103}}</li>
+            <li>
+              <strong>Native</strong> — IAB Native 1.1 + 1.2, asset-id crosscheck (title, image,
+              icon, sponsored, body)
+            </li>
+            <li><strong>Audio</strong> — DAAST + VAST-audio, podcast inventory</li>
+            <li><strong>In-App</strong> {{page.text_104}}</li>
+            <li>
+              <strong>DOOH</strong> (Digital Out-of-Home) — billboards, transit, qty.multiplier
+            </li>
+            <li><strong>JsonFeed</strong> {{page.text_105}}</li>
+          </ul>
+
+          <h3>{{page.text_106}}</h3>
+          <p>
+            {{page.text_107}} <code>ext.*</code> {{page.text_108}}
+            <code>lib/intel-rules.js</code> {{page.text_109}}
+          </p>
+          <ul>
+            <li><strong>{{page.text_110}}</strong> {{page.text_111}}</li>
+            <li><strong>{{page.text_112}}</strong> {{page.text_113}}</li>
+            <li><strong>{{page.text_114}}</strong> {{page.text_115}}</li>
+            <li><strong>{{page.text_116}}</strong> {{page.text_117}}</li>
+          </ul>
+
+          <h3>{{page.text_118}}</h3>
+          <p>{{page.text_119}} <code>?demo=safe</code> {{page.text_120}}</p>
+          <ul>
+            <li>{{page.text_121}}</li>
+            <li>{{page.text_122}}<code>***rt.com</code> {{page.text_123}}</li>
+            <li>{{page.text_124}}</li>
+          </ul>
+          <p>{{page.text_125}}</p>
+
+          <hr />
+
+          <h2 id="layers">{{layers.text}}</h2>
+          <p style="font-size: var(--fs-lg); color: var(--text)">{{page.text_126}}</p>
+
+          <p>{{page.text_127}}</p>
+
+          <h3>{{page.text_128}}</h3>
+          <p><em>{{page.text_129}}</em> {{page.text_130}}</p>
+
+          <h3>{{page.text_131}}</h3>
+          <p>
+            <em>{{page.text_132}}</em> {{page.text_133}}
+            <code>bid.adm</code>
+            {{page.text_134}}<code>sandbox="allow-scripts"</code>{{page.text_135}}
+            <code>allow-same-origin</code>{{page.text_136}}<code>Notification</code>, geolocation,
+            <code>getUserMedia</code>{{page.text_137}}
+            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a>
+            {{page.text_138}}
+          </p>
+
+          <h3>{{page.text_139}}</h3>
+          <p>
+            <em>{{page.text_140}}</em> {{page.text_141}}
+            <code>packages/core/knowledge_base/</code> {{page.text_142}}
+            <code>lib/intel-rules.js</code>{{page.text_143}}
+          </p>
+
+          <hr />
+
+          <h2 id="behavior">Behavior Analysis &amp; Anti-Fraud</h2>
+          <p style="font-size: var(--fs-lg); color: var(--text)">
+            {{page.text_144}} <em>{{page.text_145}}</em>{{page.text_146}}
+            <em>{{page.text_147}}</em>{{page.text_148}}
+          </p>
+
+          <h3>{{page.text_149}}</h3>
+          <p>
+            {{page.text_150}} <code>sandbox="allow-scripts"</code> {{page.text_151}}
+            <code>allow-same-origin</code>{{page.text_152}}
+            <code>allow-top-navigation</code>{{page.text_153}}
+            <code>allow-popups</code>{{page.text_154}} <em>{{page.text_155}}</em> {{page.text_156}}
+          </p>
+          <p>
+            {{page.text_157}}
+            <strong>creative-probe</strong> {{page.text_158}}<code>window.open</code>,
+            <code>Location.assign / replace / href=</code
+            >{{page.text_159}}<code>HTMLElement.click</code>,
+            <code>HTMLFormElement.submit</code>{{page.text_160}}
+            <code>PerformanceObserver(longtask)</code>{{page.text_161}}
+            <code>PerformanceObserver(resource)</code>{{page.text_162}}
+            <code>postMessage</code> {{page.text_163}}
+          </p>
+          <p>
+            {{page.text_164}} <strong>{{page.text_165}}</strong> {{page.text_166}}
+            <code>getBoundingClientRect()</code> + <code>getComputedStyle()</code> {{page.text_167}}
+          </p>
+          <p>
+            {{page.text_168}} <code>/api/analyze-behavior</code>{{page.text_169}}
+            <strong>engine</strong> {{page.text_170}}
+            <code>packages/core/behavior/</code> {{page.text_171}}
+            <strong>{{page.text_172}}</strong> {{page.text_173}}
+          </p>
+
+          <h3>{{page.text_174}}</h3>
+
+          <h4>{{page.text_175}}</h4>
+          <p>{{page.text_176}} <code>behavior.trap.invisible_overlay</code> (severity ERROR).</p>
+
+          <h4>{{page.text_177}}</h4>
+          <p>
+            {{page.text_178}} <code>getBoundingClientRect()</code> {{page.text_179}}
+            <code>click</code> {{page.text_180}} <code>event.isTrusted</code> {{page.text_181}}
+            <code>false</code> {{page.text_182}} <code>true</code> {{page.text_183}}
+          </p>
+          <ul>
+            <li>
+              <strong>center-synth</strong> {{page.text_184}}<code>behavior.bot.center_synth</code>,
+              ERROR)
+            </li>
+            <li>
+              <strong>click-burst</strong>
+              {{page.text_185}}<code>behavior.bot.click_burst</code>{{page.text_186}}
+            </li>
+            <li>
+              <strong>phantom-click</strong> {{page.text_187}}
+              <code>mousemove</code> {{page.text_188}}
+              <code>touchstart</code>
+              {{page.text_189}}<code>behavior.bot.phantom_click</code>{{page.text_190}}
+            </li>
+          </ul>
+
+          <h4>{{page.text_191}}</h4>
+          <p>
+            {{page.text_192}} <code>&lt;a target="_top"&gt;</code> {{page.text_193}}
+            <code>&lt;form target="_top"&gt;</code> {{page.text_194}}
+            <code>setTimeout</code>{{page.text_195}}
+            <code>allow-top-navigation</code>{{page.text_196}}
+            <em>{{page.text_197}}</em>{{page.text_198}}
+            <code>navigator.userActivation</code> {{page.text_199}}
+            <code>_lastGestureAt</code> {{page.text_200}}
+          </p>
+          <ul>
+            <li>
+              <strong>frame_bust_anchor</strong> {{page.text_201}}
+              <code>&lt;a target="_top"&gt;</code>{{page.text_202}}
+            </li>
+            <li>
+              <strong>frame_bust_form</strong> {{page.text_203}}
+              <code>target="_top"</code>{{page.text_204}}
+            </li>
+            <li><strong>auto_redirect</strong> {{page.text_205}}</li>
+            <li>
+              <strong>late_redirect</strong> {{page.text_206}}
+              <code>setTimeout</code> {{page.text_207}}
+            </li>
+          </ul>
+
+          <h4>{{page.text_208}}</h4>
+          <p>
+            {{page.text_209}} <code>PerformanceObserver(longtask)</code> {{page.text_210}}
+            <code>PerformanceObserver(resource)</code> {{page.text_211}}
+          </p>
+          <ul>
+            <li><strong>heavy_ad_cpu</strong> {{page.text_212}}</li>
+            <li><strong>heavy_ad_network</strong> {{page.text_213}}</li>
+            <li>
+              <strong>frozen_thread</strong> {{page.text_214}}
+              <em>parent watchdog</em>{{page.text_215}} <code>setInterval</code> {{page.text_216}}
+              <code>postMessage</code>{{page.text_217}}
+            </li>
+          </ul>
+
+          <p style="color: var(--text-muted); font-size: var(--fs-sm); margin-top: var(--space-5)">
+            {{page.text_218}} <code>/api/analyze-behavior</code> {{page.text_219}}
+            <code>packages/core/behavior/</code> {{page.text_220}}
+            <em>{{page.text_221}}</em> {{page.text_222}}
+          </p>
+
+          <hr />
+
+          <h2 id="wont">{{wont.text}} <strong>{{wont.text_2}}</strong></h2>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>{{page.text_223}}</th>
+                <th>{{page.text_224}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{page.text_225}}</td>
+                <td>{{page.text_226}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_227}}</td>
+                <td>{{page.text_228}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_229}}</td>
+                <td>{{page.text_230}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_231}}</td>
+                <td>{{page.text_232}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_233}}<code>${AUCTION_PRICE}</code>{{page.text_234}}</td>
+                <td>{{page.text_235}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_236}}</td>
+                <td>{{page.text_237}} <code>adm</code> {{page.text_238}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_239}}</td>
+                <td>{{page.text_240}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_241}}</td>
+                <td>{{page.text_242}} <code>localStorage</code>{{page.text_243}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_244}}</td>
+                <td>{{page.text_245}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_246}}</td>
+                <td>{{page.text_247}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_248}}</td>
+                <td>{{page.text_249}} <code>ortbtools.com</code> {{page.text_250}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_251}} <code>ads.txt</code> / <code>sellers.json</code></td>
+                <td>{{page.text_252}}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <hr />
+
+          <h2 id="data">{{data.text}}</h2>
+
+          <h3>{{page.text_253}}</h3>
+          <ol>
+            <li>
+              <strong>{{page.text_254}}</strong> {{page.text_255}} <code>BID REQUEST</code> /
+              <code>BID RESPONSE</code>{{page.text_256}}
+            </li>
+            <li>
+              <strong>IAB OpenRTB 2.5 / 2.6 / 3.0 specs</strong> {{page.text_257}}
+              <code>specRef</code> {{page.text_258}}
+            </li>
+            <li><strong>Native 1.1 / 1.2 specs</strong> {{page.text_259}}</li>
+            <li>
+              <strong>VAST 4.x protocol metadata</strong> {{page.text_260}}
+              <code>video.protocols</code> {{page.text_261}}
+            </li>
+            <li>
+              <strong><code>spec-refs.json</code></strong> {{page.text_262}}
+            </li>
+            <li>
+              <strong><code>messages/{uk,en,ru}.json</code></strong> {{page.text_263}}
+            </li>
+            <li>
+              <strong>Vendor dialect overlays</strong> {{page.text_264}}
+              <code>?dialect=&lt;vendor&gt;</code>{{page.text_265}}
+            </li>
+          </ol>
+
+          <h3>{{page.text_266}}</h3>
+          <ul>
+            <li>{{page.text_267}}</li>
+            <li>{{page.text_268}}</li>
+            <li>{{page.text_269}}</li>
+            <li>{{page.text_270}}</li>
+            <li>{{page.text_271}}</li>
+          </ul>
+
+          <h3>{{page.text_272}}</h3>
+          <pre><code>{{page.text_273}}</code></pre>
+          <p>
+            {{page.text_274}} <strong>{{page.text_275}}</strong> {{page.text_276}}
+            <code>localStorage</code> {{page.text_277}}
+          </p>
+
+          <hr />
+
+          <h2 id="privacy">{{privacy.text}}</h2>
+
+          <h3>{{page.text_278}}</h3>
+          <p>
+            <strong>{{page.text_279}}</strong> {{page.text_280}}
+            <code>/api/analyze</code> {{page.text_281}} <code>localStorage</code>{{page.text_282}}
+          </p>
+
+          <h3>{{page.text_283}}</h3>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>{{page.text_284}}</th>
+                <th>{{page.text_285}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>email + password hash</td>
+                <td>bcrypt, 12 rounds</td>
+              </tr>
+              <tr>
+                <td>{{page.text_286}}</td>
+                <td>{{page.text_287}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_288}}<code>bid_req</code>, <code>bid_res</code>)</td>
+                <td><strong>AES-GCM ciphertext</strong>{{page.text_289}}</td>
+              </tr>
+              <tr>
+                <td>KDF salt + wrapped DEK + IVs</td>
+                <td>{{page.text_290}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_291}}</td>
+                <td>{{page.text_292}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_293}}</td>
+                <td>{{page.text_294}}</td>
+              </tr>
+              <tr>
+                <td>{{page.text_295}}</td>
+                <td>{{page.text_296}}</td>
+              </tr>
+              <tr>
+                <td><code>email_verified_at</code></td>
+                <td>{{page.text_297}}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            {{page.text_298}} <strong>{{page.text_299}}</strong> {{page.text_300}}
+            <code>docs/PRIVACY.md</code>.
+          </p>
+
+          <hr />
+
+          <h2 id="reading">{{reading.text}}</h2>
+          <p>{{page.text_301}} <code>finding</code> {{page.text_302}}</p>
+          <pre><code>{{page.text_303}}</code></pre>
+
+          <ul>
+            <li>
+              <strong><code>level</code></strong> — <code>error</code> {{page.text_304}}
+              <code>warning</code> {{page.text_305}} <code>info</code> {{page.text_306}}
+            </li>
+            <li>
+              <strong><code>path</code></strong> {{page.text_307}}
+            </li>
+            <li>
+              <strong><code>msg</code></strong> {{page.text_308}}
+            </li>
+            <li>
+              <strong><code>specRef</code></strong> {{page.text_309}}
+            </li>
+          </ul>
+
+          <p><strong>{{page.text_310}}</strong></p>
+          <ul>
+            <li><code>errors</code> {{page.text_311}} <code>level: error</code></li>
+            <li><code>warnings</code> {{page.text_312}}</li>
+            <li><code>clean</code> {{page.text_313}}</li>
+          </ul>
+
+          <hr />
+
+          <h2 id="example">{{example.text}}</h2>
+          <p>{{page.text_314}} <strong>BID REQUEST</strong> {{page.text_315}}</p>
+          <pre><code>{
+  "id": "test-001",
+  "imp": [
+    { "id": "1", "banner": { "w": 300, "h": 250 }, "bidfloor": 0.5 }
+  ],
+  "site": { "id": "publisher-abc", "domain": "example.com" },
+  "device": { "ua": "Mozilla/5.0", "ip": "1.2.3.4" }
+}</code></pre>
+          <p>
+            {{page.text_316}} <strong>analyze stream</strong> {{page.text_317}}
+            <code>Ctrl+Enter</code>{{page.text_318}} <code>2.5</code>{{page.text_319}}
+            <code>at</code>, <code>tmax</code>, <code>cur</code>{{page.text_320}}
+          </p>
+
+          <p>{{page.text_321}} <strong>BID RESPONSE</strong>:</p>
+          <pre><code>{
+  "id": "test-001",
+  "seatbid": [
+    { "bid": [
+      { "id": "b1", "impid": "1", "price": 1.5,
+        "adm": "&lt;html&gt;creative&lt;/html&gt;",
+        "adomain": ["example.com"], "w": 300, "h": 250 }
+    ]}
+  ],
+  "cur": "USD"
+}</code></pre>
+          <p>
+            {{page.text_322}} <code>impid → imp.id</code> {{page.text_323}}
+            <code>price &gt; bidfloor</code> {{page.text_324}}
+          </p>
+
+          <hr />
+
+          <h2 id="versions">{{versions.text}}</h2>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>{{page.text_325}}</th>
+                <th>{{page.text_326}}</th>
+                <th>{{page.text_327}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>OpenRTB</td>
+                <td>2.5</td>
+                <td class="ok">Validation + detection</td>
+              </tr>
+              <tr>
+                <td>OpenRTB</td>
+                <td>2.6 baseline</td>
+                <td class="ok">Broad validation + detection</td>
+              </tr>
+              <tr>
+                <td>OpenRTB</td>
+                <td>{{page.text_328}}</td>
+                <td>{{page.text_329}}</td>
+              </tr>
+              <tr>
+                <td>OpenRTB</td>
+                <td>3.0</td>
+                <td class="ok">{{page.text_330}}</td>
+              </tr>
+              <tr>
+                <td>Native</td>
+                <td>1.1 / 1.2</td>
+                <td class="ok">Validation + asset matching</td>
+              </tr>
+              <tr>
+                <td>VAST</td>
+                <td>2 / 3 / 4.x</td>
+                <td class="ok"><code>video.protocols</code> 2-12</td>
+              </tr>
+              <tr>
+                <td>Dialect</td>
+                <td>IAB</td>
+                <td class="ok">default</td>
+              </tr>
+              <tr>
+                <td>Dialect</td>
+                <td>Vendor overlays</td>
+                <td class="ok">{{page.text_331}} <code>?dialect=&lt;vendor&gt;</code></td>
+              </tr>
+              <tr>
+                <td>Locale</td>
+                <td>{{page.text_332}}</td>
+                <td class="ok">{{page.text_333}}</td>
+              </tr>
+              <tr>
+                <td>Locale</td>
+                <td>{{page.text_334}}</td>
+                <td class="ok">{{page.text_335}}</td>
+              </tr>
+              <tr>
+                <td>Locale</td>
+                <td>{{page.text_336}}</td>
+                <td class="ok">{{page.text_337}}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <hr />
+
+          <h2 id="sources">{{sources.text}}</h2>
+          <p>{{page.text_338}}</p>
+          <ul>
+            <li>
+              <strong>OpenRTB 2.5 / 2.6 / 3.0</strong> —
+              <a
+                href="https://github.com/InteractiveAdvertisingBureau/openrtb2.x"
+                target="_blank"
+                rel="noopener"
+                >github.com/InteractiveAdvertisingBureau/openrtb2.x</a
+              >
+              &gt; (IAB Tech Lab)
+            </li>
+            <li>
+              <strong>IAB Content Taxonomy 1.0</strong> —
+              <a
+                href="https://github.com/InteractiveAdvertisingBureau/Taxonomies"
+                target="_blank"
+                rel="noopener"
+                >github.com/InteractiveAdvertisingBureau/Taxonomies</a
+              >
+            </li>
+            <li>
+              <strong>Native 1.1 / 1.2</strong> —
+              <a
+                href="https://github.com/InteractiveAdvertisingBureau/openrtb"
+                target="_blank"
+                rel="noopener"
+                >github.com/InteractiveAdvertisingBureau/openrtb</a
+              >
+            </li>
+            <li>
+              <strong>{{page.text_339}}</strong> {{page.text_340}}
+              <code>{result: {listing: [...]}}</code> {{page.text_341}}
+            </li>
+            <li><strong>Value-feed (proprietary RTB)</strong> — format reference (private)</li>
+            <li><strong>Bid-price feed (per-format)</strong> — format reference (private)</li>
+            <li><strong>Bid-redirect feed</strong> — format reference (private)</li>
+            <li>
+              <strong>AdKernel (oRTB-based)</strong> {{page.text_342}}
+              <a
+                href="https://github.com/prebid/prebid-server/tree/master/adapters/adkernel"
+                target="_blank"
+                rel="noopener"
+                >prebid-server/adapters/adkernel</a
+              >
+            </li>
+          </ul>
+          <p>
+            {{page.text_343}}
+            <a
+              href="https://github.com/vladikkrasulya/adtech-spyglass"
+              target="_blank"
+              rel="noopener"
+              >github.com/vladikkrasulya/adtech-spyglass</a
+            >
+          </p>
+
+          <hr />
+
+          <h2 id="contact">{{contact.text}}</h2>
+          <p>{{page.text_344}} <a href="mailto:hi@ortbtools.com">hi@ortbtools.com</a>.</p>
+          <p>{{page.text_345}}</p>
+
+          <p
+            style="
+              margin-top: var(--space-8);
+              padding-top: var(--space-5);
+              border-top: 1px solid var(--border);
+              color: var(--text-dim);
+              font-size: var(--fs-sm);
+            "
+          >
+            <span data-ortbtools-version>v1.26.0</span> · openrtb 2.5 / 2.6 / 3.0 · native 1.x ·
+            vast 4.x · <a href="{{page.href_6}}" style="color: var(--text-dim)">↗ ortbtools</a> ·
+            <a href="https://ortbtools.com/" style="color: var(--text-dim)">ortbtools.com</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script src="/lang-switch.js?v=3"></script>
+    <script src="/version.js?v=1"></script>
+    <script src="/telemetry.js?v=1"></script>
+  </body>
+</html>

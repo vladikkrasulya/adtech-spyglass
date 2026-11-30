@@ -53,6 +53,16 @@ const TARGETS = [
       ru: 'public/account.ru.html',
     },
   },
+  {
+    id: 'about',
+    template: 'templates/about.html',
+    dict: 'templates/about.i18n.json',
+    outputs: {
+      en: 'public/about.en.html',
+      uk: 'public/about.uk.html',
+      ru: 'public/about.ru.html',
+    },
+  },
 ];
 
 function loadPrettierOptions() {
