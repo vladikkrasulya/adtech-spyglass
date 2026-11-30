@@ -23,18 +23,19 @@ procedure are the only documented package paths.
 
 ## Current User Surfaces
 
-| Surface               | Current behavior                                                                                                                                            | Access boundary                                    |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Inspector             | Server-side OpenRTB, vendor-feed, URL-request, VAST, format, category, and request/response analysis; source navigation; export; sandboxed creative preview | Anonymous analysis; account optional               |
-| Live                  | Demand-gated synthetic specimen stream with content-hash permalinks                                                                                         | Public                                             |
-| Behavior              | Curated scenarios, in-iframe creative instrumentation, static/runtime behavior findings, and an optional labelled corpus                                    | Analysis public; corpus persistence authenticated  |
-| Library               | Curated repository samples plus a user's saved samples and partner grouping                                                                                 | Curated samples public; user library authenticated |
-| Dialects              | Built-in IAB/vendor overlays and account-scoped custom signal mappings                                                                                      | Built-ins public; saved dialects authenticated     |
-| Blog                  | Editorial Markdown and ClickHouse-backed news posts, localized list/post reads, SSR, and RSS                                                                | Public reads; token-gated administration           |
-| Docs                  | Product guidance and a generated finding catalog                                                                                                            | Public                                             |
-| Insights              | Derived validation aggregates                                                                                                                               | Public aggregate and account-scoped views          |
-| About and Account     | Localized product documentation and account management                                                                                                      | Public page; account actions session-gated         |
-| Programmatic landings | Server-rendered localized OpenRTB, VAST, Native, and IAB-category landing content                                                                           | Public                                             |
+| Surface               | Current behavior                                                                                                                                            | Access boundary                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Inspector             | Server-side OpenRTB, vendor-feed, URL-request, VAST, format, category, and request/response analysis; source navigation; export; sandboxed creative preview | Anonymous analysis; account optional                          |
+| Live                  | Demand-gated synthetic specimen stream with content-hash permalinks                                                                                         | Public                                                        |
+| Behavior              | Curated scenarios, in-iframe creative instrumentation, static/runtime behavior findings, and an optional labelled corpus                                    | Analysis public; corpus persistence authenticated             |
+| Library               | Curated repository samples plus a user's saved samples and partner grouping                                                                                 | Curated samples public; user library authenticated            |
+| Monitor               | Scheduled batch replay over curated or saved samples, pinned baseline snapshots, deterministic finding/status drift diffs, and regression alerts            | Curated replay public (local tab); saved suites authenticated |
+| Dialects              | Built-in IAB/vendor overlays and account-scoped custom signal mappings                                                                                      | Built-ins public; saved dialects authenticated                |
+| Blog                  | Editorial Markdown and ClickHouse-backed news posts, localized list/post reads, SSR, and RSS                                                                | Public reads; token-gated administration                      |
+| Docs                  | Product guidance and a generated finding catalog                                                                                                            | Public                                                        |
+| Insights              | Derived validation aggregates                                                                                                                               | Public aggregate and account-scoped views                     |
+| About and Account     | Localized product documentation and account management                                                                                                      | Public page; account actions session-gated                    |
+| Programmatic landings | Server-rendered localized OpenRTB, VAST, Native, and IAB-category landing content                                                                           | Public                                                        |
 
 The browser shell also provides persistent navigation, session state, modal hosting, search,
 language switching, theme state, and action modules used by the route-level sections.

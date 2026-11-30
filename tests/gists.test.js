@@ -119,7 +119,7 @@ async function readGist(id, opts) {
 // ── Schema ──────────────────────────────────────────────────────────────────
 
 test('schema is at the gists version and the table exists', () => {
-  assert.equal(SCHEMA_VERSION, 11);
+  assert.ok(SCHEMA_VERSION >= 11);
   const row = db
     .prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name='gists'`)
     .get();

@@ -94,8 +94,8 @@ mounts persistent navigation/topbar chrome, registers lazy sections, and maps Hi
 to the registry. `public/core/registry.js` loads a section once and creates a fresh lifecycle context
 on every activation.
 
-The route-level section set is Inspector, Library, Docs, Dialects, Live, Blog, Behavior, Insights,
-and token-gated Blog Admin. A lightweight landing module preserves server-rendered landing content.
+The route-level section set is Inspector, Library, Monitor, Docs, Dialects, Live, Blog, Behavior,
+Insights, and token-gated Blog Admin. A lightweight landing module preserves server-rendered landing content.
 Action modules such as auth, save/edit sample, partner, mirror, simulate, unlock, recovery, share,
 and search are loaded by their owning shell or feature rather than registered as routes.
 
@@ -104,7 +104,7 @@ The complete lifecycle and compatibility rules are in
 
 ## Storage Topology
 
-- SQLite schema v10 is opened in WAL mode with foreign keys and atomic `PRAGMA user_version`
+- SQLite schema v12 is opened in WAL mode with foreign keys and atomic `PRAGMA user_version`
   migrations. It owns account-scoped and operational state.
 - The stream module creates a separate bounded `cached_specimens` table for synthetic permalink
   envelopes when it receives the SQLite dependency.

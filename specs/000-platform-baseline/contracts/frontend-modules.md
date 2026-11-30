@@ -45,6 +45,7 @@ The lazy registry currently maps:
 | ------------ | -------------------------------------- | -------------------------------------------------- |
 | `inspector`  | `/inspector`                           | `public/modules/inspector/` plus Inspector adapter |
 | `library`    | `/library`                             | `public/modules/library/`                          |
+| `monitor`    | `/monitor`                             | `public/modules/monitor/`                          |
 | `docs`       | `/docs`, `/docs/findings`              | `public/modules/docs/`                             |
 | `dialects`   | `/dialects`                            | `public/modules/dialects/`                         |
 | `stream`     | `/live`                                | `public/modules/stream/`                           |

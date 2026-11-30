@@ -38,6 +38,7 @@ const ICONS = {
     'M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="1.5"/>',
   library:
     '<path d="M4 4v16"/><path d="M8 4v16"/><rect x="12" y="4" width="8" height="16" rx="1"/>',
+  monitor: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
   dialects:
     '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/>' +
     '<circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>',
@@ -98,6 +99,12 @@ export const SECTIONS = [
     // URL costs redirects, sitemap churn and weeks of search re-indexing,
     // and buys nothing the label does not already buy.
     label: { en: 'Samples', uk: 'Зразки', ru: 'Образцы' },
+  },
+  {
+    group: 'workbench',
+    id: 'monitor',
+    route: '/monitor',
+    label: { en: 'Monitor', uk: 'Монітор', ru: 'Монитор' },
   },
   {
     group: 'configure',
