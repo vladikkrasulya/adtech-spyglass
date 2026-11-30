@@ -310,7 +310,7 @@
 
 .mon-kpi__val {
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: var(--fs-2xl, 24px);
   font-weight: 600;
   line-height: 1.2;
   color: var(--text);
