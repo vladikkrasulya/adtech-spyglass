@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{page.text}}</title>
+    <meta name="description" content="{{page.content}}" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="canonical" href="{{page.href}}" />
+    <link rel="alternate" hreflang="uk" href="https://ortbtools.com/uk/account" />
+    <link rel="alternate" hreflang="ru" href="https://ortbtools.com/ru/account" />
+    <link rel="alternate" hreflang="en" href="https://ortbtools.com/account" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="mask-icon" href="/icon.svg" color="#0284C7" />
+    <link rel="stylesheet" href="/design-system.css?v=13" />
+    <link rel="stylesheet" href="/ortbtools-controls.css?v=1" />
+    <script>
+      (function () {
+        try {
+          var K = 'kt-theme';
+          var mq = matchMedia('(prefers-color-scheme: dark)');
+          function get() {
+            try {
+              return localStorage.getItem(K);
+            } catch (e) {
+              return null;
+            }
+          }
+          function eff() {
+            var s = get();
+            return s === 'light' || s === 'dark' ? s : mq.matches ? 'dark' : 'light';
+          }
+          function apply() {
+            document.documentElement.setAttribute('data-theme', eff());
+          }
+          apply();
+          if (mq.addEventListener) mq.addEventListener('change', apply);
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function () {
+        try {
+          document.documentElement.setAttribute('data-lang', '{{lang}}');
+          localStorage.setItem('kt-lang', '{{lang}}');
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: var(--fs-base);
+        line-height: 1.6;
+        margin: 0;
+        min-height: 100vh;
+      }
+      .cab-container {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: var(--space-7) var(--space-5) var(--space-9);
+      }
+      .cab-card {
+        background: var(--bg-elev);
+        border: 1px solid var(--border);
+        border-radius: var(--r-md);
+        padding: var(--space-5);
+        margin-bottom: var(--space-5);
+      }
+      .cab-card h2 {
+        margin: 0 0 var(--space-3);
+        font-size: var(--fs-lg);
+        line-height: 1.35;
+        font-weight: 600;
+      }
+      .cab-card .lead {
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+        margin: 0 0 var(--space-3);
+        color: var(--text-muted);
+      }
+      .cab-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+        border-bottom: 1px dashed var(--border);
+      }
+      .cab-row:last-child {
+        border-bottom: none;
+      }
+      .cab-row .label {
+        color: var(--text-muted);
+        font-size: var(--fs-sm);
+      }
+      .cab-row .value {
+        font-family: var(--font-mono);
+        font-size: var(--fs-sm);
+        display: flex;
+        gap: var(--space-2);
+        align-items: center;
+      }
+      .cab-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        font-size: 11px;
+        border-radius: var(--r-pill);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-family: var(--font-mono);
+      }
+      .cab-pill.ok {
+        background: color-mix(in srgb, var(--success) 12%, transparent);
+        color: var(--control-success-ink);
+      }
+      .cab-pill.warn {
+        background: color-mix(in srgb, var(--warning) 12%, transparent);
+        color: var(--control-warning-ink);
+      }
+      .cab-pill.muted {
+        background: var(--bg-elev-2);
+        color: var(--text-muted);
+      }
+      .cab-pill.danger {
+        background: color-mix(in srgb, var(--danger) 12%, transparent);
+        color: var(--control-danger-ink);
+      }
+      .cab-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .cab-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+        border-bottom: 1px dashed var(--border);
+      }
+      .cab-list li:last-child {
+        border-bottom: none;
+      }
+      .cab-recent__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .cab-recent__title {
+        font-family: var(--font-body);
+        font-size: var(--fs-sm, 13px);
+        font-weight: 500;
+        line-height: 1.5;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cab-recent__meta {
+        font-family: var(--font-mono);
+        font-size: var(--fs-mono, 11px);
+        line-height: 1.5;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+      }
+      .cab-recent__state {
+        flex-shrink: 0;
+      }
+      .cab-empty {
+        color: var(--text-muted);
+        font-style: italic;
+        padding: var(--space-3) 0;
+      }
+      .cab-actions {
+        display: flex;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+        margin-top: var(--space-4);
+      }
+      .cab-danger {
+        border-color: var(--danger);
+      }
+      .cab-danger h2 {
+        color: var(--danger);
+      }
+      .cab-delete {
+        margin-top: var(--space-5);
+        padding-top: var(--space-4);
+        border-top: 1px dashed var(--border);
+      }
+      .cab-delete h3 {
+        margin: 0 0 var(--space-2);
+        font-size: var(--fs-md);
+        font-weight: 600;
+        color: var(--danger);
+      }
+      .cab-delete-form {
+        display: grid;
+        gap: var(--space-3);
+        max-width: 28rem;
+        margin-top: var(--space-3);
+      }
+      .cab-delete-form[hidden],
+      .cab-delete-error[hidden] {
+        display: none;
+      }
+      .cab-delete-check {
+        display: flex;
+        gap: var(--space-2);
+        align-items: flex-start;
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+      }
+      .cab-delete-error {
+        margin: 0;
+        font-size: var(--fs-sm);
+        color: var(--danger);
+      }
+      .cab-gate {
+        text-align: center;
+        padding: var(--space-8) var(--space-5);
+      }
+      .cab-gate h1 {
+        max-width: 24ch;
+        margin: 0 auto var(--space-3);
+        font-size: var(--fs-xl);
+        line-height: 1.25;
+      }
+      .cab-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: var(--space-3);
+        margin-top: var(--space-3);
+      }
+      .cab-stat {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        padding: var(--space-3);
+        text-align: center;
+      }
+      .cab-stat .num {
+        font-size: var(--fs-xl);
+        font-weight: 700;
+        font-family: var(--font-mono);
+      }
+      .cab-stat .lbl {
+        font-size: var(--fs-mono);
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .cab-bar {
+        display: flex;
+        height: 6px;
+        border-radius: var(--r-pill);
+        overflow: hidden;
+        background: var(--bg-elev-2);
+        margin-top: var(--space-1);
+      }
+      .cab-bar > span {
+        display: block;
+      }
+      .cab-bar .seg-clean {
+        background: var(--success);
+      }
+      .cab-bar .seg-warn {
+        background: var(--warning);
+      }
+      .cab-bar .seg-err {
+        background: var(--danger);
+      }
+      .cab-bar .seg-other {
+        background: var(--border-strong);
+      }
+      .cab-radio-group {
+        display: flex;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+      .cab-radio {
+        appearance: none;
+        margin: 0;
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--control-radius);
+        cursor: pointer;
+        color: var(--text);
+        font-family: inherit;
+        font-size: var(--fs-sm);
+        background: var(--bg);
+        transition:
+          background-color 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+        user-select: none;
+      }
+      .cab-radio:hover {
+        border-color: var(--border-strong);
+      }
+      .cab-radio:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .cab-radio.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--text);
+      }
+      .heatmap {
+        display: grid;
+        grid-template-columns: repeat(30, 1fr);
+        gap: 2px;
+      }
+      .heatmap .cell {
+        aspect-ratio: 1;
+        background: var(--bg-elev-2);
+        border-radius: 2px;
+        min-width: 12px;
+      }
+      .heatmap .cell.l1 {
+        background: color-mix(in srgb, var(--accent) 20%, var(--bg-elev-2));
+      }
+      .heatmap .cell.l2 {
+        background: color-mix(in srgb, var(--accent) 50%, var(--bg-elev-2));
+      }
+      .heatmap .cell.l3 {
+        background: color-mix(in srgb, var(--accent) 80%, var(--bg-elev-2));
+      }
+      .heatmap .cell.l4 {
+        background: var(--accent);
+      }
+      .corpus-counts {
+        display: flex;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+        font-family: var(--font-mono);
+        font-size: var(--fs-sm);
+        color: var(--text-muted);
+        margin-bottom: var(--space-3);
+      }
+      .corpus-count strong {
+        color: var(--text);
+      }
+      .corpus-count-fraud {
+        color: #dc2626;
+      }
+      .corpus-count-legit {
+        color: #2ea043;
+      }
+      .corpus-count-amb {
+        color: #d97706;
+      }
+      .corpus-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .corpus-row {
+        display: grid;
+        grid-template-columns: 120px 180px 1fr auto;
+        gap: 8px;
+        align-items: center;
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm, 4px);
+        font-family: var(--font-mono);
+        font-size: var(--fs-sm);
+      }
+      .corpus-label-pill {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .corpus-label-fraud {
+        background: rgba(220, 38, 38, 0.12);
+        color: #dc2626;
+      }
+      .corpus-label-legitimate {
+        background: rgba(46, 160, 67, 0.12);
+        color: #2ea043;
+      }
+      .corpus-label-ambiguous {
+        background: rgba(217, 119, 6, 0.12);
+        color: #d97706;
+      }
+      .corpus-meta {
+        color: var(--text-muted);
+        font-size: 11px;
+      }
+      .corpus-source {
+        color: var(--text-muted);
+        font-size: 10px;
+      }
+      .corpus-notes {
+        color: var(--text);
+        font-size: 11px;
+        padding-left: 8px;
+        border-left: 1px solid var(--border);
+      }
+      .corpus-empty {
+        padding: var(--space-3);
+        color: var(--text-muted);
+        font-size: var(--fs-sm);
+        text-align: center;
+      }
+      .corpus-delete-btn {
+        font-size: 14px;
+        padding: 2px 8px;
+      }
+      .matrix-summary {
+        display: flex;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+        font-family: var(--font-mono);
+        font-size: var(--fs-sm);
+        color: var(--text-muted);
+        margin-bottom: var(--space-3);
+      }
+      .matrix-summary strong {
+        color: var(--text);
+      }
+      .matrix-table {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm, 4px);
+        overflow: hidden;
+      }
+      .matrix-row {
+        display: grid;
+        grid-template-columns: minmax(0, 2.5fr) repeat(7, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+      }
+      .matrix-row:last-child {
+        border-bottom: 0;
+      }
+      .matrix-head {
+        background: var(--bg-elev-2);
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 10px;
+      }
+      .matrix-id {
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .matrix-num {
+        text-align: right;
+        color: var(--text);
+      }
+      .matrix-f1 {
+        font-weight: 600;
+      }
+      .matrix-good {
+        background: rgba(46, 160, 67, 0.05);
+      }
+      .matrix-mid {
+        background: rgba(217, 119, 6, 0.05);
+      }
+      .matrix-bad {
+        background: rgba(220, 38, 38, 0.05);
+      }
+      .matrix-empty {
+        padding: var(--space-3);
+        color: var(--text-muted);
+        font-size: var(--fs-sm);
+        text-align: center;
+      }
+
+      /* Cabinet 7-section layout (since 0.31.0) */
+      .cab-layout {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: var(--space-5);
+        align-items: start;
+        max-width: 1100px;
+      }
+      .cab-container {
+        max-width: 1180px !important;
+      }
+      .cab-sidebar {
+        position: sticky;
+        top: 80px;
+        align-self: start;
+      }
+      .cab-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: var(--space-3);
+        background: var(--bg-elev);
+        border: 1px solid var(--border);
+        border-radius: var(--r-md);
+      }
+      .cab-nav-item {
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--r-sm);
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: var(--fs-sm);
+        transition:
+          background 0.1s,
+          color 0.1s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+      .cab-nav-item:hover {
+        background: var(--bg-elev-2);
+        color: var(--text);
+      }
+      .cab-nav-item.is-active {
+        background: var(--accent-soft, rgba(2, 132, 199, 0.12));
+        color: var(--accent, #181818);
+        font-weight: 500;
+      }
+      .cab-nav-icon {
+        font-size: 14px;
+        flex-shrink: 0;
+        width: 18px;
+        text-align: center;
+      }
+      .cab-content {
+        min-width: 0;
+      }
+      .cab-section {
+        scroll-margin-top: 80px;
+      }
+      .cab-section + .cab-section {
+        margin-top: var(--space-7);
+      }
+      @media (max-width: 880px) {
+        /* `1fr` alone resolves to `minmax(auto, 1fr)`, where `auto`
+           respects each child's min-content size. The `.cab-stats` grids
+           inside (`repeat(auto-fit, minmax(140px, 1fr))` with 4 stat
+           boxes) had a min-content of 4×140 = 560px, which propagated
+           up and inflated the layout column to ~821px on a 375px
+           viewport — every card extended off-screen to the right.
+           `minmax(0, 1fr)` lets the grid track shrink below children's
+           min-content; children must handle overflow themselves
+           (which `.cab-stats` does via the `min(140px, 100%)` fix
+           below). */
+        .cab-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .cab-sidebar {
+          position: static;
+        }
+        .cab-nav {
+          flex-direction: row;
+          overflow-x: auto;
+          gap: var(--space-1);
+          padding: var(--space-2);
+          /* GPT-5.5 P1 #14 follow-up — scroll affordance. Without a
+             visible cue the clipped Dialects/Security/Danger reads
+             as broken instead of scrollable. Sticky right-edge fade
+             gradient hints "more →"; matches the inspector tab-bar
+             treatment from v0.42.4 (P0 #5 batch). */
+          position: relative;
+          scrollbar-width: none;
+        }
+        .cab-nav::-webkit-scrollbar {
+          display: none;
+        }
+        .cab-nav::after {
+          content: '';
+          position: sticky;
+          right: 0;
+          top: 0;
+          width: 28px;
+          height: 100%;
+          background: linear-gradient(to right, transparent, var(--bg-elev));
+          pointer-events: none;
+          flex-shrink: 0;
+        }
+        .cab-nav-item {
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        /* P0 #2 — stat grids must wrap when the viewport is narrower
+           than min×N (where min=140px, N=stat count). `min(140px,100%)`
+           makes a single stat box never wider than 100% of its container,
+           which means at viewports < 280px the grid collapses to a
+           single column; between 280-440px it's 2-col; etc. */
+        .cab-stats {
+          grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+        }
+        /* P0 #2 — defensive: any direct cab-card child that would
+           otherwise force an intrinsic min-width larger than viewport
+           (e.g. very long emails, vendor IDs, code blocks pasted by
+           the user) is allowed to break/wrap or scroll inside its
+           card rather than expanding the card itself. */
+        .cab-card {
+          max-width: 100%;
+          min-width: 0;
+        }
+        .cab-card pre,
+        .cab-card code,
+        .cab-card .mono-label {
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+      }
+      @media (max-width: 600px) {
+        /* P0 #6 — Compact anon gate: cut vertical padding ~60% and ease
+           the h1 size so the dual CTAs land above the fold. Stack the
+           CTAs full-width so neither is half-cut by the viewport edge. */
+        .cab-gate {
+          padding: var(--space-5) var(--space-3);
+        }
+        .cab-gate h1 {
+          font-size: var(--fs-lg);
+          line-height: 1.25;
+        }
+        .cab-gate .cab-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .cab-gate .cab-actions .btn {
+          width: 100%;
+        }
+      }
+      /* v0.41.1 perf — reduce backdrop-filter blur from 12px to 4px.
+         GPU cost of Gaussian blur is roughly O(radius²); at 12px on a sticky
+         topnav over scrolling content, a 120Hz frame budget (~8.3ms) is blown
+         on composite alone. Visually similar at 4px, ~9× cheaper. */
+      .kt-topnav {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="kt-topnav">
+      <div class="kt-container kt-topnav-inner">
+        <a href="{{page.href_2}}" class="kt-brand">
+          <span class="kt-brand-spark">◆</span>
+          <span>{{page.text_2}}</span>
+        </a>
+        <div class="kt-topnav-actions">
+          <details class="kt-lang-menu">
+            <summary class="kt-lang-toggle" title="{{page.title}}">
+              <span class="kt-lang-current">{{page.text_3}}</span
+              ><span class="kt-lang-caret">▾</span>
+            </summary>
+            <div class="kt-lang-menu-list">
+              <a href="/account" lang="en" aria-current="{{lang_nav.en.aria_current}}"
+                >EN · English</a
+              >
+              <a href="/uk/account" lang="uk" aria-current="{{lang_nav.uk.aria_current}}"
+                >UK · Українська</a
+              >
+              <a href="/ru/account" lang="ru" aria-current="{{lang_nav.ru.aria_current}}"
+                >RU · Русский</a
+              >
+            </div>
+          </details>
+          <button class="kt-theme-toggle" type="button" aria-label="{{page.aria-label}}">◐</button>
+          <a href="{{page.href_3}}" class="btn btn-ghost btn-sm">← ortbtools</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="cab-container">
+      <!-- Anonymous gate -->
+      <div id="cabGate" class="cab-gate" style="display: none">
+        <h1>{{cabgate.text}}</h1>
+        <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto var(--space-5)">
+          {{cabgate.text_2}}
+        </p>
+        <div class="cab-actions" style="justify-content: center">
+          <a href="{{cabgate.href}}" class="btn btn-primary">{{cabgate.text_3}}</a>
+          <a href="{{cabgate.href_2}}" class="btn btn-secondary">{{cabgate.text_4}}</a>
+        </div>
+      </div>
+
+      <!-- Authenticated content -->
+      <div id="cabBody" class="cab-layout" style="display: none">
+        <aside class="cab-sidebar">
+          <nav class="cab-nav" id="cabNav" aria-label="{{cabnav.aria-label}}">
+            <a href="#profile" class="cab-nav-item is-active"
+              ><span class="cab-nav-icon">👤</span>{{cabnav.text}}</a
+            >
+            <a href="#library" class="cab-nav-item"
+              ><span class="cab-nav-icon">📚</span>{{cabnav.text_2}}</a
+            >
+            <a href="#activity" class="cab-nav-item"
+              ><span class="cab-nav-icon">📊</span>{{cabnav.text_3}}</a
+            >
+            <a href="#corpus" class="cab-nav-item"
+              ><span class="cab-nav-icon">🛡</span>{{cabnav.text_4}}</a
+            >
+            <a href="#dialects" class="cab-nav-item"
+              ><span class="cab-nav-icon">🧬</span>{{cabnav.text_5}}</a
+            >
+            <a href="#preferences" class="cab-nav-item"
+              ><span class="cab-nav-icon">⚙</span>{{cabnav.text_6}}</a
+            >
+            <a href="#security" class="cab-nav-item"
+              ><span class="cab-nav-icon">🔐</span>{{cabnav.text_7}}</a
+            >
+            <a href="#danger" class="cab-nav-item"
+              ><span class="cab-nav-icon">⚠</span>{{cabnav.text_8}}</a
+            >
+          </nav>
+        </aside>
+
+        <div class="cab-content">
+          <section id="profile" class="cab-section">
+            <section class="cab-card">
+              <h2>{{profile.text}}</h2>
+              <div class="cab-row">
+                <span class="label">Email</span>
+                <span class="value" id="profEmail">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{profile.text_2}}</span>
+                <span class="value" id="profVerified">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{profile.text_3}}</span>
+                <span class="value" id="profSince">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{profile.text_4}}</span>
+                <span class="value" id="profCrypto">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">Recovery key</span>
+                <span class="value" id="profRecovery">—</span>
+              </div>
+            </section>
+          </section>
+
+          <section id="library" class="cab-section">
+            <section class="cab-card">
+              <h2>{{library.text}}</h2>
+              <p class="lead">{{library.text_2}}</p>
+              <div class="cab-stats">
+                <div class="cab-stat">
+                  <div class="num" id="statSamples">—</div>
+                  <div class="lbl">{{library.text_3}}</div>
+                </div>
+                <div class="cab-stat">
+                  <div class="num" id="statPartners">—</div>
+                  <div class="lbl">{{library.text_4}}</div>
+                </div>
+                <div class="cab-stat">
+                  <div class="num" id="statEncrypted">—</div>
+                  <div class="lbl">{{library.text_5}}</div>
+                </div>
+                <div class="cab-stat">
+                  <div class="num" id="statAssigned">—</div>
+                  <div class="lbl">{{library.text_6}}</div>
+                </div>
+              </div>
+              <div
+                id="libraryEmptyHint"
+                class="cab-empty-hint"
+                hidden=""
+                style="
+                  margin-top: var(--space-3);
+                  padding: var(--space-3);
+                  background: var(--bg-2);
+                  border: 1px dashed var(--border-strong);
+                  border-radius: var(--r-sm);
+                  font-size: var(--fs-sm);
+                  color: var(--text-muted);
+                  line-height: 1.5;
+                "
+              >
+                {{libraryemptyhint.text}}
+                <code>{{libraryemptyhint.text_2}}</code> {{libraryemptyhint.text_3}}
+              </div>
+              <div class="cab-actions">
+                <a href="{{library.href}}" class="btn btn-secondary btn-sm">{{library.text_7}}</a>
+                <a href="{{library.href_2}}" class="btn btn-ghost btn-sm">{{library.text_8}}</a>
+              </div>
+            </section>
+            <section class="cab-card">
+              <h2>{{library.text_9}}</h2>
+              <p class="lead">{{library.text_10}}</p>
+              <div class="cab-row">
+                <span class="label">{{library.text_11}}</span>
+                <span class="value" id="insightStatusValue">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{library.text_12}}</span>
+                <span class="value" id="insightTopPartners">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{library.text_13}}</span>
+                <span class="value" id="insightFirst">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{library.text_14}}</span>
+                <span class="value" id="insightLast">—</span>
+              </div>
+            </section>
+            <section class="cab-card">
+              <h2>{{library.text_15}}</h2>
+              <ul id="recentList" class="cab-list">
+                <li class="cab-empty" id="recentEmpty">{{recentempty.text}}</li>
+              </ul>
+            </section>
+          </section>
+
+          <section id="activity" class="cab-section">
+            <section class="cab-card">
+              <h2>{{activity.text}}</h2>
+              <p class="lead">
+                {{activity.text_2}}
+                <a href="#privacy" data-action="scroll-to-privacy">{{scroll-to-privacy.text}}</a>
+                {{activity.text_3}}
+              </p>
+              <div class="cab-stats">
+                <div class="cab-stat">
+                  <div class="num" id="usageTotal">—</div>
+                  <div class="lbl">{{activity.text_4}}</div>
+                </div>
+                <div class="cab-stat">
+                  <div class="num" id="usageLast7">—</div>
+                  <div class="lbl">{{activity.text_5}}</div>
+                </div>
+                <div class="cab-stat">
+                  <div class="num" id="usageLast30">—</div>
+                  <div class="lbl">{{activity.text_6}}</div>
+                </div>
+                <div class="cab-stat">
+                  <div class="num" id="usageFindings">—</div>
+                  <div class="lbl">{{activity.text_7}}</div>
+                </div>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{activity.text_8}}</span>
+                <span class="value" id="usageFirst">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{activity.text_9}}</span>
+                <span class="value" id="usageLast">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{activity.text_10}}</span>
+                <span class="value" id="usageStatusMix">—</span>
+              </div>
+              <div class="cab-bar" id="usageStatusBar" style="display: none">
+                <span class="seg-clean" id="barClean"></span>
+                <span class="seg-warn" id="barWarn"></span>
+                <span class="seg-err" id="barErr"></span>
+                <span class="seg-other" id="barOther"></span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{activity.text_11}}</span>
+                <span class="value" id="usageVersions">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{activity.text_12}}</span>
+                <span class="value" id="usageFormats">—</span>
+              </div>
+              <div class="cab-row" style="display: block">
+                <span class="label">{{activity.text_13}}</span>
+                <div id="usageHeatmap" class="heatmap" style="margin-top: var(--space-2)">—</div>
+              </div>
+            </section>
+            <section class="cab-card" id="privacy">
+              <h2>{{privacy.text}}</h2>
+              <p class="lead">{{privacy.text_2}}</p>
+              <div class="cab-row">
+                <span class="label">{{privacy.text_3}}</span>
+                <span class="value" style="text-align: right; max-width: 60%">
+                  {{privacy.text_4}}
+                </span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{privacy.text_5}}</span>
+                <span class="value" style="text-align: right; max-width: 60%">
+                  {{privacy.text_6}}
+                </span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{privacy.text_7}}</span>
+                <span class="value" style="text-align: right; max-width: 60%">
+                  {{privacy.text_8}}
+                </span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{privacy.text_9}}</span>
+                <span class="value" style="text-align: right; max-width: 60%">
+                  {{privacy.text_10}}
+                </span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{privacy.text_11}}</span>
+                <span class="value">{{privacy.text_12}}</span>
+              </div>
+            </section>
+          </section>
+
+          <section id="corpus" class="cab-section">
+            <section class="cab-card" id="cabCorpus">
+              <h2>{{cabcorpus.text}}</h2>
+              <p class="lead">{{cabcorpus.text_2}}</p>
+              <div id="corpusCounts" class="corpus-counts"></div>
+              <div id="corpusList" class="corpus-list"></div>
+            </section>
+            <section class="cab-card" id="cabMatrix">
+              <h2>{{cabmatrix.text}}</h2>
+              <p class="lead">
+                {{cabmatrix.text_2}}
+                <button class="btn btn-ghost btn-sm" data-action="corpus-matrix-refresh">
+                  {{corpus-matrix-refresh.text}}
+                </button>
+              </p>
+              <div id="matrixSummary" class="matrix-summary"></div>
+              <div id="matrixTable" class="matrix-table"></div>
+            </section>
+          </section>
+
+          <section id="dialects" class="cab-section">
+            <section class="cab-card" id="cabDialects">
+              <h2>{{cabdialects.text}}</h2>
+              <p class="lead">{{cabdialects.text_2}} <code>imp.ext</code> {{cabdialects.text_3}}</p>
+              <div class="cab-stats">
+                <div class="cab-stat">
+                  <div class="num" id="statDialects">—</div>
+                  <div class="lbl">{{cabdialects.text_4}}</div>
+                </div>
+                <div class="cab-stat">
+                  <div class="num" id="statDialectMappings">—</div>
+                  <div class="lbl">{{cabdialects.text_5}}</div>
+                </div>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{cabdialects.text_6}}</span>
+                <span class="value" id="dialectDefault">—</span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{cabdialects.text_7}}</span>
+                <span class="value" id="dialectLlm">—</span>
+              </div>
+              <div class="cab-row">
+                <a class="btn btn-secondary btn-sm" href="{{cabdialects.href}}"
+                  >{{cabdialects.text_8}}</a
+                >
+                <button class="btn btn-ghost btn-sm" id="btnExportDialects" type="button">
+                  {{btnexportdialects.text}}
+                </button>
+              </div>
+              <div id="dialectMappingsList" class="dialect-mappings"></div>
+            </section>
+          </section>
+
+          <section id="preferences" class="cab-section">
+            <section class="cab-card">
+              <h2>{{preferences.text}}</h2>
+              <p class="lead">
+                {{preferences.text_2}} <code>/api/auth/preferences</code>{{preferences.text_3}}
+              </p>
+              <div class="cab-row">
+                <span class="label" id="prefThemeLabel">{{prefthemelabel.text}}</span>
+                <div class="value">
+                  <div
+                    class="cab-radio-group"
+                    id="prefTheme"
+                    role="group"
+                    aria-labelledby="prefThemeLabel"
+                  >
+                    <button class="cab-radio" type="button" data-theme="auto" aria-pressed="false">
+                      {{preftheme.text}}
+                    </button>
+                    <button class="cab-radio" type="button" data-theme="light" aria-pressed="false">
+                      {{preftheme.text_2}}
+                    </button>
+                    <button class="cab-radio" type="button" data-theme="dark" aria-pressed="false">
+                      {{preftheme.text_3}}
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="cab-row">
+                <span class="label" id="prefLocaleLabel">{{preflocalelabel.text}}</span>
+                <div class="value">
+                  <div
+                    class="cab-radio-group"
+                    id="prefLocale"
+                    role="group"
+                    aria-labelledby="prefLocaleLabel"
+                  >
+                    <button class="cab-radio" type="button" data-locale="en" aria-pressed="false">
+                      EN
+                    </button>
+                    <button class="cab-radio" type="button" data-locale="uk" aria-pressed="false">
+                      UK
+                    </button>
+                    <button class="cab-radio" type="button" data-locale="ru" aria-pressed="false">
+                      RU
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="cab-row">
+                <span class="label" id="prefDialectLabel">{{prefdialectlabel.text}}</span>
+                <div class="value">
+                  <div
+                    class="cab-radio-group"
+                    id="prefDialect"
+                    role="group"
+                    aria-labelledby="prefDialectLabel"
+                  >
+                    <button class="cab-radio" type="button" data-dialect="iab" aria-pressed="false">
+                      IAB strict
+                    </button>
+                    <button
+                      class="cab-radio"
+                      type="button"
+                      data-dialect="ext-rtb"
+                      aria-pressed="false"
+                    >
+                      Vendor RTB
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <section id="security" class="cab-section">
+            <section class="cab-card">
+              <h2>{{security.text}}</h2>
+              <p class="lead">{{security.text_2}}</p>
+              <div class="cab-row">
+                <span class="label">{{security.text_3}}</span>
+                <span class="value">
+                  <button class="btn btn-ghost btn-sm" data-action="forgot-password">
+                    {{forgot-password.text}}
+                  </button>
+                </span>
+              </div>
+              <div class="cab-row">
+                <span class="label">{{security.text_4}}</span>
+                <span class="value">
+                  <a href="{{security.href}}" class="btn btn-ghost btn-sm">{{security.text_5}}</a>
+                </span>
+              </div>
+            </section>
+          </section>
+
+          <section id="danger" class="cab-section">
+            <section class="cab-card cab-danger">
+              <h2>{{danger.text}}</h2>
+              <p class="lead">{{danger.text_2}}</p>
+              <div class="cab-actions">
+                <button class="btn btn-secondary btn-sm" data-action="signout">
+                  {{signout.text}}
+                </button>
+              </div>
+              <div class="cab-delete">
+                <h3>{{danger.text_3}}</h3>
+                <p class="lead">{{danger.text_4}}</p>
+                <button
+                  class="btn btn-secondary btn-sm"
+                  type="button"
+                  data-action="delete-account-open"
+                  aria-expanded="false"
+                  aria-controls="deleteAccountForm"
+                >
+                  {{delete-account-open.text}}
+                </button>
+                <form id="deleteAccountForm" class="cab-delete-form" hidden="" novalidate="">
+                  <label for="deleteAccountPassword">{{deleteaccountform.text}}</label>
+                  <input
+                    id="deleteAccountPassword"
+                    type="password"
+                    autocomplete="current-password"
+                    required=""
+                  />
+                  <label class="cab-delete-check">
+                    <input id="deleteAccountConfirm" type="checkbox" />
+                    <span>{{deleteaccountform.text_2}}</span>
+                  </label>
+                  <p id="deleteAccountError" class="cab-delete-error" role="alert" hidden=""></p>
+                  <div class="cab-actions">
+                    <button
+                      id="deleteAccountSubmit"
+                      class="btn btn-danger btn-sm"
+                      type="submit"
+                      disabled=""
+                    >
+                      {{deleteaccountsubmit.text}}
+                    </button>
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      data-action="delete-account-cancel"
+                    >
+                      {{delete-account-cancel.text}}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="/lang-switch.js?v=3"></script>
+    <script src="/version.js?v=1"></script>
+    <script src="/telemetry.js?v=1"></script>
+    <script src="/i18n.js?v=29"></script>
+    <script src="/core/key-role-vocabulary.js?v=1" defer=""></script>
+    <script src="/modules/inspector/dialect-label.i18n.js?v=1" defer=""></script>
+    <script src="/account.js?v=8"></script>
+  </body>
+</html>
