@@ -1,0 +1,1009 @@
+<!-- toastContainer moved to shell chrome (index.en.html) — ROADMAP #18,
+     single owner so toasts render on every section, not just Inspector. -->
+
+<!-- ── Header ── -->
+<!-- Phase 8: unverified-email banner. Shown only when logged-in user has NULL email_verified_at. -->
+<div class="inspector-banners">
+  <div data-onboarding-anchor=""></div>
+  <div
+    id="verifyBanner"
+    style="
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: rgba(255, 180, 60, 0.12);
+      border-bottom: 1px solid rgba(255, 180, 60, 0.4);
+      font-size: var(--fs-sm);
+    "
+  >
+    <span>{{verifybanner.text}}</span>
+    <button class="btn btn-ghost btn-sm" data-action="verify-email">{{verify-email.text}}</button>
+  </div>
+</div>
+<header class="workbar">
+  <button
+    type="button"
+    class="workbar-drawer-btn"
+    id="toggleSidebarLeft"
+    data-static-icon="1"
+    data-action="toggle-sidebar"
+    data-side="left"
+    title="{{togglesidebarleft.title}}"
+    aria-label="{{togglesidebarleft.aria-label}}"
+    aria-controls="inspectorSidebarLeft"
+    aria-expanded="false"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+      <path d="M9 4v16"></path>
+    </svg>
+  </button>
+  <details class="workbar-settings-menu">
+    <summary
+      class="workbar-settings-toggle"
+      title="{{root.title}}"
+      aria-label="{{root.aria-label}}"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"></path>
+        <path
+          d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.6v-.1A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.1 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2V9.6h.4A1.7 1.7 0 0 0 4.1 8a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.56 3.2l.06.06A1.7 1.7 0 0 0 8.5 3.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V2h4v.1A1.7 1.7 0 0 0 15 3.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.4v4h-.4a1.7 1.7 0 0 0-1.7 1.6Z"
+        ></path>
+      </svg>
+      <span class="workbar-settings-caret" aria-hidden="true">▾</span>
+    </summary>
+    <div class="workbar-settings-panel">
+      <div class="workbar-settings-title">{{root.text}}</div>
+      <label class="workbar-settings-field" for="versionPinSelectorMobile">
+        <span>{{root.text_2}}</span>
+        <select
+          class="format-pill format-pill-select"
+          id="versionPinSelectorMobile"
+          data-action="change-version-pin"
+        >
+          <option value="">{{versionpinselectormobile.text}}</option>
+          <option value="2.5">oRTB 2.5</option>
+          <option value="2.6">oRTB 2.6</option>
+          <option value="3.0">oRTB 3.0</option>
+        </select>
+      </label>
+      <label class="workbar-settings-field" for="dialectSelectorMobile">
+        <span>{{root.text_3}}</span>
+        <select
+          class="format-pill format-pill-select"
+          id="dialectSelectorMobile"
+          data-action="change-dialect"
+        >
+          <option value="iab">Standard IAB (oRTB 2.5)</option>
+          <option value="ext-rtb">Vendor · RTB</option>
+          <option value="inpage-push">Vendor · In-Page Push</option>
+        </select>
+      </label>
+    </div>
+  </details>
+  <div class="format-bar" id="formatBar" hidden="">
+    <span class="validity-chip" id="validityChip"
+      ><svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m5 13 4 4L19 7"></path></svg
+      ><span id="validityChipText">{{validitychiptext.text}}</span></span
+    >
+    <span class="workbar-divider" aria-hidden="true"></span>
+    <select
+      class="format-pill format-pill-select"
+      id="versionPinSelector"
+      data-action="change-version-pin"
+      aria-label="{{versionpinselector.aria-label}}"
+      title="{{versionpinselector.title}}"
+    >
+      <option value="">{{versionpinselector.text}}</option>
+      <option value="2.5">oRTB 2.5</option>
+      <option value="2.6">oRTB 2.6</option>
+      <option value="3.0">oRTB 3.0</option>
+    </select>
+    <select
+      class="format-pill format-pill-select"
+      id="dialectSelector"
+      data-action="change-dialect"
+      aria-label="{{dialectselector.aria-label}}"
+      title="{{dialectselector.title}}"
+    >
+      <option value="iab">Standard IAB (oRTB 2.5)</option>
+      <option value="ext-rtb">Vendor · RTB</option>
+      <option value="inpage-push">Vendor · In-Page Push</option>
+    </select>
+    <span class="format-pill format-pill-dialect" id="formatPillDialect" hidden=""></span>
+  </div>
+  <div class="workbar-actions">
+    <details class="kt-example-menu">
+      <summary class="btn btn-ghost btn-sm" title="{{root.title_2}}">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1"></circle>
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="15.5" cy="15.5" r="1"></circle>
+        </svg>
+        <span class="workbar-label">{{root.text_4}}</span>
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </summary>
+      <div class="example-menu-list">
+        <button data-action="load-demo">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="15.5" cy="15.5" r="1"></circle>
+          </svg>
+          {{load-demo.text}}
+        </button>
+        <div class="menu-divider"></div>
+        <span class="menu-label">{{root.text_5}}</span>
+        <button data-action="load-demo" data-type="iab-banner-valid">OpenRTB 2.6 banner</button>
+        <button data-action="load-demo" data-type="iab-video-valid">OpenRTB 2.6 video</button>
+        <div class="menu-divider"></div>
+        <span class="menu-label">{{root.text_6}}</span>
+        <button data-action="load-demo" data-type="clean-banner">{{load-demo.text_2}}</button>
+        <div class="menu-divider"></div>
+        <span class="menu-label">{{root.text_7}}</span>
+        <button data-action="load-demo" data-type="frame-bust-form">{{load-demo.text_3}}</button>
+        <button data-action="load-demo" data-type="frame-bust-anchor">frame-bust (anchor)</button>
+        <button data-action="load-demo" data-type="frozen-thread">{{load-demo.text_4}}</button>
+        <button data-action="load-demo" data-type="heavy-cpu">heavy CPU</button>
+        <button data-action="load-demo" data-type="trap-invisible-overlay">
+          {{load-demo.text_5}}
+        </button>
+        <button data-action="load-demo" data-type="auto-redirect">{{load-demo.text_6}}</button>
+        <div class="menu-divider"></div>
+        <span class="menu-label">{{root.text_8}}</span>
+        <button data-action="load-demo" data-type="vast-clean-inline">{{load-demo.text_7}}</button>
+        <button data-action="load-demo" data-type="vast-broken-inline">{{load-demo.text_8}}</button>
+        <button data-action="load-demo" data-type="vast-insecure-wrapper">
+          {{load-demo.text_9}}
+        </button>
+        <button data-action="load-demo" data-type="vast-vpaid-deprecated">
+          VAST VPAID (deprecated)
+        </button>
+        <div class="menu-divider"></div>
+        <span class="menu-label">oRTB 3.0</span>
+        <button data-action="load-demo" data-type="ortb30-clean">{{load-demo.text_10}}</button>
+        <button data-action="load-demo" data-type="ortb30-broken-envelope">
+          {{load-demo.text_11}}
+        </button>
+        <button data-action="load-demo" data-type="ortb30-clean-response">
+          {{load-demo.text_12}}
+        </button>
+        <div class="menu-divider"></div>
+        <span class="menu-label">Pop / Clickunder</span>
+        <button data-action="load-demo" data-type="pop-clean-request">{{load-demo.text_13}}</button>
+        <button data-action="load-demo" data-type="pop-clean-response">
+          {{load-demo.text_14}}
+        </button>
+        <button data-action="load-demo" data-type="pop-broken-adm">{{load-demo.text_15}}</button>
+        <button data-action="load-demo" data-type="popunder-feed">JSON-feed popunder</button>
+      </div>
+    </details>
+
+    <details class="kt-tools-menu">
+      <summary class="btn btn-ghost btn-sm" title="{{root.title_3}}">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+          ></path>
+        </svg>
+        <span class="workbar-label">{{root.text_9}}</span>
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </summary>
+      <div class="tools-menu-list">
+        <button type="button" data-action="inspect-schain">{{inspect-schain.text}}</button>
+        <span id="inspectionContextSummary" role="status" hidden=""></span>
+        <button data-action="sim-bids" id="simBidsBtn" title="{{simbidsbtn.title}}">
+          simulate
+        </button>
+        <button data-action="mirror" id="mirrorBtn" title="{{mirrorbtn.title}}">
+          {{mirrorbtn.text}}
+        </button>
+        <div class="menu-divider"></div>
+        <div class="sim-price-wrap" title="{{root.title_4}}">
+          <label for="simPrice">{{root.text_10}}</label>
+          <input id="simPrice" type="text" placeholder="0.00" />
+        </div>
+      </div>
+    </details>
+    <button data-action="analyze" class="btn btn-primary btn-sm" id="analyzeBtn">
+      {{analyzebtn.text}}<span class="btn-kbd">⌘⏎</span>
+    </button>
+    <!-- Language + theme toggles. Buttons live in the header so users can
+             see at a glance which locale/theme is active. The IIFEs in <head>
+             detect these existing buttons and bind their handlers (rather
+             than appending floating fixed-position fallbacks). -->
+    <details class="kt-lang-menu">
+      <summary class="kt-lang-toggle" title="{{root.title_5}}">
+        <span class="kt-lang-current">{{root.text_11}}</span><span class="kt-lang-caret">▾</span>
+      </summary>
+      <div class="kt-lang-menu-list">
+        <a href="/" lang="en" aria-current="{{root.aria-current}}">EN · English</a>
+        <a href="/uk/" lang="uk" aria-current="{{root.aria-current_2}}">UK · Українська</a>
+        <a href="/ru/" lang="ru" aria-current="{{root.aria-current_3}}">RU · Русский</a>
+      </div>
+    </details>
+    <button class="kt-theme-toggle" type="button" aria-label="{{root.aria-label_2}}">◐</button>
+    <!-- Auth widget — switches between sign-in button and email/logout based on /api/auth/me -->
+    <div id="authWidget" class="auth-widget" aria-live="polite">
+      <button
+        id="authSignInBtn"
+        class="btn btn-ghost btn-sm"
+        data-action="open-auth"
+        data-mode="login"
+        style="display: none"
+      >
+        {{authsigninbtn.text}}
+      </button>
+      <span id="authUserBlock" style="display: none; align-items: center; gap: var(--space-2)">
+        <span
+          id="authEmail"
+          class="mono-label hide-sm"
+          style="
+            color: var(--text);
+            text-transform: none;
+            letter-spacing: 0;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          "
+        ></span>
+        <a
+          href="{{authuserblock.href}}"
+          class="btn btn-ghost btn-sm"
+          title="{{authuserblock.title}}"
+          >{{authuserblock.text}}</a
+        >
+        <button class="btn btn-ghost btn-sm" data-action="signout">{{signout.text}}</button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Inputs ── -->
+
+<!-- Drag-resize handle for the input section. JS in ortbtools.app.js
+     reads/writes --input-section-height on documentElement.style and
+     persists to localStorage. Hidden on mobile via @media. -->
+
+<!-- Stage-1: prev/next finding→source navigation controls (populated by
+     /modules/inspector/source-nav.js; hidden until a payload is analyzed). -->
+
+<!-- ── Main grid ── -->
+<main class="workbench-split">
+  <!-- Left sidebar -->
+  <aside class="sidebar-left" id="inspectorSidebarLeft" aria-hidden="true">
+    <button
+      type="button"
+      class="drawer-close"
+      data-action="toggle-sidebar"
+      data-side="left"
+      title="{{toggle-sidebar.title}}"
+      aria-label="{{toggle-sidebar.aria-label}}"
+      aria-controls="inspectorSidebarLeft"
+      aria-expanded="false"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+    <div class="section-title" data-section="summary-title">{{inspectorsidebarleft.text}}</div>
+    <div class="metric-card" data-section="winning-bid">
+      <div class="metric-label">winning bid</div>
+      <div class="metric-value" id="mPrice">$0.00</div>
+    </div>
+    <div class="format-summary" id="mFormat" hidden="">
+      <div class="format-summary__label">{{mformat.text}}</div>
+      <div class="format-summary__chips" id="mFormatChips"></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 0" id="mInfo" hidden="">
+      <div class="info-row"><span class="info-key">os</span><span class="info-val">—</span></div>
+      <div class="info-row"><span class="info-key">geo</span><span class="info-val">—</span></div>
+      <div class="info-row">
+        <span class="info-key">device</span><span class="info-val">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">connection</span><span class="info-val">—</span>
+      </div>
+    </div>
+    <div id="libraryWrap" hidden="">
+      <div class="section-title section-title--sub">{{librarywrap.text}}</div>
+      <div class="saved-toolbar">
+        <select id="partnerFilter" class="saved-select" aria-label="{{partnerfilter.aria-label}}">
+          <option value="">{{partnerfilter.text}}</option>
+          <option value="unassigned">{{partnerfilter.text_2}}</option>
+        </select>
+      </div>
+      <div class="saved-list" id="savedList"></div>
+    </div>
+    <div
+      class="section-title section-title--sub"
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+      "
+    >
+      <span>{{inspectorsidebarleft.text_2}}</span>
+      <button
+        type="button"
+        data-action="clear-history"
+        class="saved-act-btn"
+        title="{{clear-history.title}}"
+        style="font-size: 11px"
+      >
+        {{clear-history.text}}
+      </button>
+    </div>
+    <div class="history-list" id="hList">
+      <div
+        style="
+          color: var(--text-dim);
+          font-size: var(--fs-sm);
+          text-align: center;
+          padding: var(--space-5);
+        "
+      >
+        {{hlist.text}}
+      </div>
+    </div>
+  </aside>
+
+  <!-- Center panel -->
+  <section class="workbench-payload">
+    <!-- Request and Response are one editor with a switch, not two
+         half-height panes. Both textareas stay in the DOM under their
+         original ids so every handler and test keeps addressing them;
+         only one is shown, and the dot marks the other side as filled. -->
+    <div class="payload-switch" role="tablist" aria-label="payload side">
+      <button
+        type="button"
+        class="payload-switch-btn is-active"
+        data-payload="req"
+        role="tab"
+        aria-selected="true"
+        aria-controls="cardReq"
+      >
+        {{root.text_12}}<span class="payload-dot" id="payloadDotReq" hidden=""></span>
+      </button>
+      <button
+        type="button"
+        class="payload-switch-btn"
+        data-payload="res"
+        role="tab"
+        aria-selected="false"
+        aria-controls="cardRes"
+      >
+        {{root.text_13}}<span class="payload-dot" id="payloadDotRes" hidden=""></span>
+      </button>
+    </div>
+    <section class="input-section">
+      <div class="input-card" id="cardReq">
+        <div class="input-card-header">
+          <span class="char-count" id="reqCount">0</span>
+          <button
+            data-action="save-sample"
+            class="btn-icon icon-only"
+            title="{{save-sample.title}}"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+              <path d="M17 21v-8H7v8M7 3v5h8"></path>
+            </svg>
+          </button>
+          <button
+            data-action="clear-input"
+            data-target="bidReq"
+            class="btn-icon icon-only"
+            title="{{clear-input.title}}"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+          <button
+            data-action="format-json"
+            data-target="bidReq"
+            class="btn-icon icon-only"
+            title="{{format-json.title}}"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h10M4 18h14"></path>
+            </svg>
+          </button>
+          <button
+            data-action="copy-text"
+            data-target="bidReq"
+            class="btn-icon icon-only"
+            title="{{copy-text.title}}"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="json-editor">
+          <div class="line-gutter" id="gutterReq" aria-hidden="true"></div>
+          <textarea
+            id="bidReq"
+            class="json-input"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="{{bidreq.placeholder}}"
+          ></textarea>
+          <!-- Quick-start overlay — visible when editor is empty -->
+          <div class="editor-empty-cta" id="emptyCtaReq" hidden="">
+            <div class="editor-empty-chips">
+              <button
+                type="button"
+                class="editor-empty-chip"
+                data-action="paste-input"
+                data-target="bidReq"
+                title="{{paste-input.title}}"
+              >
+                {{paste-input.text}}
+              </button>
+              <button
+                type="button"
+                class="editor-empty-chip"
+                data-action="load-demo"
+                data-type="iab-banner-valid"
+                title="{{load-demo.title}}"
+              >
+                {{load-demo.text_16}}
+              </button>
+              <button
+                type="button"
+                class="editor-empty-chip"
+                data-action="load-demo"
+                data-type="vast-clean-inline"
+                title="{{load-demo.title_2}}"
+              >
+                {{load-demo.text_17}}
+              </button>
+              <button
+                type="button"
+                class="editor-empty-chip"
+                data-action="load-demo"
+                data-type="frame-bust-form"
+                title="{{load-demo.title_3}}"
+              >
+                Frame-bust
+              </button>
+              <button
+                type="button"
+                class="editor-empty-chip"
+                data-action="load-demo"
+                title="{{load-demo.title_4}}"
+              >
+                {{load-demo.text_18}}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="input-card-summary" data-card-summary="cardReq">
+          <span class="input-card-summary__label">id</span>
+          <span class="input-card-summary__id" data-summary-id="">—</span>
+        </div>
+      </div>
+      <div class="input-card" id="cardRes">
+        <div class="input-card-header">
+          <span class="char-count" id="resCount">0</span>
+          <button
+            data-action="clear-input"
+            data-target="bidRes"
+            class="btn-icon icon-only"
+            title="{{clear-input.title_2}}"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+          <button
+            data-action="format-json"
+            data-target="bidRes"
+            class="btn-icon icon-only"
+            title="{{format-json.title_2}}"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h10M4 18h14"></path>
+            </svg>
+          </button>
+          <button
+            data-action="copy-text"
+            data-target="bidRes"
+            class="btn-icon icon-only"
+            title="{{copy-text.title_2}}"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="json-editor">
+          <div class="line-gutter" id="gutterRes" aria-hidden="true"></div>
+          <textarea
+            id="bidRes"
+            class="json-input"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="{{bidres.placeholder}}"
+          ></textarea>
+        </div>
+        <div class="input-card-summary" data-card-summary="cardRes">
+          <span class="input-card-summary__label">id</span>
+          <span class="input-card-summary__id" data-summary-id="">—</span>
+        </div>
+      </div>
+    </section>
+  </section>
+  <div class="center-panel">
+    <!-- Verdict — one sentence about what the findings mean for this
+         payload, ahead of the counts. Filled by ortbtools.app.js; hidden
+         until an analysis exists so an empty workbench makes no claim.
+         aria-live so a screen reader hears the outcome when it changes,
+         not only when the reader happens to walk the panel. -->
+    <div class="verdict" id="verdict" hidden="" aria-live="polite">
+      <div class="verdict-head">
+        <span class="verdict-badge" id="verdictIcon" aria-hidden="true"></span>
+        <div class="verdict-text">
+          <p class="verdict-headline" id="verdictHeadline"></p>
+          <p class="verdict-detail" id="verdictDetail"></p>
+        </div>
+        <details class="kt-share-menu">
+          <summary title="{{verdict.title}}">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+              <path d="M12 3v13"></path>
+              <path d="m7 11 5 5 5-5"></path>
+            </svg>
+            {{verdict.text}}
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </summary>
+          <div class="tools-menu-list">
+            <button id="shareLinkBtn" data-action="share-link" title="{{sharelinkbtn.title}}">
+              {{sharelinkbtn.text}}
+            </button>
+            <button id="embedBtn" data-action="open-embed" title="{{embedbtn.title}}">embed</button>
+            <button
+              id="downloadBundleBtn"
+              data-action="download-bundle"
+              title="{{downloadbundlebtn.title}}"
+            >
+              {{downloadbundlebtn.text}}
+            </button>
+            <button
+              type="button"
+              id="copyReportBtn"
+              data-action="copy-report"
+              title="{{copyreportbtn.title}}"
+            >
+              {{copyreportbtn.text}}
+            </button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-list-scroll">
+        <button class="tab-btn" data-action="switch-tab" data-target="tValidation">
+          {{switch-tab.text}} <span class="tab-badge" id="validationBadge" hidden=""></span>
+        </button>
+        <button class="tab-btn active" data-action="switch-tab" data-target="tInspector">
+          {{switch-tab.text_2}} <span class="tab-badge" id="inspectorBadge" hidden=""></span>
+        </button>
+        <button class="tab-btn" data-action="switch-tab" data-target="tCross">
+          {{switch-tab.text_3}} <span class="tab-badge" id="crossBadge" hidden=""></span>
+        </button>
+        <button
+          class="tab-btn"
+          data-action="switch-tab"
+          data-target="tCreative"
+          title="{{switch-tab.title}}"
+        >
+          {{switch-tab.text_4}}
+        </button>
+      </div>
+      <details class="tab-more">
+        <summary class="tab-btn tab-more-toggle">
+          {{root.text_14}} <span class="tab-badge" id="moreTabsBadge" hidden=""></span>
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </summary>
+        <div class="tab-more-menu">
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tCategories"
+            title="{{switch-tab.title_2}}"
+          >
+            {{switch-tab.text_5}} <span class="tab-badge" id="categoriesBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tBehavior"
+            title="{{switch-tab.title_3}}"
+          >
+            {{switch-tab.text_6}} <span class="tab-badge" id="behaviorBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tMacros"
+            title="{{switch-tab.title_4}}"
+          >
+            {{switch-tab.text_7}} <span class="tab-badge" id="macrosBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tDiff"
+            title="{{switch-tab.title_5}}"
+          >
+            diff <span class="tab-badge" id="diffBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tMigrate"
+            title="{{switch-tab.title_6}}"
+          >
+            {{switch-tab.text_8}} <span class="tab-badge" id="migrateBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            id="vendorRefTab"
+            data-action="switch-tab"
+            data-target="tRef"
+            hidden=""
+          >
+            vendor ref
+          </button>
+        </div>
+      </details>
+    </div>
+    <div class="tab-content active" id="tInspector">
+      <div class="slot-grid" id="slotGrid">
+        <div class="empty-hint" style="grid-column: 1/-1">{{slotgrid.text}}</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tValidation">
+      <div class="empty-hint">{{tvalidation.text}}</div>
+    </div>
+    <div class="tab-content" id="tCross">
+      <div class="empty-hint">{{tcross.text}}</div>
+    </div>
+    <div class="tab-content" id="tCategories">
+      <div class="empty-hint">{{tcategories.text}}</div>
+    </div>
+    <div class="tab-content" id="tBehavior">
+      <div class="empty-hint">{{tbehavior.text}}</div>
+    </div>
+    <div class="tab-content" id="tMacros">
+      <div id="macroEvaluatorContainer">
+        <div class="empty-hint">{{macroevaluatorcontainer.text}}</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tDiff">
+      <div id="diffContainer">
+        <div class="empty-hint">{{diffcontainer.text}}</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tMigrate">
+      <div id="migrateContainer">
+        <div class="empty-hint">{{migratecontainer.text}}</div>
+      </div>
+    </div>
+    <!-- Was a permanent 320px right column. It is one view of a result
+         among several, so it becomes one of the tabs instead of standing
+         beside them competing for the same attention. -->
+    <div class="tab-content" id="tCreative">
+      <div class="section-title">{{tcreative.text}}</div>
+      <div class="preview-csp-notice">
+        <span class="preview-csp-icon">🔒</span>
+        <span>{{tcreative.text_2}}</span>
+      </div>
+      <div class="preview-safe" id="creativePreviewSafe">
+        <div class="preview-container" id="creativePreview">
+          <div class="preview-placeholder">{{creativepreview.text}}</div>
+        </div>
+        <div class="preview-safe-overlay">
+          <button type="button" class="preview-safe-overlay__btn" data-action="reveal-creative">
+            {{reveal-creative.text}}
+          </button>
+        </div>
+      </div>
+      <div class="section-title section-title--sub" style="margin-top: var(--space-3)">
+        {{tcreative.text_3}}
+      </div>
+      <div class="quick-stats" id="quickStats">
+        <div class="stat-box">
+          <div class="stat-value">0</div>
+          <div class="stat-label">{{quickstats.text}}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">0</div>
+          <div class="stat-label">{{quickstats.text_2}}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">0</div>
+          <div class="stat-label">native</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">0</div>
+          <div class="stat-label">audio</div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="tRef">
+      <!-- Filled at load time by renderReference() -->
+    </div>
+  </div>
+
+  <!-- Right sidebar -->
+</main>
+
+<!-- Embed-mode footer — only shown when ?embed=1 strips the regular footer. -->
+<div class="embed-footer">
+  <span>powered by</span>
+  <a href="{{root.href}}" target="_blank" rel="noopener">ortbtools · openrtb inspector ↗</a>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="app-footer">
+  <div class="footer-status-row">
+    <span id="stEntity" style="color: var(--text); font-weight: 500">{{stentity.text}}</span>
+    <span class="footer-sep">·</span>
+    <span style="color: var(--text-dim)"
+      >engine
+      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.26.0</span></span
+    >
+    <span class="footer-extras">
+      <span class="footer-sep">·</span>
+      <span style="color: var(--text-dim)" title="{{root.title_6}}"
+        >openrtb 2.5/2.6/3.0 · native 1.x · vast 4.x · jsonfeed</span
+      >
+      <span class="footer-sep">·</span>
+      <a
+        href="https://github.com/vladikkrasulya/adtech-spyglass"
+        target="_blank"
+        rel="noopener"
+        style="color: var(--text-dim); text-decoration: none"
+        title="{{root.title_7}}"
+        >{{root.text_15}}</a
+      >
+      <span class="footer-sep">·</span>
+      <button
+        type="button"
+        data-action="open-builder"
+        class="btn-icon footer-chip-btn footer-dialect-state"
+        title="{{open-builder.title}}"
+      >
+        <span class="footer-dialect-label">{{open-builder.text}}</span>
+        <span class="footer-dialect-value">IAB</span>
+      </button>
+      <span class="footer-sep footer-reset-sep">·</span>
+      <button
+        type="button"
+        data-action="reset-layout"
+        class="btn-icon footer-reset-layout"
+        title="{{reset-layout.title}}"
+        aria-label="{{reset-layout.aria-label}}"
+      >
+        ↺ reset layout
+      </button>
+    </span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 6px">
+    <span class="status-dot online" id="statusDot"></span>
+    <span id="statusText" style="color: var(--text-muted)">{{statustext.text}}</span>
+  </div>
+</footer>
+
+<!-- modalRoot moved to shell chrome (index.en.html) — ROADMAP #18, single
+     owner so auth/unlock/recovery/password-reset modals open from any section. -->

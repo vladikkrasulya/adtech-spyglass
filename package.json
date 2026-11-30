@@ -18,6 +18,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "gen:locale-html": "node scripts/gen-locale-html.js --write",
+    "gen:locale-html:check": "node scripts/gen-locale-html.js --check",
     "typecheck": "tsc --noEmit",
     "ci": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
     "test:browser": "node scripts/run-tests.js --browser-only",
