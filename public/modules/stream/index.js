@@ -72,6 +72,73 @@ const GRADE_CALL_BUDGET = 40;
 const FILTERS = ['all', 'requests', 'responses', 'findings', 'pops', 'vast'];
 const COLUMNS = ['time', 'kind', 'source', 'format', 'size', 'findings'];
 
+const THREAT_PATTERNS = [
+  /frame-bust/i,
+  /auto-redirect/i,
+  /frozen-thread/i,
+  /heavy-cpu/i,
+  /trap-invisible-overlay/i,
+  /target\s*=\s*["']?_top["']?/i,
+  /top\.location/i,
+  /parent\.location/i,
+];
+
+function collectBidThreats(body, out) {
+  if (!body || typeof body !== 'object') return;
+  for (const key of ['id', 'crid', 'adid', 'cid', 'source', 'label', 'type']) {
+    if (typeof body[key] === 'string' && body[key]) out.push(body[key]);
+  }
+  if (typeof body.adm === 'string' && body.adm) out.push(body.adm);
+  const seats = Array.isArray(body.seatbid) ? body.seatbid : [];
+  for (const seat of seats) {
+    const bids = seat && Array.isArray(seat.bid) ? seat.bid : [];
+    for (const bid of bids) {
+      if (!bid || typeof bid !== 'object') continue;
+      for (const key of ['id', 'crid', 'adid', 'cid']) {
+        if (typeof bid[key] === 'string' && bid[key]) out.push(bid[key]);
+      }
+      if (typeof bid.adm === 'string' && bid.adm) out.push(bid.adm);
+      if (bid.media && typeof bid.media === 'object') {
+        for (const slot of Object.values(bid.media)) {
+          if (slot && typeof slot === 'object' && typeof slot.adm === 'string' && slot.adm) {
+            out.push(slot.adm);
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Detect known malicious / frame-bust attack patterns in a stream event
+ * without scanning free-form `_note` prose (which may mention negated patterns).
+ *
+ * @param {unknown} ev
+ * @returns {boolean}
+ */
+export function detectStreamThreat(ev) {
+  if (!ev || typeof ev !== 'object') return false;
+  const candidates = [];
+  for (const key of ['source', 'label', 'type', 'adm']) {
+    if (typeof ev[key] === 'string' && ev[key]) candidates.push(ev[key]);
+  }
+  for (const field of [ev.sample, ev.payload, ev.specimen]) {
+    if (typeof field === 'string' && field) {
+      candidates.push(field);
+    } else if (field && typeof field === 'object') {
+      for (const key of ['name', 'slug']) {
+        if (typeof field[key] === 'string' && field[key]) candidates.push(field[key]);
+      }
+      collectBidThreats(field, candidates);
+      if (field.openrtb && typeof field.openrtb === 'object') {
+        collectBidThreats(field.openrtb.response, candidates);
+        collectBidThreats(field.openrtb.request, candidates);
+      }
+    }
+  }
+  return candidates.some((text) => THREAT_PATTERNS.some((re) => re.test(text)));
+}
+
 export default {
   id: 'stream',
   // ?v=bundle-hash so edits to stream.css actually reach browsers — registry
@@ -203,6 +270,10 @@ export default {
       theadEl.append(s);
       return s;
     });
+    const headAction = document.createElement('span');
+    headAction.dataset.col = 'action';
+    headAction.setAttribute('aria-hidden', 'true');
+    theadEl.append(headAction);
 
     freezeEl.setAttribute('aria-pressed', 'false');
     freezeEl.addEventListener(
@@ -241,6 +312,7 @@ export default {
           paintFormat(rec);
           paintSize(rec);
           paintFindings(rec);
+          paintAction(rec);
           paintTime(rec);
           paintRowName(rec);
         });
@@ -796,6 +868,7 @@ export default {
         bytes: byteSize(specimen),
         emitted,
         replayed,
+        threat: detectStreamThreat(envelope),
         grade: null,
         el: null,
         cells: {},
@@ -820,9 +893,12 @@ export default {
       rec.cells.format = cell('format', '');
       rec.cells.size = cell('size', '');
       rec.cells.findings = cell('findings', '');
+      rec.cells.action = cell('action', '');
+      rec.cells.action.setAttribute('aria-hidden', 'true');
       paintKind(rec);
       paintFormat(rec);
       paintSize(rec);
+      paintAction(rec);
 
       if (envelope.hash) {
         el.addEventListener('click', () => openInInspector(envelope.hash), { signal: ctx.signal });
@@ -867,7 +943,9 @@ export default {
         case 'responses':
           return rec.kind === 'res';
         case 'findings':
-          return !!rec.grade && (rec.grade.sev === 'danger' || rec.grade.sev === 'warn');
+          return (
+            rec.threat || (!!rec.grade && (rec.grade.sev === 'danger' || rec.grade.sev === 'warn'))
+          );
         case 'pops':
           return rec.media === 'pops';
         case 'vast':
@@ -947,6 +1025,17 @@ export default {
       rec.cells.size.textContent = sizeLabel(rec.bytes);
     }
 
+    function paintAction(rec) {
+      const cellEl = rec.cells.action;
+      if (!cellEl) return;
+      cellEl.textContent = '';
+      if (!rec.envelope.hash) return;
+      const cta = document.createElement('span');
+      cta.className = 'stream-row__cta';
+      cta.textContent = t('stream.row.inspect');
+      cellEl.append(cta);
+    }
+
     /**
      * The row's accessible name.
      *
@@ -987,6 +1076,17 @@ export default {
     function paintFindings(rec) {
       const cellEl = rec.cells.findings;
       const g = rec.grade;
+      delete cellEl.dataset.threat;
+      cellEl.textContent = '';
+      if (rec.threat) {
+        cellEl.dataset.sev = 'danger';
+        cellEl.dataset.threat = '1';
+        const badge = document.createElement('span');
+        badge.className = 'stream-threat-badge';
+        badge.textContent = t('stream.findings.threat');
+        cellEl.append(badge);
+        return;
+      }
       if (!g) {
         const pending = gradingGaveUp ? 'unknown' : 'pending';
         cellEl.dataset.sev = pending;
