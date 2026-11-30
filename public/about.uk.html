@@ -94,7 +94,11 @@
             var o = a === 'dark' ? 'light' : 'dark';
             return s === null ? o : s === o ? a : null;
           }
-          var NAME = { auto: 'авто', light: 'світла', dark: 'темна' };
+          var NAME = {
+            auto: 'авто',
+            light: 'світла',
+            dark: 'темна',
+          };
           function title(cur, nxt) {
             return (
               'тема: ' +
@@ -148,6 +152,17 @@
           window.addEventListener('kt:lang-change', function () {
             apply({ keepTitle: true });
           });
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function () {
+        try {
+          var LANG = 'uk';
+          document.documentElement.setAttribute('data-lang', LANG);
+          try {
+            localStorage.setItem('kt-lang', LANG);
+          } catch (e) {}
         } catch (e) {}
       })();
     </script>
@@ -412,17 +427,6 @@
         -webkit-backdrop-filter: blur(4px);
       }
     </style>
-    <script>
-      (function () {
-        try {
-          var LANG = 'uk';
-          document.documentElement.setAttribute('data-lang', LANG);
-          try {
-            localStorage.setItem('kt-lang', LANG);
-          } catch (e) {}
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <header class="kt-topnav">
@@ -448,9 +452,9 @@
               <span class="kt-lang-current">UK</span><span class="kt-lang-caret">▾</span>
             </summary>
             <div class="kt-lang-menu-list">
-              <a href="/about" lang="en">EN · English</a>
+              <a href="/about" lang="en" aria-current="false">EN · English</a>
               <a href="/uk/about" lang="uk" aria-current="true">UK · Українська</a>
-              <a href="/ru/about" lang="ru">RU · Русский</a>
+              <a href="/ru/about" lang="ru" aria-current="false">RU · Русский</a>
             </div>
           </details>
           <button class="kt-theme-toggle" type="button" aria-label="Перемкнути тему">◐</button>
@@ -584,9 +588,11 @@
 
           <h3>Ad preview</h3>
           <p>
-            Якщо в <code>bid.adm</code> є HTML-креатив — ortbtools рендерить його у sandboxed iframe
-            (<code>sandbox="allow-scripts"</code>, без <code>allow-same-origin</code>). Бачиш як
-            виглядає, без ризику для своєї сесії.
+            Якщо в
+            <code>bid.adm</code>
+            є HTML-креатив — ortbtools рендерить його у sandboxed iframe
+            (<code>sandbox="allow-scripts"</code>, без
+            <code>allow-same-origin</code>). Бачиш як виглядає, без ризику для своєї сесії.
           </p>
           <p data-disclosure="creative-assets">
             Native, push та HTML-прев’ю можуть завантажити до 12 унікальних растрових зображень лише
@@ -620,7 +626,8 @@
             зависання головного потоку — і вкладка <strong>Behavior</strong> поряд з Validation /
             Crosscheck показує структуровані знахідки із severity та URL призначення. Деталі
             архітектури — у розділі
-            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a> нижче.
+            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a>
+            нижче.
           </p>
 
           <h3>Шеринг та ергономіка</h3>
@@ -634,9 +641,10 @@
               тимчасового серверного аналізу.
             </li>
             <li>
-              <strong>Завантажити бандл</strong> — пакує запит + відповідь + знахідки + crosscheck в
-              один JSON-файл (<code>ortbtools-{date}-{6-hex}.json</code>) щоб прикріпити до тікета
-              чи кинути в чат без жонглювання двома великими блобами.
+              <strong>Завантажити бандл</strong>
+              — пакує запит + відповідь + знахідки + crosscheck в один JSON-файл
+              (<code>ortbtools-{date}-{6-hex}.json</code>) щоб прикріпити до тікета чи кинути в чат
+              без жонглювання двома великими блобами.
             </li>
             <li>
               <strong>Гарячі клавіші</strong> — <code>?</code> показує довідку,
@@ -693,7 +701,7 @@
           <h3>ortbtools Intelligence — детермінований рушій правил</h3>
           <p>
             ortbtools Intelligence називає кластери полів, пояснює призначення окремих
-            <code>ext.*</code>-полів, визначає ймовірного партнера та симулює три DSP-стратегії.
+            <code>ext.*</code> -полів, визначає ймовірного партнера та симулює три DSP-стратегії.
             Підказки формує серверний детермінований JavaScript у <code>lib/intel-rules.js</code> —
             без Ollama, хмарного AI чи викликів моделі. Однакові вхідні дані дають однаковий
             результат, а невідомий сигнал не перетворюється на здогад.
@@ -763,16 +771,18 @@
 
           <h3>Шар 2 — Behavior (sandbox iframe)</h3>
           <p>
-            <em>«А що цей креатив реально робить у браузері?»</em> Рендеримо <code>bid.adm</code> у
-            sandboxed iframe (<code>sandbox="allow-scripts"</code>, без
+            <em>«А що цей креатив реально робить у браузері?»</em> Рендеримо
+            <code>bid.adm</code>
+            у sandboxed iframe (<code>sandbox="allow-scripts"</code>, без
             <code>allow-same-origin</code>) з instrumentation-probe-ом всередині. Probe ловить
             підозрілу поведінку: invisible click-traps, frame-bust attempts, frozen-thread
             heartbeat-и, permission abuse (<code>Notification</code>, geolocation,
             <code>getUserMedia</code>), miner-сигнатури в коді, click-skim probe-и (фейкові
             клік-події що випереджають реальний клік користувача). Engine видає структуровані
             знахідки — той самий шейп, що Static, плюс severity та URL призначення. Деталі — у
-            розділі <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a>
-            >.
+            розділі
+            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a>
+            &gt;.
           </p>
 
           <h3>Шар 3 — Knowledge Base (вбудована енциклопедія)</h3>
@@ -801,21 +811,21 @@
 
           <h3>Як це працює</h3>
           <p>
-            ortbtools рендерить креатив у sandboxed iframe з
-            <code>sandbox="allow-scripts"</code> — без <code>allow-same-origin</code>, без
-            <code>allow-top-navigation</code>, без <code>allow-popups</code>. Цього достатньо щоб
-            <em>заблокувати</em> більшість зловмисних дій. Але блокування ≠ видимість: креатив, який
-            намагається виконати fraud, проти заблокованого sandbox-а просто мовчить — користувач не
-            бачить що щось було не так.
+            ortbtools рендерить креатив у sandboxed iframe з <code>sandbox="allow-scripts"</code> —
+            без <code>allow-same-origin</code>, без <code>allow-top-navigation</code>, без
+            <code>allow-popups</code>. Цього достатньо щоб <em>заблокувати</em> більшість зловмисних
+            дій. Але блокування ≠ видимість: креатив, який намагається виконати fraud, проти
+            заблокованого sandbox-а просто мовчить — користувач не бачить що щось було не так.
           </p>
           <p>
-            Тому перед HTML креативу в iframe-у запускається <strong>creative-probe</strong> (~830
-            рядків JavaScript, 15 instrumentation hooks). Probe огортає навігаційні API
-            (<code>window.open</code>, <code>Location.assign / replace / href=</code>), програмні
-            кліки (<code>HTMLElement.click</code>, <code>HTMLFormElement.submit</code>),
-            прослуховувачі подій, плюс підключає <code>PerformanceObserver(longtask)</code>,
-            <code>PerformanceObserver(resource)</code> та 1Hz heartbeat. Кожна підозріла дія у
-            момент виявлення — <code>postMessage</code> до батьківського вікна.
+            Тому перед HTML креативу в iframe-у запускається
+            <strong>creative-probe</strong> (~830 рядків JavaScript, 15 instrumentation hooks).
+            Probe огортає навігаційні API (<code>window.open</code>,
+            <code>Location.assign / replace / href=</code>), програмні кліки
+            (<code>HTMLElement.click</code>, <code>HTMLFormElement.submit</code>), прослуховувачі
+            подій, плюс підключає <code>PerformanceObserver(longtask)</code>,
+            <code>PerformanceObserver(resource)</code>та 1Hz heartbeat. Кожна підозріла дія у момент
+            виявлення — <code>postMessage</code> до батьківського вікна.
           </p>
           <p>
             Probe також <strong>вимірює реальні розміри елементів</strong> через
@@ -825,13 +835,13 @@
             синтетичні кліки від pixelbot-ів.
           </p>
           <p>
-            Батьківське вікно збирає події і POST-ить їх на
-            <code>/api/analyze-behavior</code>, де <strong>engine</strong> у
-            <code>packages/core/behavior/</code> — pure-data функція — матчить шаблони і видає
-            structured findings із severity (error / warning / info), URL призначення, метаданими
-            (gesture lineage, threshold breached, тощо). Engine ізоморфний (browser-and-Node
-            compatible), але в цьому деплої виконується <strong>на сервері</strong> за цим
-            endpoint-ом — той самий код також обробляє replay архівних специменів на сервері.
+            Батьківське вікно збирає події і POST-ить їх на <code>/api/analyze-behavior</code>, де
+            <strong>engine</strong> у <code>packages/core/behavior/</code> — pure-data функція —
+            матчить шаблони і видає structured findings із severity (error / warning / info), URL
+            призначення, метаданими (gesture lineage, threshold breached, тощо). Engine ізоморфний
+            (browser-and-Node compatible), але в цьому деплої виконується
+            <strong>на сервері</strong> за цим endpoint-ом — той самий код також обробляє replay
+            архівних специменів на сервері.
           </p>
 
           <h3>Чотири вектори захисту</h3>
@@ -842,8 +852,8 @@
             viewport, поверх видимого контенту. Будь-який клік користувача потрапляє НЕ туди де він
             збирався — а в пастку, яка реєструє клік як подію конверсії або редиректить на лендінг.
             Probe вимірює geometry таргета та computed style: якщо bounding rect покриває &gt; 50%
-            viewport-у і opacity &lt; 0.05 →
-            <code>behavior.trap.invisible_overlay</code> (severity ERROR).
+            viewport-у і opacity &lt; 0.05 → <code>behavior.trap.invisible_overlay</code> (severity
+            ERROR).
           </p>
 
           <h4>2. Bot Patterns (Боти)</h4>
@@ -860,13 +870,16 @@
               (<code>behavior.bot.center_synth</code>, ERROR)
             </li>
             <li>
-              <strong>click-burst</strong> — 3+ кліків у 200мс sliding-window-і
-              (<code>behavior.bot.click_burst</code>, ERROR — людина так не клацає)
+              <strong>click-burst</strong>
+              — 3+ кліків у 200мс sliding-window-і (<code>behavior.bot.click_burst</code>, ERROR —
+              людина так не клацає)
             </li>
             <li>
               <strong>phantom-click</strong> — клік без жодного попереднього
-              <code>mousemove</code> чи <code>touchstart</code> з моменту завантаження креативу
-              (<code>behavior.bot.phantom_click</code>, WARNING — типово для headless-браузерів)
+              <code>mousemove</code> чи
+              <code>touchstart</code>
+              з моменту завантаження креативу (<code>behavior.bot.phantom_click</code>, WARNING —
+              типово для headless-браузерів)
             </li>
           </ul>
 
@@ -978,8 +991,8 @@
               <tr>
                 <td>Не показує реальний рендер креативу з третіх сторін</td>
                 <td>
-                  iframe-preview лише локальний <code>adm</code>, без VAST-плеєру і без external-tag
-                  fetching.
+                  iframe-preview лише локальний <code>adm</code> , без VAST-плеєру і без
+                  external-tag fetching.
                 </td>
               </tr>
               <tr>
@@ -1010,7 +1023,7 @@
               </tr>
               <tr>
                 <td>Не парсить TCF/GPP consent strings</td>
-                <td>Запланований окремий інструмент на <code>ortbtools.com</code>.</td>
+                <td>Запланований окремий інструмент на <code>ortbtools.com</code> .</td>
               </tr>
               <tr>
                 <td>Не валідує <code>ads.txt</code> / <code>sellers.json</code></td>
@@ -1031,7 +1044,7 @@
             </li>
             <li>
               <strong>IAB OpenRTB 2.5 / 2.6 / 3.0 specs</strong> — bundled markdown, для генерації
-              <code>specRef</code>-лінків
+              <code>specRef</code> -лінків
             </li>
             <li><strong>Native 1.1 / 1.2 specs</strong> — bundled, для asset-validation</li>
             <li>
@@ -1062,20 +1075,14 @@
           </ul>
 
           <h3>Flow аналізу</h3>
-          <pre><code>[твій JSON]
-    ↓
-parseJSON → validate(structure) → detectVersion → crosscheck
-    ↓
-findings[]: { id, level, path, params, msg, specRef }
-    ↓
-сервер форматує локалізований текст і повертає 200 JSON</code></pre>
+          <pre><code>[твій JSON] ↓ parseJSON → validate(structure) → detectVersion → crosscheck ↓ findings[]: { id, level, path, params, msg, specRef } ↓ сервер форматує локалізований текст і повертає 200 JSON</code></pre>
           <p>
             Сама валідація відбувається <strong>синхронно в одному Node.js процесі</strong> — жоден
             зовнішній сервіс не залучається для оцінки твого bid. Після відповіді записуються лише
             похідна аналітика (формат, версія oRTB, кількість знахідок) і sampled operational
             metadata запиту (включно з IP, path, status і latency) можуть записуватися; тіла не
             записуються у серверну базу чи application log. Окремо браузер тримає до 50 останніх
-            сирих записів у same-origin <code>localStorage</code>, щоб History переживала reload і
+            сирих записів у same-origin <code>localStorage</code> , щоб History переживала reload і
             синхронізувалася між вкладками.
           </p>
 
@@ -1160,15 +1167,8 @@ findings[]: { id, level, path, params, msg, specRef }
           <hr />
 
           <h2 id="reading">Як читати результат</h2>
-          <p>Кожна знахідка (<code>finding</code>) виглядає так:</p>
-          <pre><code>{
-  "id": "imp.banner.size_required",
-  "level": "error",
-  "path": "imp[0].banner",
-  "params": { "num": 1 },
-  "msg": "imp[1] banner: потрібно вказати w+h або format[]",
-  "specRef": "https://iabtechlab.com/...#322"
-}</code></pre>
+          <p>Кожна знахідка ( <code>finding</code> ) виглядає так:</p>
+          <pre><code>{ "id": "imp.banner.size_required", "level": "error", "path": "imp[0].banner", "params": { "num": 1 }, "msg": "imp[1] banner: потрібно вказати w+h або format[]", "specRef": "https://iabtechlab.com/...#322" }</code></pre>
 
           <ul>
             <li>
@@ -1197,7 +1197,7 @@ findings[]: { id, level, path, params, msg, specRef }
           <hr />
 
           <h2 id="example">Швидкий приклад</h2>
-          <p>Встав у поле <strong>BID REQUEST</strong>:</p>
+          <p>Встав у поле <strong>BID REQUEST</strong> :</p>
           <pre><code>{
   "id": "test-001",
   "imp": [
@@ -1225,8 +1225,8 @@ findings[]: { id, level, path, params, msg, specRef }
   "cur": "USD"
 }</code></pre>
           <p>
-            Тепер crosscheck активний — побачиш матч <code>impid → imp.id</code>, матч розмірів,
-            перевірку <code>price &gt; bidfloor</code>, і ad preview у нижній правій картці
+            Тепер crosscheck активний — побачиш матч <code>impid → imp.id</code> , матч розмірів,
+            перевірку <code>price &gt; bidfloor</code> , і ad preview у нижній правій картці
             (sandboxed).
           </p>
 
@@ -1317,7 +1317,7 @@ findings[]: { id, level, path, params, msg, specRef }
                 rel="noopener"
                 >github.com/InteractiveAdvertisingBureau/openrtb2.x</a
               >
-              > (IAB Tech Lab)
+              &gt; (IAB Tech Lab)
             </li>
             <li>
               <strong>IAB Content Taxonomy 1.0</strong> —

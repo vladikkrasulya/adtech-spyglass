@@ -94,7 +94,11 @@
             var o = a === 'dark' ? 'light' : 'dark';
             return s === null ? o : s === o ? a : null;
           }
-          var NAME = { auto: 'auto', light: 'light', dark: 'dark' };
+          var NAME = {
+            auto: 'auto',
+            light: 'light',
+            dark: 'dark',
+          };
           function title(cur, nxt) {
             return (
               'theme: ' +
@@ -449,8 +453,8 @@
             </summary>
             <div class="kt-lang-menu-list">
               <a href="/about" lang="en" aria-current="true">EN · English</a>
-              <a href="/uk/about" lang="uk">UK · Українська</a>
-              <a href="/ru/about" lang="ru">RU · Русский</a>
+              <a href="/uk/about" lang="uk" aria-current="false">UK · Українська</a>
+              <a href="/ru/about" lang="ru" aria-current="false">RU · Русский</a>
             </div>
           </details>
           <button class="kt-theme-toggle" type="button" aria-label="Toggle theme">◐</button>
@@ -584,9 +588,11 @@
 
           <h3>Ad preview</h3>
           <p>
-            If <code>bid.adm</code> contains an HTML creative — ortbtools renders it in a sandboxed
-            iframe (<code>sandbox="allow-scripts"</code>, no <code>allow-same-origin</code>). You
-            see how it looks, with no risk to your session.
+            If
+            <code>bid.adm</code>
+            contains an HTML creative — ortbtools renders it in a sandboxed iframe
+            (<code>sandbox="allow-scripts"</code>, no
+            <code>allow-same-origin</code>). You see how it looks, with no risk to your session.
           </p>
           <p data-disclosure="creative-assets">
             Native, push and HTML previews can load up to 12 unique raster images only after you
@@ -619,8 +625,8 @@
             traps to main-thread freezes — and the <strong>Behavior</strong> tab next to Validation
             / Crosscheck shows structured findings with severity and destination URL. Architecture
             deep-dive in the
-            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a> section
-            below.
+            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a>
+            section below.
           </p>
 
           <h3>Sharing &amp; ergonomics</h3>
@@ -634,9 +640,10 @@
               <code>/api/analyze</code> for transient server-side analysis.
             </li>
             <li>
-              <strong>Download bundle</strong> — packages request + response + findings + crosscheck
-              into a single JSON file (<code>ortbtools-{date}-{6-hex}.json</code>) for attaching to
-              a bug ticket or pasting into chat without juggling two large blobs.
+              <strong>Download bundle</strong>
+              — packages request + response + findings + crosscheck into a single JSON file
+              (<code>ortbtools-{date}-{6-hex}.json</code>) for attaching to a bug ticket or pasting
+              into chat without juggling two large blobs.
             </li>
             <li>
               <strong>Keyboard shortcuts</strong> — <code>?</code> shows the cheat sheet,
@@ -770,14 +777,16 @@
           <h3>Layer 2 — Behavior (sandbox iframe)</h3>
           <p>
             <em>"What does this creative actually do in the browser?"</em> We render
-            <code>bid.adm</code> in a sandboxed iframe (<code>sandbox="allow-scripts"</code>,
-            without <code>allow-same-origin</code>) with an instrumentation probe inside. The probe
-            catches suspicious behaviour: invisible click-traps, frame-bust attempts, frozen-thread
+            <code>bid.adm</code>
+            in a sandboxed iframe (<code>sandbox="allow-scripts"</code>, without
+            <code>allow-same-origin</code>) with an instrumentation probe inside. The probe catches
+            suspicious behaviour: invisible click-traps, frame-bust attempts, frozen-thread
             heartbeats, permission abuse (<code>Notification</code>, geolocation,
             <code>getUserMedia</code>), miner signatures in code, click-skim probes (fake click
             events that anticipate the user's real click). The engine produces structured findings —
             same shape as Static, plus severity and destination URL. Details in the
-            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a> section.
+            <a href="#behavior"><strong>Behavior Analysis &amp; Anti-Fraud</strong></a>
+            section.
           </p>
 
           <h3>Layer 3 — Knowledge Base (embedded encyclopedia)</h3>
@@ -798,9 +807,8 @@
 
           <h2 id="behavior">Behavior Analysis &amp; Anti-Fraud</h2>
           <p style="font-size: var(--fs-lg); color: var(--text)">
-            JSON validation answers the question
-            <em>"is the request/response well-formed?"</em>. The Behavior engine answers a
-            fundamentally different one:
+            JSON validation answers the question <em>"is the request/response well-formed?"</em>.
+            The Behavior engine answers a fundamentally different one:
             <em>"what does this creative actually do in the user's browser?"</em>. It's the second
             layer — runtime analysis of the rendered HTML/JS that you can't see from payload
             inspection alone.
@@ -816,11 +824,12 @@
             anything was wrong.
           </p>
           <p>
-            So before the creative HTML parses, a <strong>creative-probe</strong> runs in the iframe
-            (~830 lines of JavaScript, 15 instrumentation hooks). The probe wraps navigation APIs
-            (<code>window.open</code>, <code>Location.assign / replace / href=</code>), programmatic
-            clicks (<code>HTMLElement.click</code>, <code>HTMLFormElement.submit</code>), event
-            listeners, plus a <code>PerformanceObserver(longtask)</code>, a
+            So before the creative HTML parses, a
+            <strong>creative-probe</strong> runs in the iframe (~830 lines of JavaScript, 15
+            instrumentation hooks). The probe wraps navigation APIs (<code>window.open</code>,
+            <code>Location.assign / replace / href=</code>), programmatic clicks
+            (<code>HTMLElement.click</code>, <code>HTMLFormElement.submit</code>), event listeners,
+            plus a <code>PerformanceObserver(longtask)</code>, a
             <code>PerformanceObserver(resource)</code>, and a 1Hz heartbeat. Every suspicious action
             — <code>postMessage</code> to the parent at the moment of detection.
           </p>
@@ -867,13 +876,15 @@
               (<code>behavior.bot.center_synth</code>, ERROR)
             </li>
             <li>
-              <strong>click-burst</strong> — 3+ clicks within a 200ms sliding window
-              (<code>behavior.bot.click_burst</code>, ERROR — humans don't tap that fast)
+              <strong>click-burst</strong>
+              — 3+ clicks within a 200ms sliding window (<code>behavior.bot.click_burst</code>,
+              ERROR — humans don't tap that fast)
             </li>
             <li>
               <strong>phantom-click</strong> — a click with zero preceding <code>mousemove</code> or
-              <code>touchstart</code> since the creative loaded
-              (<code>behavior.bot.phantom_click</code>, WARNING — typical of headless browsers)
+              <code>touchstart</code>
+              since the creative loaded (<code>behavior.bot.phantom_click</code>, WARNING — typical
+              of headless browsers)
             </li>
           </ul>
 
@@ -885,8 +896,7 @@
             auto-redirect. The sandbox blocks the actual navigation (no
             <code>allow-top-navigation</code>), but the probe sees the <em>attempt</em>. The engine
             tracks user-gesture lineage via <code>navigator.userActivation</code> + a manual
-            <code>_lastGestureAt</code>
-            snapshot and splits into four sub-patterns:
+            <code>_lastGestureAt</code> snapshot and splits into four sub-patterns:
           </p>
           <ul>
             <li>
@@ -1074,21 +1084,16 @@
           </ul>
 
           <h3>Analysis flow</h3>
-          <pre><code>[your JSON]
-    ↓
-parseJSON → validate(structure) → detectVersion → crosscheck
-    ↓
-findings[]: { id, level, path, params, msg, specRef }
-    ↓
-server formats localised text and returns 200 JSON</code></pre>
+          <pre><code>[your JSON] ↓ parseJSON → validate(structure) → detectVersion → crosscheck ↓ findings[]: { id, level, path, params, msg, specRef } ↓ server formats localised text and returns 200 JSON</code></pre>
           <p>
-            The validation itself happens <strong>synchronously in a single Node.js process</strong>
-            — no external service is consulted to grade your bid. After the response is sent, only
-            derived analytics (format, oRTB version, finding counts) and sampled operational request
-            metadata (including IP, path, status, and latency) may be written; the bodies are never
-            written to a server database or application log. Your browser separately keeps up to 50
-            recent raw entries in same-origin
-            <code>localStorage</code> so History survives reloads and synchronizes across tabs.
+            The validation itself happens
+            <strong>synchronously in a single Node.js process</strong> — no external service is
+            consulted to grade your bid. After the response is sent, only derived analytics (format,
+            oRTB version, finding counts) and sampled operational request metadata (including IP,
+            path, status, and latency) may be written; the bodies are never written to a server
+            database or application log. Your browser separately keeps up to 50 recent raw entries
+            in same-origin <code>localStorage</code> so History survives reloads and synchronizes
+            across tabs.
           </p>
 
           <hr />
@@ -1171,14 +1176,7 @@ server formats localised text and returns 200 JSON</code></pre>
 
           <h2 id="reading">How to read the result</h2>
           <p>Each <code>finding</code> looks like this:</p>
-          <pre><code>{
-  "id": "imp.banner.size_required",
-  "level": "error",
-  "path": "imp[0].banner",
-  "params": { "num": 1 },
-  "msg": "imp[1] banner: w+h or format[] required",
-  "specRef": "https://iabtechlab.com/...#322"
-}</code></pre>
+          <pre><code>{ "id": "imp.banner.size_required", "level": "error", "path": "imp[0].banner", "params": { "num": 1 }, "msg": "imp[1] banner: w+h or format[] required", "specRef": "https://iabtechlab.com/...#322" }</code></pre>
 
           <ul>
             <li>
@@ -1326,7 +1324,7 @@ server formats localised text and returns 200 JSON</code></pre>
                 rel="noopener"
                 >github.com/InteractiveAdvertisingBureau/openrtb2.x</a
               >
-              > (IAB Tech Lab)
+              &gt; (IAB Tech Lab)
             </li>
             <li>
               <strong>IAB Content Taxonomy 1.0</strong> —
