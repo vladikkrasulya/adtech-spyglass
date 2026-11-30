@@ -5,12 +5,12 @@ Update: node scripts/sync-browser-vendors.js --write
 Verify: node scripts/sync-browser-vendors.js --check
 
 Marked
-Package: marked@18.1.1
+Package: marked@18.2.0
 Repository: https://github.com/markedjs/marked
-Release: v18.1.1
+Release: v18.2.0
 Source artifact: node_modules/marked/lib/marked.esm.js
 Public asset: public/vendor/marked.es.js
-SHA-256: 930457e5d55439f90465015cc507d3323366e80df5f7a701b61189d4e1046bda
+SHA-256: 162194ea902a9d6eca6011bb42b5732991ca650e017d0375b76f4204810c6c14
 Parity: byte-identical
 License: MIT
 License source: node_modules/marked/LICENSE
