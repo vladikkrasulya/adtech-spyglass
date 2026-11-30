@@ -43,6 +43,16 @@ const TARGETS = [
       ru: 'public/modules/inspector/template.ru.html',
     },
   },
+  {
+    id: 'account',
+    template: 'templates/account.html',
+    dict: 'templates/account.i18n.json',
+    outputs: {
+      en: 'public/account.en.html',
+      uk: 'public/account.uk.html',
+      ru: 'public/account.ru.html',
+    },
+  },
 ];
 
 function loadPrettierOptions() {
