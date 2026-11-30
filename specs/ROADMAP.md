@@ -1,12 +1,12 @@
 # Current Roadmap
 
-**Last reconciled**: 2026-10-31
+**Last reconciled**: 2026-11-30
 
 This file contains only active status, ordering, dependencies, and next gates. Feature detail belongs
 in the linked feature package, durable rationale in [ADRs](./DECISIONS.md), and completed history in
 `CHANGELOG.md` and Git.
 
-Current release: **v1.23.0** (redeployed 2026-09-23 at `3131d7ac`, chore: pin Node 22.23.2), production image `ortbtools:3131d7ac` from commit `3131d7ac6c900757060ba8f805feead5231e677a`; live `/api/health` reads back `build.sha=3131d7ac`. Core is 0.48.0 and CLI is 0.1.5. The earlier v1.22.0 / `9899191` release below closed [032](./032-close-cleanup-inventory/spec.md): all 26 originally open maintenance records have evidence-backed dispositions; the extra negative-floor defect is fixed, CL-08 has a capability-boundary decision and CL-09 has an assertion inventory. Exact-commit hosted CI, a fresh verified pre-deploy backup, canonical deployment, smoke 18/18 and healthy container readback passed. The separate [020 corpus ledger](./020-ad-format-verification-matrix/defects.md) remains empty; the fresh 258-case corpus is conformant across Core, HTTP and browser. [Verification](./032-close-cleanup-inventory/verification.md) retains the measured outcomes and earlier diagnostic attempts.
+Current release: **v1.26.0** (deployed 2026-11-30 at `759d9df`, VAST XML inspector, stream threat badges, docs/insights CTAs, and 412px mobile polish; preceded by `v1.25.0` smart paste/report export/threat scoring, `v1.24.1` anonymous UX audit fixes, and `v1.24.0` dark theme hierarchy & workbench micro-interactions). Production image `ortbtools:759d9df`; live `/api/health` reads back `build.sha=759d9df`. Core is 0.48.0 and CLI is 0.1.5. ClickHouse + Prometheus + Grafana observability stack is active on `vkbox` (`analytics.ortbtools_product_events`, `analytics.validation_logs`, `analytics.ortbtools_events`). The earlier v1.22.0 / `9899191` release below closed [032](./032-close-cleanup-inventory/spec.md): all 26 originally open maintenance records have evidence-backed dispositions; the extra negative-floor defect is fixed, CL-08 has a capability-boundary decision and CL-09 has an assertion inventory. The separate [020 corpus ledger](./020-ad-format-verification-matrix/defects.md) remains empty; the fresh 258-case corpus is conformant across Core, HTTP and browser. [Verification](./032-close-cleanup-inventory/verification.md) retains the measured outcomes and earlier diagnostic attempts.
 
 Completed maintenance: [019 Close audited project debt](./019-close-project-debt/spec.md) shipped as [v1.19.4](https://github.com/vladikkrasulya/adtech-spyglass/releases/tag/v1.19.4) on 2026-09-07. Q1/Q5–Q7, email/event-log verification, Blog integrity, dependency PRs 78–80, release records and local-work reconciliation are closed. [Its inventory](./019-close-project-debt/inventory.md) records the evidence, retained maintenance baseline and separate future capabilities.
 
@@ -42,8 +42,6 @@ since those were written are omitted.
 - **Monitor, not just inspector** — scheduled replay of a saved sample set with drift alerts
   (builds on `/api/v1/replay`, saved library and the finding catalog). Largest user-visible step;
   about 1-2 weeks and its own spec.
-- **AdCOM 1.0 and OpenRTB 3.0 deep validation** — the 3.0 path reports `deep_validation_limited`
-  today. About 1 week; Core work, no server change.
 - **API platform** — API keys, versioned public contract, rate tiers (`docs/api-v1.md`). About
   2 weeks; follows the platform hardening work.
 - **First npm publication of `@ortbtools/core` and the CLI** — decision pending since 019;
@@ -53,25 +51,20 @@ since those were written are omitted.
 
 ### Now / Next / Later
 
-| Horizon                | Work                                                                           | Effort    | Needs                                       |
-| ---------------------- | ------------------------------------------------------------------------------ | --------- | ------------------------------------------- |
-| **Now** (this week)    | Review and merge the open pull requests                                        | 0.5 day   | None                                        |
-|                        | Close superseded pull requests (#82, #83, #84) and triage Dependabot (#94-#98) | 0.5 day   | None                                        |
-| **Next** (2-4 weeks)   | Platform hardening: small independent changes                                  | 3-5 days  | None                                        |
-| **Later** (1-3 months) | Monitor chapter; AdCOM/3.0 deep validation; API platform                       | 3-5 weeks | One spec each; API platform after hardening |
-|                        | First npm publication                                                          | 1-2 days  | Owner decision                              |
+| Horizon                | Work                                                                          | Effort    | Needs                                       |
+| ---------------------- | ----------------------------------------------------------------------------- | --------- | ------------------------------------------- |
+| **Now** (this week)    | Keep dependencies clean (`marked` 18.2.0 sync, triage `jsdom` 31 / dev-tools) | 0.5 day   | None                                        |
+| **Next** (2-4 weeks)   | i18n mechanical debt; continuing small platform hardening changes             | 3-5 days  | None                                        |
+| **Later** (1-3 months) | Monitor chapter (scheduled replay + drift alerts); API platform               | 3-4 weeks | One spec each; API platform after hardening |
+|                        | First npm publication                                                         | 1-2 days  | Owner decision                              |
 
 ### Open pull requests: alive or not (recommendation only)
 
-| PR                          | Verdict                                    | Evidence                                                                                                                                                          |
-| --------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #82 (025)                   | Close as superseded                        | Draft since 2026-09-08. Its package and fixes are on `main` under different hashes (`90101ed` and the 025-era Core commits); the roadmap records 025 as complete. |
-| #83 (026)                   | Close as superseded                        | Draft. Waves A and B are on `main` as `a086156` and `8af9983`; the roadmap says 026 landed through it in `d3173a5`.                                               |
-| #84 (028)                   | Close as superseded                        | Draft. Shipped in v1.20.0 (`9dcfda8`) after a rebase; the branch holds the pre-rebase commit.                                                                     |
-| #94 dev-tools               | Alive; fold into the security PR or rebase | Dev tooling only. The dependency-audit commit already moves the lockfile, so rebase it after that merges.                                                         |
-| #95 `@sentry/node` 10 to 11 | Alive but not mechanical                   | Major version; the logger and GlitchTip transport need a manual check.                                                                                            |
-| #96 `marked` 18.1.1         | Close; redo through the sync script        | `marked` is vendored byte-for-byte; a package.json-only bump fails the vendor-parity test by design.                                                              |
-| #97, #98 pino, pino-pretty  | Alive; merge when green                    | Patch/minor.                                                                                                                                                      |
+| PR                           | Verdict                             | Evidence                                                                                                     |
+| ---------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| #127 dev-tools (4 updates)   | Rebase after runtime deps merge     | Dev tooling only; conflicted on `package-lock.json` after #128 and #131 merged.                              |
+| #129 `marked` 18.2.0         | Close as superseded                 | `marked` is vendored byte-for-byte via `scripts/sync-browser-vendors.js`; synced in this maintenance branch. |
+| #130 `jsdom` 30.0.1 → 31.0.1 | Investigate CI failure before merge | Major version bump; CI failed and needs a focused compatibility check.                                       |
 
 The `origin/restore/2026-10-14/*` branches are recovered local work, not pull requests.
 `restore/2026-10-14/main` carries three commits that are not on `main` (a Spec Kit upgrade from 0.16.2
