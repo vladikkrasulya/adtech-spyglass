@@ -71,3 +71,6 @@ semgrep/
 
 # Host-only ops tooling (deploy/rollback/smoke/backup run on the host)
 scripts/
+
+# Single-source locale HTML templates (compiled into public/*.html before image build)
+templates/

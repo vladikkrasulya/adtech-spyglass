@@ -15,8 +15,8 @@
     />
     <meta name="author" content="ortbtools.com" />
     <link rel="canonical" href="https://ortbtools.com/ru/inspector" />
-    <link rel="alternate" hreflang="ru" href="https://ortbtools.com/ru/inspector" />
     <link rel="alternate" hreflang="uk" href="https://ortbtools.com/uk/inspector" />
+    <link rel="alternate" hreflang="ru" href="https://ortbtools.com/ru/inspector" />
     <link rel="alternate" hreflang="en" href="https://ortbtools.com/inspector" />
     <link rel="alternate" hreflang="x-default" href="https://ortbtools.com/inspector" />
 
@@ -114,7 +114,11 @@
             var o = a === 'dark' ? 'light' : 'dark';
             return s === null ? o : s === o ? a : null;
           }
-          var NAME = { auto: 'авто', light: 'светлая', dark: 'тёмная' };
+          var NAME = {
+            auto: 'авто',
+            light: 'светлая',
+            dark: 'тёмная',
+          };
           function title(cur, nxt) {
             return (
               'тема: ' +
@@ -142,6 +146,10 @@
           else if (mq.addListener) mq.addListener(apply);
           function inject() {
             var btns = document.querySelectorAll('.kt-theme-toggle');
+            // If a "real" (in-template) button now exists, demote any
+            // floating fallback we may have created earlier so the user
+            // only ever sees one toggle. Inspector template arrives async
+            // via mount() and fires kt:inspector-ready → this re-runs.
             var hasReal = Array.prototype.some.call(btns, function (b) {
               return b.dataset.fallback !== '1';
             });
@@ -152,6 +160,9 @@
               btns = document.querySelectorAll('.kt-theme-toggle');
             }
             if (!btns.length) {
+              // Fallback for surfaces without their own theme toggle in
+              // markup (e.g. /about). Tagged data-fallback so a later
+              // inject() pass can demote it if a real one arrives.
               var b = document.createElement('button');
               b.className = 'kt-theme-toggle';
               b.type = 'button';
@@ -173,6 +184,8 @@
           if (document.readyState === 'loading')
             document.addEventListener('DOMContentLoaded', inject);
           else inject();
+          // Re-run when inspector module finishes injecting its template
+          // — that's when the in-header .kt-theme-toggle button appears.
           window.addEventListener('kt:inspector-ready', inject);
           // Re-run when the multi-section shell finishes mounting its topbar
           // (which carries the real .kt-theme-toggle) so any floating fallback

@@ -114,7 +114,11 @@
             var o = a === 'dark' ? 'light' : 'dark';
             return s === null ? o : s === o ? a : null;
           }
-          var NAME = { auto: 'auto', light: 'light', dark: 'dark' };
+          var NAME = {
+            auto: 'auto',
+            light: 'light',
+            dark: 'dark',
+          };
           function title(cur, nxt) {
             return (
               'theme: ' +
