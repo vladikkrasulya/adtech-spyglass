@@ -21,7 +21,7 @@ test('formatXmlPretty formats minified VAST XML preserving CDATA, XML declaratio
     '<VAST version="4.2">' +
     '<Ad id="ad-1">' +
     '<InLine>' +
-    '<AdSystem>SpyglassAdServer</AdSystem>' +
+    '<AdSystem>OrtbtoolsAdServer</AdSystem>' +
     '<AdTitle><![CDATA[Hero <Video> & Promo]]></AdTitle>' +
     '<Impression><![CDATA[https://imp.example.com/pixel?a=1&b=2]]></Impression>' +
     '<Creatives><Creative><Linear>' +
@@ -41,7 +41,7 @@ test('formatXmlPretty formats minified VAST XML preserving CDATA, XML declaratio
     ),
   );
   assert.ok(pretty.includes('  <Ad id="ad-1">\n    <InLine>\n'));
-  assert.ok(pretty.includes('      <AdSystem>SpyglassAdServer</AdSystem>\n'));
+  assert.ok(pretty.includes('      <AdSystem>OrtbtoolsAdServer</AdSystem>\n'));
   assert.ok(pretty.includes('      <AdTitle><![CDATA[Hero <Video> & Promo]]></AdTitle>\n'));
   assert.ok(pretty.includes('            <Icon program="AdChoices" width="20" height="20"/>\n'));
   assert.ok(pretty.endsWith('\n</VAST>'));
