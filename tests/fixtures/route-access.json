@@ -325,6 +325,37 @@
     "limit": "none",
     "reason": "owner-scoped; bounded by the rows the caller owns"
   },
+  "GET /api/monitors": {
+    "access": "user",
+    "limit": "none",
+    "reason": "owner-scoped; bounded by the rows the caller owns"
+  },
+  "POST /api/monitors": {
+    "access": "user",
+    "limit": "libraryWriteLimiter"
+  },
+  "GET /api/monitors/:id": {
+    "access": "user",
+    "limit": "none",
+    "reason": "owner-scoped; bounded by the rows the caller owns"
+  },
+  "PATCH /api/monitors/:id": {
+    "access": "user",
+    "limit": "libraryWriteLimiter"
+  },
+  "DELETE /api/monitors/:id": {
+    "access": "user",
+    "limit": "none",
+    "reason": "owner-scoped; bounded by the rows the caller owns"
+  },
+  "POST /api/monitors/:id/runs": {
+    "access": "user",
+    "limit": "libraryWriteLimiter"
+  },
+  "POST /api/monitors/:id/trigger": {
+    "access": "user",
+    "limit": "analyzeLimiter"
+  },
   "GET /api/v1/stream": {
     "access": "public",
     "limit": "MAX_STREAM_CONNS_PER_IP"

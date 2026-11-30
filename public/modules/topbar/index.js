@@ -367,6 +367,7 @@ export function mountTopbar(root, shellRoot) {
     '/inspector': { en: 'Inspector', uk: 'Інспектор', ru: 'Инспектор' },
     '/live': { en: 'Streams', uk: 'Стріми', ru: 'Стримы' },
     '/library': { en: 'Samples', uk: 'Зразки', ru: 'Образцы' },
+    '/monitor': { en: 'Monitor', uk: 'Монітор', ru: 'Монитор' },
     '/dialects': { en: 'Dialects', uk: 'Діалекти', ru: 'Диалекты' },
     '/insights': { en: 'Insights', uk: 'Інсайти', ru: 'Аналитика' },
     '/docs': { en: 'Docs', uk: 'Доки', ru: 'Доки' },

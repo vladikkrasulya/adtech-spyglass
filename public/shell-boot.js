@@ -62,6 +62,7 @@ function registerSections() {
   registry.registerLazy('blog', '/blog', () => import('/modules/blog/index.js'));
   registry.registerLazy('admin-blog', '/admin/blog', () => import('/modules/admin-blog/index.js'));
   registry.registerLazy('behavior', '/behavior', () => import('/modules/behavior/index.js'));
+  registry.registerLazy('monitor', '/monitor', () => import('/modules/monitor/index.js'));
   registry.registerLazy('insights', '/insights', () => import('/modules/insights/index.js'));
 
   // Programmatic-SEO landings — one lightweight module, server-rendered body.

@@ -50,6 +50,7 @@ const SPA_SECTIONS = new Set([
   'inspector',
   'live',
   'behavior',
+  'monitor',
   'library',
   'dialects',
   'blog',

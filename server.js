@@ -43,6 +43,7 @@ const {
   Sessions,
   BehaviorCorpus,
   Gists,
+  Monitors,
   db,
 } = require('./db');
 const { createAuth } = require('./auth');
@@ -371,6 +372,7 @@ const LOCALE_REDIRECT_TABLE = {
   '/inspector': { uk: '/uk/inspector', ru: '/ru/inspector' },
   '/live': { uk: '/uk/live', ru: '/ru/live' },
   '/behavior': { uk: '/uk/behavior', ru: '/ru/behavior' },
+  '/monitor': { uk: '/uk/monitor', ru: '/ru/monitor' },
   '/library': { uk: '/uk/library', ru: '/ru/library' },
   '/dialects': { uk: '/uk/dialects', ru: '/ru/dialects' },
   '/blog': { uk: '/uk/blog', ru: '/ru/blog' },
@@ -880,6 +882,7 @@ router.register(
 const { createAuthRoutesModule } = require('./modules/auth/handler');
 const { createPartnersModule } = require('./modules/partners/handler');
 const { createSamplesModule } = require('./modules/samples/handler');
+const { createMonitorsModule, runDueCatalogMonitors } = require('./modules/monitors/handler');
 const { createStreamModule, enrichAndStore } = require('./modules/stream/handler');
 // Account deletion: best-effort ClickHouse erasure of the user's rows
 // (lib/analytics-purge.js). Never fails the request; logs a warning instead.
@@ -916,6 +919,22 @@ router.register(
 );
 router.register(guardLibrary(createPartnersModule({ auth, Partners, libraryWriteLimiter })));
 router.register(guardLibrary(createSamplesModule({ auth, Samples, libraryWriteLimiter })));
+router.register(
+  guardLibrary(
+    createMonitorsModule({
+      auth,
+      Monitors,
+      Samples,
+      libraryWriteLimiter,
+      analyzeLimiter,
+      ANALYZE_MAX_PER_WINDOW,
+      validate,
+      crosscheck,
+      analyzeBehavior,
+      replay: require('./lib/replay').replay,
+    }),
+  ),
+);
 // stream module registered after streamGenerator + streamBuffer are
 // instantiated lower in the file — see the second router.register() block
 // near line ~1180.
@@ -1132,6 +1151,24 @@ const { startScheduled: startFxRefresh } = require('./lib/fx');
 if (process.env.FX_DISABLED !== '1') {
   startFxRefresh();
   log.info({ component: 'fx' }, 'fx rate refresh scheduled (run on +3s, then every 6h)');
+}
+
+// ── Scheduled Replay Monitor — catalog suite background runner (034) ────────
+if (process.env.MONITOR_SCHEDULER_DISABLED !== '1' && process.env.NODE_ENV !== 'test') {
+  const _replayFn = require('./lib/replay').replay;
+  setInterval(() => {
+    try {
+      runDueCatalogMonitors({
+        Monitors,
+        replay: _replayFn,
+        validate,
+        crosscheck,
+        analyzeBehavior,
+      });
+    } catch (err) {
+      log.warn({ err, component: 'monitors' }, 'scheduled catalog monitor tick failed');
+    }
+  }, 60_000).unref();
 }
 
 // ── /api/v1/sample — one synthetic example for the Playground "🎲 приклад" ─

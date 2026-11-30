@@ -155,16 +155,17 @@ best-effort and never changes the response.
 
 ### Authenticated Workspace
 
-| Family            | Routes                                                                        | Scope                                                     |
-| ----------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Partners          | collection CRUD, item patch/delete, `:id/samples-count` under `/api/partners` | Current user only                                         |
-| Samples           | collection create/list and item get/patch/delete under `/api/samples`         | Current user only                                         |
-| Account insights  | `GET /api/account/insights`                                                   | Current user's derived analyze metadata                   |
-| Behavior Corpus   | list/create/delete and matrix under `/api/behavior/corpus`                    | Current user's explicitly saved probe events              |
-| User dialects     | dialect CRUD/import/export plus mapping CRUD under `/api/dialects`            | Current user only                                         |
-| Partner inference | `POST /api/intel/suggest-partner`                                             | Transient deterministic inference for signed-in save flow |
-| Creative asset    | `POST /api/creative/asset`                                                    | Signed-in, explicit-click raster inlining                 |
-| Outbound proxy    | `POST /api/proxy`                                                             | Signed-in operator-allowlisted harness                    |
+| Family            | Routes                                                                                    | Scope                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Partners          | collection CRUD, item patch/delete, `:id/samples-count` under `/api/partners`             | Current user only                                                                          |
+| Samples           | collection create/list and item get/patch/delete under `/api/samples`                     | Current user only                                                                          |
+| Monitors          | suite CRUD, run recording (`:id/runs`), and trigger (`:id/trigger`) under `/api/monitors` | Current user only (derived snapshots only; encrypted saved samples require browser unlock) |
+| Account insights  | `GET /api/account/insights`                                                               | Current user's derived analyze metadata                                                    |
+| Behavior Corpus   | list/create/delete and matrix under `/api/behavior/corpus`                                | Current user's explicitly saved probe events                                               |
+| User dialects     | dialect CRUD/import/export plus mapping CRUD under `/api/dialects`                        | Current user only                                                                          |
+| Partner inference | `POST /api/intel/suggest-partner`                                                         | Transient deterministic inference for signed-in save flow                                  |
+| Creative asset    | `POST /api/creative/asset`                                                                | Signed-in, explicit-click raster inlining                                                  |
+| Outbound proxy    | `POST /api/proxy`                                                                         | Signed-in operator-allowlisted harness                                                     |
 
 Workspace handlers perform the auth gate themselves and always scope persistence calls by user id.
 A partner deletion unassigns its samples; it does not transfer another user's data.

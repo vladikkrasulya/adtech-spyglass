@@ -136,6 +136,19 @@ activity heatmap and insights cards in the Cabinet derive from this metadata onl
 Aggregate counts computed from `analyze_log` metadata rows for the current user. No
 decryption of saved samples occurs during insights computation.
 
+### Replay Monitor suites and drift runs (authenticated and local)
+
+The `/monitor` section lets you schedule recurring batch replays over curated catalog
+samples or your saved samples, pin a baseline snapshot, and alert on finding/status
+drift. When signed in, `monitor_suites` and `monitor_runs` (capped at the 50 newest
+runs per suite) store only derived counts, per-sample statuses, and finding IDs
+(`sanitizeSnapshot` strips any unexpected fields before persistence). When replaying
+encrypted saved samples, your browser decrypts `bid_req` / `bid_res` in memory using
+your unlocked DEK, runs `/api/v1/replay` transiently, and uploads only the body-free
+snapshot to `/api/monitors/:id/runs`. Both account deletion and password-reset wipe
+remove all `monitor_suites` and `monitor_runs` rows. Anonymous visitors store up to 10
+local catalog suites in same-origin `localStorage['ortbtools_monitor_local_v1']`.
+
 ### Behavior Corpus (authenticated, explicit save)
 
 The Behavior analyzer itself is transient, but choosing to save a labelled corpus

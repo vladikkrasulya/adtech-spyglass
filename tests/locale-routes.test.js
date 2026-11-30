@@ -447,6 +447,7 @@ test('every path the client builder emits resolves on the server', async () => {
     '/inspector',
     '/live',
     '/behavior',
+    '/monitor',
     '/library',
     '/dialects',
     '/blog',

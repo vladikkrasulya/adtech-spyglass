@@ -9,7 +9,7 @@ counts, identifiers, or payload examples. Field-level privacy and retention rule
 
 ## SQLite Store
 
-`db.js` owns `ortbtools.db`, schema version 10, WAL mode, foreign-key enforcement, a five-second busy
+`db.js` owns `ortbtools.db`, schema version 12, WAL mode, foreign-key enforcement, a five-second busy
 timeout, and atomic version migrations.
 
 ### User
@@ -80,6 +80,19 @@ timeout, and atomic version migrations.
   parameters, mapping version, confidence, notes, creation timestamp
 - **Relationship**: belongs to one user dialect
 - **Privacy**: plaintext server-readable account data
+
+### Monitor Suite and Run (034)
+
+- **Tables**: `monitor_suites` and `monitor_runs` (schema v12)
+- **Suite fields**: user reference, name, scope (`catalog` or `saved`), facet filter, selected sample
+  keys JSON, dialect, schedule cadence in seconds, pinned baseline snapshot JSON, last drift status,
+  alert flag, last/next run timestamps
+- **Run fields**: suite and user references, trigger kind (`manual`, `scheduled`, `baseline`), drift
+  status, alert flag, derived sample/severity totals, sanitized snapshot JSON, drift diff JSON,
+  creation timestamp (bounded to newest 50 runs per suite)
+- **Exclusion**: no raw or decrypted request/response payload bodies or free-form finding messages
+- **Deletion**: suite deletion cascades to its runs; account deletion and password-reset wipe remove
+  both
 
 ### Retained SQLite Event Table
 
