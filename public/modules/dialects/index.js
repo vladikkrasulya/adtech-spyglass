@@ -872,19 +872,9 @@ function renderMappingRows(lang, entry) {
 function renderAccountDialects(lang, accountState, expandedMappings) {
   const head = renderBlockHead(lang, 'accountHeading', { noteKey: 'accountNote' });
   if (!accountState || accountState.status === 'signed-out') {
-    return (
-      head +
-      `
-      <div class="dlc-row dlc-account-gate">
-        <div class="dlc-row__main">
-          <div class="dlc-row__desc">${tx(L.accountSignedOutDesc, lang)}</div>
-        </div>
-        <button type="button" class="dlc-ghost" data-action="open-auth" data-mode="login">
-          ${tx(L.signIn, lang)}
-        </button>
-      </div>
-    `
-    );
+    // The left rail (.kt-nav__account) already provides the single Sign In
+    // control on the page (enforced by single-chrome-control-browser.test.js).
+    return head + `<p class="dlc-empty dlc-account-gate">${tx(L.accountSignedOutDesc, lang)}</p>`;
   }
   if (accountState.status === 'error') {
     return head + `<p class="dlc-error">${tx(L.accountLoadError, lang)}</p>`;

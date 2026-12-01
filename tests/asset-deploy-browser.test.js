@@ -35,6 +35,7 @@ async function fixture(t) {
     'core/utils.js',
     'core/events.js',
     'modules/inspector/index.js',
+    'modules/inspector/request-input.js',
     'modules/inspector/smart-paste.js',
     'modules/inspector/vast-inspect.js',
   ]) {

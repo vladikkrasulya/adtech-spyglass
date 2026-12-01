@@ -93,11 +93,7 @@ async function mountDialectsPage({ lang = 'en', realmSalt, fetchImpl, tempDialec
 }
 
 test('dialects UI: signed-out 401 renders non-intrusive sign-in prompt in en/uk/ru', async () => {
-  for (const [lang, expectedSignIn] of [
-    ['en', 'Sign in'],
-    ['uk', 'Увійти'],
-    ['ru', 'Войти'],
-  ]) {
+  for (const lang of ['en', 'uk', 'ru']) {
     const h = await mountDialectsPage({
       lang,
       realmSalt: 'dialects-signed-out-' + lang,
@@ -135,9 +131,13 @@ test('dialects UI: signed-out 401 renders non-intrusive sign-in prompt in en/uk/
     try {
       const accountRoot = h.root.querySelector('#dlc-account-root');
       assert.ok(accountRoot, 'account root rendered');
-      const authBtn = accountRoot.querySelector('[data-action="open-auth"][data-mode="login"]');
-      assert.ok(authBtn, 'sign in button rendered on 401');
-      assert.equal(authBtn.textContent.trim(), expectedSignIn);
+      const gate = accountRoot.querySelector('.dlc-account-gate');
+      assert.ok(gate && gate.textContent.trim().length > 0, 'signed-out guidance rendered on 401');
+      assert.equal(
+        accountRoot.querySelector('[data-action="open-auth"]'),
+        null,
+        'no duplicate open-auth control outside shell rail',
+      );
       assert.equal(
         h.root.querySelector('[data-action="save-to-account"]'),
         null,
