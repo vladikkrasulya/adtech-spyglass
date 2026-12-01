@@ -53,6 +53,13 @@ All notable changes to ortbtools are documented here. Format follows
 - `/.well-known/security.txt` (RFC 9116) added; `tests/api-hardening.test.js` fails once its `Expires` date has passed, as a renewal reminder.
 - Storage quotas. Anonymous share links (`POST /api/v1/gists`) are now capped globally (`ORTBTOOLS_GIST_MAX_TOTAL_BYTES`, default 256 MiB of live ciphertext, `507 gist_storage_full`) and per address (`ORTBTOOLS_GIST_IP_DAILY_BYTES`, default 24 MiB per rolling 24 h, `429 gist_quota_exceeded`). Each account's library is capped (`ORTBTOOLS_LIBRARY_MAX_SAMPLES`/`_PARTNERS`/`_CORPUS`/`_DIALECTS`/`_MAPPINGS`/`_BYTES`; `413 quota_exceeded`), partner name and notes are length-bounded, and library writes share a per-user limiter (`LIBRARY_WRITE_MAX_PER_WINDOW`, default 120/min, `429 rate_limited`).
 
+### v1.27.0 — scheduled replay monitor, single-source locale templates & jsdom 31 compatibility (2026-12-01)
+
+- **Scheduled Replay Monitor & Drift Alerts (`034-scheduled-monitor`)**: `/monitor` (`/uk/monitor`, `/ru/monitor`) batch-replays a curated or saved sample set through `/api/v1/replay`, pins a baseline snapshot and reports deterministic drift. Account suites live in `/api/monitors*` (SQLite schema v12); due catalog suites are also run by a bounded in-process scheduler. Only derived counts and finding IDs are stored. See `specs/034-scheduled-monitor/`.
+- **i18n mechanical debt closed**: `index`, `inspector`, `account` and `about` HTML for `en`/`uk`/`ru` now generate from single templates in `templates/` via `scripts/gen-locale-html.js`, with a CI parity guard (`tests/locale-templates-parity.test.js`).
+- **Creative probe: jsdom 31 compatibility**: the invisible-overlay check no longer reads jsdom 31's default `box-shadow` value (`currentcolor none`) as a visible edge, so click-trap detection behaves the same on jsdom 30 and 31 and in real browsers.
+- Dependencies: `marked` vendor bundle 18.2.0, `better-sqlite3` 13.2.0, `@sentry/node` 11.12.0, dev-tools group bump.
+
 ### v1.26.0 — VAST inspector, stream threat badges, docs/insights CTAs & mobile polish (2026-11-30)
 
 - **VAST XML pretty-print & summary card (`vast-inspect.js`, `inspector/index.js`, `inspector.css`)**: Automatically pretty-prints minified VAST XML in the Creative tab and renders a localized summary card (VAST version, InLine/Wrapper, duration, MediaFiles dimensions/MIME, ClickThrough host, Impression/Tracking counts), backed by unit tests (`tests/vast-inspect.test.js`).
