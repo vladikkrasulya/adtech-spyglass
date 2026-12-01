@@ -203,6 +203,176 @@ body:has(.dlc-page) .ortbtools-intel-chip {
   outline-offset: 2px;
 }
 
+.dlc-cardactions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dlc-cardsave {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm, 6px);
+  background: transparent;
+  color: var(--accent-text);
+  font-family: inherit;
+  font-size: var(--fs-chip, 12px);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.dlc-cardsave:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dlc-cardsave:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.dlc-cardsave:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Saved account dialects ────────────────────────────────────────*/
+.dlc-row__desc {
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.dlc-saved-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .dlc-saved-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dlc-saved-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md, 9px);
+  min-width: 0;
+}
+.dlc-saved-card--default {
+  border-color: var(--accent);
+}
+.dlc-saved-card--default .dlc-card__eyebrow {
+  color: var(--accent-text);
+}
+.dlc-saved-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dlc-saved-card__meta {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono, 11px);
+  color: var(--text-dim);
+  padding-top: 2px;
+}
+.dlc-saved-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dlc-btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm, 6px);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-chip, 12px);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.dlc-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-alt, var(--surface));
+}
+.dlc-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.dlc-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dlc-btn--active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.dlc-btn--danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.dlc-mappings {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.dlc-mappings__msg {
+  margin: 0;
+  font-size: var(--fs-chip, 12px);
+  color: var(--text-muted);
+}
+.dlc-mappings__msg--err {
+  color: var(--danger);
+}
+.dlc-mappings__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dlc-mappings__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-chip, 12px);
+}
+.dlc-mappings__label {
+  font-weight: 600;
+  color: var(--text);
+}
+.dlc-mappings__path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono, 11px);
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+.dlc-mappings__val {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono, 11px);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
 /* An overlay past its validUntil is still applied — it just adds an
    `expired` note to every analysis. Dashed instead of solid, and a warning
    eyebrow: spent, not broken, and never the same card as a fresh one. */

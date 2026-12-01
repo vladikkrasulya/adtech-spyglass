@@ -494,5 +494,168 @@
     }
   }
 
-  window.OrtbtoolsDialectLabel = { openBuilder, askAgent, toSignalPath, impFromEditor };
+  function sanitizeExplainItems(list) {
+    if (!Array.isArray(list)) return [];
+    const out = [];
+    for (const item of list) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const clip = (v) => {
+        if (v == null) return '';
+        const s = String(v).trim();
+        return s.length > 240 ? s.slice(0, 240) : s;
+      };
+      const id = clip(item.id);
+      const level = clip(item.level);
+      const path = clip(item.path);
+      const message = clip(item.message);
+      if (!id && !path && !message) continue;
+      out.push({ id, level, path, message });
+      if (out.length >= 15) break;
+    }
+    return out;
+  }
+
+  function renderExplainModal(explanation) {
+    const root = document.getElementById('modalRoot');
+    if (!root) return;
+    if (_pickerAbort) _pickerAbort.abort();
+    _pickerAbort = new AbortController();
+    const listenerSignal = _pickerAbort.signal;
+
+    const modelName = (explanation && explanation.model) || 'qwen-translate';
+    const rootCauses = Array.isArray(explanation && explanation.rootCauses)
+      ? explanation.rootCauses.filter(Boolean)
+      : [];
+    const causesHtml = rootCauses.length
+      ? '<div class="dl-proposal">' +
+        '<div class="dl-proposal-head"><span class="dl-proposal-title">' +
+        esc(t('dialect.label.explain.root_causes')) +
+        '</span></div>' +
+        '<ul class="dl-explain-list">' +
+        rootCauses.map((c) => '<li>' + esc(c) + '</li>').join('') +
+        '</ul></div>'
+      : '';
+
+    root.innerHTML =
+      '<div class="modal-backdrop" data-action="modal-backdrop-close">' +
+      '<div class="modal-card dl-card dl-explain-card" role="dialog" aria-modal="true" aria-labelledby="dlExplainTitle">' +
+      '<div class="dl-proposal-head">' +
+      '<div class="modal-title" id="dlExplainTitle">' +
+      esc(t('dialect.label.explain.title')) +
+      '</div>' +
+      '<span class="dl-src dl-src-model">' +
+      esc(modelName) +
+      ' · ' +
+      esc(t('dialect.label.explain.local_model')) +
+      '</span>' +
+      '</div>' +
+      '<div class="dl-proposal">' +
+      '<div class="dl-proposal-head"><span class="dl-proposal-title">' +
+      esc(t('dialect.label.explain.summary')) +
+      '</span></div>' +
+      '<p class="dl-reason">' +
+      esc((explanation && explanation.summary) || '') +
+      '</p></div>' +
+      causesHtml +
+      '<div class="dl-proposal">' +
+      '<div class="dl-proposal-head"><span class="dl-proposal-title">' +
+      esc(t('dialect.label.explain.fix_hint')) +
+      '</span></div>' +
+      '<p class="dl-reason">' +
+      esc((explanation && explanation.fixHint) || '') +
+      '</p></div>' +
+      '<p class="dl-src-hint">' +
+      esc(t('dialect.label.explain.privacy_note')) +
+      '</p>' +
+      '<div class="dl-actions">' +
+      '<button type="button" class="btn btn-primary" data-action="dl-explain-close">' +
+      esc(t('dialect.label.explain.close')) +
+      '</button>' +
+      '</div>' +
+      '</div></div>';
+
+    root.addEventListener(
+      'click',
+      (ev) => {
+        const el = ev.target.closest('[data-action]');
+        if (!el) return;
+        const action = el.dataset.action;
+        if (action === 'dl-explain-close' || action === 'modal-backdrop-close') {
+          if (action === 'modal-backdrop-close' && ev.target !== el) return;
+          if (typeof window.closeModal === 'function') {
+            window.closeModal();
+          } else {
+            root.innerHTML = '';
+          }
+        }
+      },
+      { signal: listenerSignal },
+    );
+  }
+
+  /**
+   * Explain the current validation + crosscheck findings from window.__ortbtoolsLast
+   * via POST /api/dialects/explain-findings and render the result modal in #modalRoot.
+   */
+  async function explainCurrentFindings() {
+    const last = window.__ortbtoolsLast || null;
+    const findings = sanitizeExplainItems(last && last.validation && last.validation.findings);
+    const crosscheck = sanitizeExplainItems(last && last.crosscheck);
+    if (findings.length === 0 && crosscheck.length === 0) {
+      toast(t('dialect.label.explain.empty'), 'error');
+      return null;
+    }
+
+    const imp =
+      last &&
+      last.req &&
+      Array.isArray(last.req.imp) &&
+      last.req.imp[0] &&
+      typeof last.req.imp[0] === 'object'
+        ? last.req.imp[0]
+        : null;
+    const locale = (typeof window.tLocale === 'function' && window.tLocale()) || 'en';
+
+    try {
+      const r = await fetch('/api/dialects/explain-findings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ findings, crosscheck, imp, locale }),
+      });
+      const j = await r.json().catch(() => null);
+
+      if (!r.ok || !j || !j.ok || !j.explanation) {
+        const code = (j && j.code) || '';
+        if (r.status === 401) {
+          toast(t('dialect.label.err.unauthorized'), 'error');
+        } else if (code === 'labeller_busy') {
+          toast(t('dialect.label.err.busy'), 'error');
+        } else if (r.status === 429) {
+          toast(t('dialect.label.err.rate_limited'), 'error');
+        } else if (r.status === 503 || code === 'labeller_unavailable') {
+          toast(t('dialect.label.err.unavailable'), 'error');
+        } else if (code === 'labeller_timeout') {
+          toast(t('dialect.label.err.timeout'), 'error');
+        } else {
+          toast(t('dialect.label.explain.err_generic'), 'error');
+        }
+        return null;
+      }
+
+      renderExplainModal(j.explanation);
+      return j.explanation;
+    } catch (_) {
+      toast(t('dialect.label.explain.err_generic'), 'error');
+      return null;
+    }
+  }
+
+  window.OrtbtoolsDialectLabel = {
+    openBuilder,
+    askAgent,
+    explainCurrentFindings,
+    toSignalPath,
+    impFromEditor,
+  };
 })();

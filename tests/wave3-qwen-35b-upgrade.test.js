@@ -47,6 +47,64 @@ test('ollama: DEFAULT_TIMEOUT_MS defaults to 30_000', () => {
   assert.equal(ollama.DEFAULT_TIMEOUT_MS, 30_000);
 });
 
+test('ollama: DEFAULT_MODEL defaults to qwen-translate:latest and honors OLLAMA_MODEL', (t) => {
+  assert.equal(ollama.DEFAULT_MODEL, 'qwen-translate:latest');
+  const prev = process.env.OLLAMA_MODEL;
+  const resolved = require.resolve('../lib/ollama');
+  t.after(() => {
+    if (prev !== undefined) process.env.OLLAMA_MODEL = prev;
+    else delete process.env.OLLAMA_MODEL;
+    delete require.cache[resolved];
+    require('../lib/ollama');
+  });
+  process.env.OLLAMA_MODEL = 'custom-resident:q4';
+  delete require.cache[resolved];
+  const reloaded = require('../lib/ollama');
+  assert.equal(reloaded.DEFAULT_MODEL, 'custom-resident:q4');
+});
+
+test('ollama: never sends runner-level options or keep_alive overrides', async (t) => {
+  /** @type {any[]} */
+  const bodies = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push({ url: String(url), body });
+    if (String(url).endsWith('/api/chat')) {
+      return { ok: true, json: async () => ({ message: { content: '{}' } }) };
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        model: 'qwen-translate:latest',
+        response: JSON.stringify({
+          label: 'metadata',
+          confidence: 0.7,
+          reason: 'ok',
+          summary: 'ok',
+          rootCauses: [],
+          fixHint: 'none',
+        }),
+      }),
+    };
+  });
+
+  await ollama.classifySignal({ signalPath: 'ext.foo', signalValue: 'bar', impSketch: null });
+  await ollama.chatJson([{ role: 'user', content: 'hi' }]);
+  await ollama.explainFindings({
+    findings: [{ id: 'F', level: 'warn', path: 'id', message: 'm' }],
+  });
+
+  assert.equal(bodies.length, 3);
+  for (const { body } of bodies) {
+    assert.equal(body.model, 'qwen-translate:latest');
+    assert.equal(body.think, false);
+    assert.equal(Object.hasOwn(body, 'keep_alive'), false);
+    for (const forbidden of ['num_ctx', 'num_batch', 'num_gpu']) {
+      assert.equal(Object.hasOwn(body.options || {}, forbidden), false);
+    }
+  }
+});
+
 test('ollama.chatJson: posts to /api/chat with think:false and returns content', async (t) => {
   /** @type {{ url: string, body: any } | null} */
   let seen = null;
@@ -55,7 +113,7 @@ test('ollama.chatJson: posts to /api/chat with think:false and returns content',
     return {
       ok: true,
       json: async () => ({
-        model: 'gemma4-prod',
+        model: 'qwen-translate:latest',
         message: { role: 'assistant', content: '{"category":"news"}' },
       }),
     };
@@ -116,7 +174,7 @@ test('ollama.explainFindings: sends think:false, EXPLAIN_SCHEMA, and localized p
     return {
       ok: true,
       json: async () => ({
-        model: 'gemma4-prod',
+        model: 'qwen-translate:latest',
         response: JSON.stringify({
           summary: 'Missing secure flag on HTTPS impression.',
           rootCauses: ['imp.secure is 0 while site.domain uses HTTPS'],
@@ -140,7 +198,7 @@ test('ollama.explainFindings: sends think:false, EXPLAIN_SCHEMA, and localized p
     assert.equal(res.summary, 'Missing secure flag on HTTPS impression.');
     assert.deepEqual(res.rootCauses, ['imp.secure is 0 while site.domain uses HTTPS']);
     assert.equal(res.fixHint, 'Set imp[0].secure = 1.');
-    assert.equal(res.model, 'gemma4-prod');
+    assert.equal(res.model, 'qwen-translate:latest');
     assert.equal(res.source, 'model');
   }
 
@@ -236,7 +294,7 @@ test('explain-findings route: validates input and checks verifyPersona', async (
   t.mock.method(ollama, 'verifyPersona', async () => ({
     ok: false,
     reason: 'model_missing',
-    model: 'gemma4-prod',
+    model: 'qwen-translate:latest',
   }));
   const unavailable = await callExplain(mod, {
     findings: [{ id: 'F1', level: 'warn', path: 'imp[0].bidfloor', message: 'Low floor' }],
@@ -251,7 +309,7 @@ test('explain-findings route: caps/redacts inputs and returns 200 explanation', 
   t.mock.method(ollama, 'verifyPersona', async () => ({
     ok: true,
     reason: null,
-    model: 'gemma4-prod',
+    model: 'qwen-translate:latest',
   }));
   t.mock.method(ollama, 'explainFindings', async (input) => {
     capturedInput = input;
@@ -259,7 +317,7 @@ test('explain-findings route: caps/redacts inputs and returns 200 explanation', 
       summary: 'Bidfloor currency mismatch',
       rootCauses: ['Floor is unusually low'],
       fixHint: 'Verify bidfloor and bidfloorcur.',
-      model: 'gemma4-prod',
+      model: 'qwen-translate:latest',
       source: 'model',
     };
   });
