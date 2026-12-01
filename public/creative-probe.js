@@ -246,7 +246,12 @@
   // free evasion otherwise.
   function hasVisibleEdge(style) {
     try {
-      if (style.boxShadow && style.boxShadow !== 'none') return true;
+      // Strip the `none` / `currentcolor` keywords before deciding: jsdom 31
+      // reports the default (no) shadow as "currentcolor none" while browsers
+      // report "none", and neither describes a visible edge.
+      if (style.boxShadow && style.boxShadow.replace(/currentcolor|none/gi, '').trim() !== '') {
+        return true;
+      }
       if (
         style.outlineStyle &&
         style.outlineStyle !== 'none' &&
