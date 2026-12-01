@@ -67,7 +67,9 @@ async function chQuery(sql) {
   }
   if (!resp.ok) {
     const text = await resp.text().catch(() => '');
-    throw new Error(`CH query failed ${resp.status}: ${text.slice(0, 200)}`);
+    throw Object.assign(new Error(`CH query failed ${resp.status}: ${text.slice(0, 200)}`), {
+      status: resp.status,
+    });
   }
   const text = await resp.text();
   if (!text.trim()) return [];
@@ -75,6 +77,14 @@ async function chQuery(sql) {
     .trim()
     .split('\n')
     .map((line) => JSON.parse(line));
+}
+
+function isMissingTableError(err) {
+  const msg = String((err && err.message) || '');
+  return (
+    (err && err.status === 404) ||
+    /UNKNOWN_TABLE|Table .* does not exist|^CH query failed 404:/i.test(msg)
+  );
 }
 
 // ── Editorial post reader ───────────────────────────────────────────────────
@@ -212,7 +222,9 @@ function createBlogModule(deps = {}) {
             url: r.url || null,
           }));
         } catch (e) {
-          log.warn({ err: e }, 'blog list: CH query failed, serving editorial only');
+          if (!isMissingTableError(e)) {
+            log.warn({ err: e }, 'blog list: CH query failed, serving editorial only');
+          }
         }
       }
 
@@ -303,13 +315,19 @@ function createBlogModule(deps = {}) {
         return sendJson(res, 200, result);
       }
 
-      // Fall back to DB
-      const rows = await chQuery(
-        `SELECT slug, lang, title, category, summary, body, published_at, tags, url, source_draft_id
-         FROM analytics.blog_posts FINAL
-         WHERE slug = '${chEsc(slug)}' AND lang = '${chEsc(lang)}'
-         LIMIT 1`,
-      );
+      // Fall back to DB (treat missing analytics.blog_posts table as empty)
+      let rows;
+      try {
+        rows = await chQuery(
+          `SELECT slug, lang, title, category, summary, body, published_at, tags, url, source_draft_id
+           FROM analytics.blog_posts FINAL
+           WHERE slug = '${chEsc(slug)}' AND lang = '${chEsc(lang)}'
+           LIMIT 1`,
+        );
+      } catch (e) {
+        if (!isMissingTableError(e)) throw e;
+        rows = [];
+      }
       if (!rows.length) {
         return sendError(res, 404, 'post_not_found', 'Post not found');
       }

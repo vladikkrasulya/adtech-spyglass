@@ -25,6 +25,7 @@ const {
 } = require('./rules-feed');
 const { isExadsRequest, isExadsResponse } = require('./vendor-exads');
 const { isAdon3Response } = require('./vendor-adon3');
+const { isVastShape } = require('./vast-shape');
 
 const TYPES = {
   ORTB_REQUEST: 'oRTB BidRequest',
@@ -37,6 +38,7 @@ const TYPES = {
   // `decoders/request/<variant>/` into a canonical request shape. Added
   // 2026-05-21 alongside url-linkfeed as the first decoder.
   URL_REQUEST: 'URL Request',
+  VAST_XML: 'VAST XML',
   UNKNOWN: 'unknown',
 };
 
@@ -339,6 +341,7 @@ function detectType(obj) {
   // analyze pipeline passes pasted text verbatim when JSON.parse fails — we
   // claim it here if any request-decoder recognizes the URL signature.
   if (typeof obj === 'string') {
+    if (isVastShape(obj)) return TYPES.VAST_XML;
     return looksLikeUrlRequest(obj, decodeRequestLazy(obj)) ? TYPES.URL_REQUEST : TYPES.UNKNOWN;
   }
   // Arrays are push-materials feed responses (list of materials).

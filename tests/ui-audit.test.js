@@ -31,7 +31,7 @@
  *  4. THE INSPECTOR SHIPPED A SECOND LIVE CLIENT. It consumed another one of
  *     the eight SSE slots per IP and carried its own auction-shape rules,
  *     already divergent from the canonical /live section. The duplicate is
- *     retired; Streams remains permanently reachable from the rail.
+ *     retired; /live remains registered as a canonical deep-link route.
  *
  * Two of the four are asserted against the SHIPPED SOURCE, not a restatement
  * of it: the functions under test are sliced out of public/ortbtools.app.js by
@@ -754,10 +754,10 @@ test('the canonical /live section is the only live-stream surface', () => {
     /registry\.registerLazy\('stream', '\/live',/u,
     'the canonical section remains registered',
   );
-  assert.match(
+  assert.doesNotMatch(
     nav,
     /id:\s*'live',[\s\S]{0,80}?route:\s*'\/live'/u,
-    'Streams remains permanently reachable from the rail',
+    'Streams is omitted from the primary rail while /live stays registered in shell-boot.js',
   );
 });
 

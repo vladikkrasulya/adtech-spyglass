@@ -71,8 +71,8 @@ The repository contains three independently versioned surfaces:
 
 | Surface           | Current version | Source of truth              | Coupled repository surfaces                                        |
 | ----------------- | --------------- | ---------------------------- | ------------------------------------------------------------------ |
-| Web application   | `1.27.0`        | root `package.json`          | root lock metadata, `public/version.js`, and static HTML fallbacks |
-| `@ortbtools/core` | `0.48.0`        | `packages/core/package.json` | its package-lock workspace metadata and documented Core contract   |
+| Web application   | `1.28.0`        | root `package.json`          | root lock metadata, `public/version.js`, and static HTML fallbacks |
+| `@ortbtools/core` | `0.49.0`        | `packages/core/package.json` | its package-lock workspace metadata and documented Core contract   |
 | `@ortbtools/cli`  | `0.1.5`         | `packages/cli/package.json`  | its package-lock workspace metadata and documented CLI contract    |
 
 The app's browser display form is `v` followed by the root package version. `public/version.js`

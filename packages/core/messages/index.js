@@ -40,8 +40,20 @@ const FALLBACK_LOCALE = 'uk';
  * @returns {string}
  */
 function resolve(id, params, locale) {
-  const tpl = pickTemplate(id, locale);
+  let tpl = pickTemplate(id, locale);
   if (!tpl) return '[' + id + ']';
+  // Standalone VAST XML validation has no Seatbid/Bid wrapper, so strip the
+  // seatbid/bid location prefix when sNum and bNum are both omitted.
+  if (
+    typeof id === 'string' &&
+    id.startsWith('vast.') &&
+    (!params || (params.sNum == null && params.bNum == null))
+  ) {
+    const stripped = tpl.replace(/^Seatbid #\{sNum\} → bid #\{bNum\}:\s*/i, '');
+    if (stripped !== tpl && stripped.length > 0) {
+      tpl = stripped[0].toUpperCase() + stripped.slice(1);
+    }
+  }
   return interpolate(tpl, params || {});
 }
 

@@ -544,7 +544,7 @@ test('model prompt: structural field labels and persona follow the locale', asyn
         ok: true,
         json: async () => ({
           response: JSON.stringify({ label: 'pop', confidence: 0.5, reason: 'stub' }),
-          model: 'gemma4-prod',
+          model: 'qwen-translate:latest',
         }),
       };
     }
@@ -603,7 +603,7 @@ test('model prompt: the no-impression line is localized too', async () => {
         ok: true,
         json: async () => ({
           response: JSON.stringify({ label: 'ignore', confidence: 0.4, reason: 'stub' }),
-          model: 'gemma4-prod',
+          model: 'qwen-translate:latest',
         }),
       };
     }

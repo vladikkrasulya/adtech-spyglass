@@ -182,12 +182,97 @@ export function parseRequestInput(text) {
   }
 }
 
+const VAST_ROOT_TAG = /^<(?:[A-Za-z_][A-Za-z0-9_.-]*:)?VAST(?![A-Za-z0-9_.:-])/i;
+
+function vastRootStartFallback(s) {
+  let i = s.charCodeAt(0) === 0xfeff ? 1 : 0;
+  const n = s.length;
+  for (;;) {
+    while (i < n && (s[i] === ' ' || s[i] === '\t' || s[i] === '\n' || s[i] === '\r')) i++;
+    if (i >= n || s[i] !== '<') return -1;
+    if (s.startsWith('<!--', i)) {
+      const end = s.indexOf('-->', i + 4);
+      if (end < 0) return -1;
+      i = end + 3;
+      continue;
+    }
+    if (s.startsWith('<?', i)) {
+      const end = s.indexOf('?>', i + 2);
+      if (end < 0) return -1;
+      i = end + 2;
+      continue;
+    }
+    if (/^<!DOCTYPE/i.test(s.slice(i, i + 9))) {
+      const close = s.indexOf('>', i);
+      if (close < 0) return -1;
+      i = close + 1;
+      continue;
+    }
+    return i;
+  }
+}
+
+export function isVastXmlInput(text) {
+  if (typeof text !== 'string' || !text.trim()) return false;
+  const vast = globalThis.OrtbtoolsVastShape;
+  if (vast && typeof vast.isVastShape === 'function') {
+    return vast.isVastShape(text);
+  }
+  const start = vastRootStartFallback(text);
+  if (start < 0) return false;
+  return VAST_ROOT_TAG.test(text.slice(start, start + 64));
+}
+
+/**
+ * True ONLY when a parsed JSON value is unambiguously a BidResponse (not a
+ * BidRequest or hybrid/malformed request fixture carrying imp/item/request).
+ */
+export function isUnambiguousResponseJson(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+  if (
+    Array.isArray(obj.imp) ||
+    Array.isArray(obj.item) ||
+    (obj.openrtb && typeof obj.openrtb === 'object' && obj.openrtb.request != null)
+  ) {
+    return false;
+  }
+  if (Array.isArray(obj.seatbid)) return true;
+  if (
+    obj.openrtb &&
+    typeof obj.openrtb === 'object' &&
+    obj.openrtb.response &&
+    typeof obj.openrtb.response === 'object'
+  ) {
+    return true;
+  }
+  if (obj.nbr !== undefined && !obj.site && !obj.app && !obj.device) {
+    return true;
+  }
+  return false;
+}
+
+export function parseResponseInput(text) {
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch (jsonError) {
+    if (isVastXmlInput(text)) return text.trim();
+    throw jsonError;
+  }
+}
+
 export function serializeRequestInput(value) {
   // Bare only for what the URL branch produced — the same permissive test
   // parseRequestInput routes on, so the two stay symmetrical by construction.
   // An unconditional bare-string branch stored a JSON string scalar ("hello")
   // unquoted, and the History reload then threw on its own stored entry.
   return typeof value === 'string' && isUrlLikeInput(value)
+    ? value
+    : JSON.stringify(value, null, 2);
+}
+
+export function serializeResponseInput(value) {
+  return typeof value === 'string' && isVastXmlInput(value)
     ? value
     : JSON.stringify(value, null, 2);
 }
@@ -248,6 +333,9 @@ export function inputBadgeState(text, opts = {}) {
 
   if (opts.allowUrl && isUrlLikeInput(trimmed)) {
     return { kind: 'url', key: 'badge.url_request' };
+  }
+  if (opts.allowVast && isVastXmlInput(text)) {
+    return { kind: 'valid', key: 'badge.vast_xml' };
   }
   return { kind: 'invalid', key: 'badge.invalid' };
 }

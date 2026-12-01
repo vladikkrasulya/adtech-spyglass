@@ -374,6 +374,57 @@
         en: 'Could not save the mapping.',
         ru: 'Не удалось сохранить разметку.',
       },
+      // ── AI explain findings modal ──
+      'dialect.label.explain.btn': {
+        en: '✦ Explain findings',
+        uk: '✦ Пояснити зауваження',
+        ru: '✦ Объяснить замечания',
+      },
+      'dialect.label.explain.title': {
+        en: 'AI findings explanation',
+        uk: 'AI-пояснення зауважень',
+        ru: 'AI-объяснение замечаний',
+      },
+      'dialect.label.explain.local_model': {
+        en: 'local model',
+        uk: 'локальна модель',
+        ru: 'локальная модель',
+      },
+      'dialect.label.explain.summary': {
+        en: 'Summary',
+        uk: 'Підсумок',
+        ru: 'Резюме',
+      },
+      'dialect.label.explain.root_causes': {
+        en: 'Root causes',
+        uk: 'Першопричини',
+        ru: 'Первопричины',
+      },
+      'dialect.label.explain.fix_hint': {
+        en: 'Fix hint',
+        uk: 'Підказка щодо виправлення',
+        ru: 'Подсказка по исправлению',
+      },
+      'dialect.label.explain.privacy_note': {
+        en: 'Generated locally via qwen-translate — only redacted finding metadata and impression shape were sent.',
+        uk: 'Згенеровано локально через qwen-translate — передано лише знеособлені метадані зауважень і форму impression.',
+        ru: 'Сгенерировано локально через qwen-translate — переданы только обезличенные метаданные замечаний и форма impression.',
+      },
+      'dialect.label.explain.close': {
+        en: 'Close',
+        uk: 'Закрити',
+        ru: 'Закрыть',
+      },
+      'dialect.label.explain.empty': {
+        en: 'Run an analysis with validation or crosscheck findings first.',
+        uk: 'Спочатку запусти аналіз із зауваженнями валідації або кросчеку.',
+        ru: 'Сначала запусти анализ с замечаниями валидации или кросс-чека.',
+      },
+      'dialect.label.explain.err_generic': {
+        en: 'Could not explain these findings right now.',
+        uk: 'Не вдалося пояснити ці зауваження зараз.',
+        ru: 'Не удалось объяснить эти замечания сейчас.',
+      },
       // ── creative assets, fetched server-side so the preview CSP stays shut ──
       'creative.assets.inventory': {
         en: 'Image resources: {n} · limit {cap}',

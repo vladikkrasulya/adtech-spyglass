@@ -30,7 +30,7 @@ async function captureBody(input) {
         ok: true,
         json: async () => ({
           response: JSON.stringify({ label: 'identifier', confidence: 0.7, reason: 'r' }),
-          model: 'gemma4-prod',
+          model: 'qwen-translate:latest',
         }),
       };
     }
@@ -105,7 +105,7 @@ test('the model answer identifier @ 0.70 for a numeric value passes through uncl
       ok: true,
       json: async () => ({
         response: JSON.stringify({ label: 'identifier', confidence: 0.7, reason: 'role only' }),
-        model: 'gemma4-prod',
+        model: 'qwen-translate:latest',
       }),
     })
   );

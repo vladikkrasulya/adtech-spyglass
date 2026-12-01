@@ -115,6 +115,93 @@ const L = {
     uk: 'Твої overlay',
     ru: 'Твои overlay',
   },
+  accountHeading: {
+    en: 'Saved account dialects',
+    uk: 'Збережені діалекти акаунта',
+    ru: 'Сохранённые диалекты аккаунта',
+  },
+  accountNote: {
+    en: 'synced across devices · applied on validation',
+    uk: 'синхронізовано між пристроями · застосовується під час валідації',
+    ru: 'синхронизировано между устройствами · применяется при валидации',
+  },
+  accountSignedOutDesc: {
+    en: 'Shipped and Discovery overlays work locally without signing in. Sign in to save permanent custom dialects and sync them across devices.',
+    uk: 'Вбудовані та Discovery overlay працюють локально без входу. Увійди в акаунт, щоб зберігати постійні власні діалекти та синхронізувати їх між пристроями.',
+    ru: 'Встроенные и Discovery overlay работают локально без входа. Войди в аккаунт, чтобы сохранять постоянные пользовательские диалекты и синхронизировать их между устройствами.',
+  },
+  signIn: { en: 'Sign in', uk: 'Увійти', ru: 'Войти' },
+  accountEmpty: {
+    en: 'No saved account dialects yet. Save a Discovery overlay below or label unknown ext.* signals in the inspector to create one.',
+    uk: 'Збережених діалектів акаунта ще немає. Збережи Discovery overlay нижче або розміть невідомі сигнали ext.* в інспекторі, щоб створити перший.',
+    ru: 'Сохранённых диалектов аккаунта пока нет. Сохрани Discovery overlay ниже или разметь неизвестные сигналы ext.* в инспекторе, чтобы создать первый.',
+  },
+  accountLoadError: {
+    en: 'Could not load saved account dialects.',
+    uk: 'Не вдалося завантажити збережені діалекти акаунта.',
+    ru: 'Не удалось загрузить сохранённые диалекты аккаунта.',
+  },
+  eyebrowDefault: { en: 'default', uk: 'за замовчуванням', ru: 'по умолчанию' },
+  mappingsMeta: {
+    en: { one: '{n} mapping', many: '{n} mappings' },
+    uk: { one: '{n} мапінг', few: '{n} мапінги', many: '{n} мапінгів' },
+    ru: { one: '{n} маппинг', few: '{n} маппинга', many: '{n} маппингов' },
+  },
+  setDefault: { en: 'Set as default', uk: 'Зробити за замовчуванням', ru: 'Сделать по умолчанию' },
+  deactivateDefault: { en: 'Deactivate', uk: 'Вимкнути', ru: 'Отключить' },
+  showMappings: { en: 'Mappings', uk: 'Мапінги', ru: 'Маппинги' },
+  hideMappings: { en: 'Hide mappings', uk: 'Сховати мапінги', ru: 'Скрыть маппинги' },
+  mappingsLoading: {
+    en: 'Loading mappings…',
+    uk: 'Завантаження мапінгів…',
+    ru: 'Загрузка маппингов…',
+  },
+  mappingsEmpty: {
+    en: 'No mappings in this dialect yet.',
+    uk: 'У цьому діалекті ще немає мапінгів.',
+    ru: 'В этом диалекте пока нет маппингов.',
+  },
+  mappingsError: {
+    en: 'Failed to load mappings.',
+    uk: 'Не вдалося завантажити мапінги.',
+    ru: 'Не удалось загрузить маппинги.',
+  },
+  scopePath: { en: 'field role', uk: 'роль поля', ru: 'роль поля' },
+  exportJson: { en: 'Export JSON', uk: 'Експорт JSON', ru: 'Экспорт JSON' },
+  deleteAccountDialect: { en: 'Delete', uk: 'Видалити', ru: 'Удалить' },
+  confirmDeleteAccount: {
+    en: 'Delete saved dialect “{name}” and all its mappings?',
+    uk: 'Видалити збережений діалект «{name}» та всі його мапінги?',
+    ru: 'Удалить сохранённый диалект «{name}» и все его маппинги?',
+  },
+  toastDefaultOn: {
+    en: '{name} is now your default account dialect',
+    uk: '{name} — тепер твій діалект за замовчуванням',
+    ru: '{name} — теперь твой диалект по умолчанию',
+  },
+  toastDefaultOff: {
+    en: '{name} is no longer the default dialect',
+    uk: '{name} більше не є діалектом за замовчуванням',
+    ru: '{name} больше не является диалектом по умолчанию',
+  },
+  toastAccountDeleted: { en: '{name} deleted', uk: '{name} видалено', ru: '{name} удалён' },
+  toastActionFailed: {
+    en: 'Action failed. Please try again.',
+    uk: 'Не вдалося виконати дію. Спробуй ще раз.',
+    ru: 'Не удалось выполнить действие. Попробуй ещё раз.',
+  },
+  saveToAccount: { en: 'Save to account', uk: 'Зберегти в акаунт', ru: 'Сохранить в аккаунт' },
+  savingToAccount: { en: 'Saving…', uk: 'Зберігаю…', ru: 'Сохраняю…' },
+  toastSavedToAccount: {
+    en: 'Saved “{name}” to your account',
+    uk: 'Збережено «{name}» в акаунт',
+    ru: 'Сохранено «{name}» в аккаунт',
+  },
+  toastSaveFailed: {
+    en: 'Could not save “{name}” to account',
+    uk: 'Не вдалося зберегти «{name}» в акаунт',
+    ru: 'Не удалось сохранить «{name}» в аккаунт',
+  },
 
   discoveredNote: {
     en: 'field paths only — values never leave your browser',
@@ -534,6 +621,97 @@ async function fetchCatalogStats(signal) {
   };
 }
 
+// ── Saved account dialects (/api/dialects) ────────────────────────
+
+async function fetchAccountDialects(signal) {
+  const r = await fetch('/api/dialects', { signal, credentials: 'same-origin' });
+  if (r.status === 401) return { status: 'signed-out', dialects: [] };
+  if (!r.ok) throw new Error('dialects HTTP ' + r.status);
+  const data = await r.json();
+  return {
+    status: 'signed-in',
+    dialects: Array.isArray(data && data.dialects) ? data.dialects : [],
+  };
+}
+
+function normalizeDiscoveryPath(rawPath) {
+  const p = String(rawPath || '').trim();
+  if (/^req\.imp(?:\[\d*\])?\.ext\./.test(p)) {
+    return p.replace(/^req\.imp(?:\[\d*\])?\.ext\./, 'imp[].ext.');
+  }
+  if (/^imp\.ext\./.test(p)) {
+    return p.replace(/^imp\.ext\./, 'imp[].ext.');
+  }
+  if (/^imp\[\d+\]\.ext\./.test(p)) {
+    return p.replace(/^imp\[\d+\]\.ext\./, 'imp[].ext.');
+  }
+  if (/^req\.ext\./.test(p)) {
+    return p.replace(/^req\.ext\./, 'ext.');
+  }
+  return p;
+}
+
+const PATH_SCOPE_RX = /^(?:imp\[\d*\]\.ext|ext)(?:\.[a-zA-Z_][a-zA-Z0-9_]*|\[\d*\])+$/;
+const SIGNAL_PATH_RX = /^[a-zA-Z_][a-zA-Z0-9_.[\]]*$/;
+
+function buildImportPayloadFromTempSpec(spec, lang) {
+  const name =
+    ((spec && spec.name) || pick(L.untitledOverlay, lang)).trim().slice(0, 80) ||
+    'Discovery overlay';
+  const fields = Array.isArray(spec && spec.fields) ? spec.fields : [];
+  const mappings = [];
+  const seenPathScope = new Set();
+
+  for (const entry of fields) {
+    const rawPath = typeof entry === 'string' ? entry : entry && entry.path;
+    if (!rawPath || typeof rawPath !== 'string') continue;
+    const norm = normalizeDiscoveryPath(rawPath);
+    if (PATH_SCOPE_RX.test(norm)) {
+      if (seenPathScope.has(norm)) continue;
+      seenPathScope.add(norm);
+      mappings.push({
+        version: 2,
+        match_scope: 'path',
+        signal_path: norm,
+        signal_value: '',
+        semantic_label: 'metadata',
+        notes: 'Imported from Discovery overlay',
+      });
+    } else if (SIGNAL_PATH_RX.test(rawPath.trim())) {
+      mappings.push({
+        version: 1,
+        match_scope: 'value',
+        signal_path: rawPath.trim(),
+        signal_value: '*',
+        semantic_label: 'metadata',
+        notes: 'Imported from Discovery overlay',
+      });
+    }
+  }
+
+  return {
+    schema_version: 2,
+    name,
+    mappings,
+  };
+}
+
+function downloadDialectJson(filename, data) {
+  const safe =
+    String(filename || 'dialect')
+      .replace(/[/\\?%*:|"<>]/g, '_')
+      .slice(0, 120) || 'dialect';
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = safe.endsWith('.json') ? safe : safe + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 // ── HTML renderers ────────────────────────────────────────────────
 
 function renderShell(lang) {
@@ -545,6 +723,9 @@ function renderShell(lang) {
       </div>
       <div class="dlc-scroll">
         <section class="dlc-block" id="dlc-shipped-root">
+          <p class="dlc-loading">${tx(L.loading, lang)}</p>
+        </section>
+        <section class="dlc-block" id="dlc-account-root">
           <p class="dlc-loading">${tx(L.loading, lang)}</p>
         </section>
         <section class="dlc-block" id="dlc-custom-root" hidden></section>
@@ -563,7 +744,8 @@ function renderBlockHead(lang, headingKey, opts) {
         fmt(pickCounted(L.newBadge, lang, o.badge), { n: o.badge }),
       )}</span>`
     : '';
-  const note = o.note ? `<span class="dlc-block__note">${tx(L.discoveredNote, lang)}</span>` : '';
+  const noteKey = o.noteKey || (o.note ? 'discoveredNote' : '');
+  const note = noteKey ? `<span class="dlc-block__note">${tx(L[noteKey], lang)}</span>` : '';
   return `
     <div class="dlc-block__head">
       <span class="dlc-block__eyebrow">${tx(L[headingKey], lang)}</span>
@@ -658,7 +840,105 @@ function shortDate(ts, lang) {
   return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-function renderCustom(lang, specs, active, now) {
+function renderMappingRows(lang, entry) {
+  if (!entry || !entry.open) return '';
+  if (entry.loading) {
+    return `<div class="dlc-mappings"><p class="dlc-mappings__msg">${tx(L.mappingsLoading, lang)}</p></div>`;
+  }
+  if (entry.error) {
+    return `<div class="dlc-mappings"><p class="dlc-mappings__msg dlc-mappings__msg--err">${tx(L.mappingsError, lang)}</p></div>`;
+  }
+  const rows = entry.mappings || [];
+  if (!rows.length) {
+    return `<div class="dlc-mappings"><p class="dlc-mappings__msg">${tx(L.mappingsEmpty, lang)}</p></div>`;
+  }
+  const items = rows
+    .map((m) => {
+      const scope = m.match_scope || (m.version === 2 ? 'path' : 'value');
+      const detail =
+        scope === 'path' ? tx(L.scopePath, lang) : '= ' + escapeHtml(m.signal_value || '');
+      return `
+        <li class="dlc-mappings__item">
+          <span class="dlc-mappings__label">${escapeHtml(m.semantic_label || '')}</span>
+          <code class="dlc-mappings__path">${escapeHtml(m.signal_path || '')}</code>
+          <span class="dlc-mappings__val">${detail}</span>
+        </li>
+      `;
+    })
+    .join('');
+  return `<div class="dlc-mappings"><ul class="dlc-mappings__list">${items}</ul></div>`;
+}
+
+function renderAccountDialects(lang, accountState, expandedMappings) {
+  const head = renderBlockHead(lang, 'accountHeading', { noteKey: 'accountNote' });
+  if (!accountState || accountState.status === 'signed-out') {
+    // The left rail (.kt-nav__account) already provides the single Sign In
+    // control on the page (enforced by single-chrome-control-browser.test.js).
+    return head + `<p class="dlc-empty dlc-account-gate">${tx(L.accountSignedOutDesc, lang)}</p>`;
+  }
+  if (accountState.status === 'error') {
+    return head + `<p class="dlc-error">${tx(L.accountLoadError, lang)}</p>`;
+  }
+  const dialects = accountState.dialects || [];
+  if (!dialects.length) {
+    return head + `<p class="dlc-empty">${tx(L.accountEmpty, lang)}</p>`;
+  }
+  const cards = dialects
+    .map((d) => {
+      const isDefault = !!d.is_default;
+      const count = Number(d.mapping_count) || 0;
+      const entry = expandedMappings.get(String(d.id));
+      const isOpen = !!(entry && entry.open);
+      const eyebrow = isDefault ? tx(L.eyebrowDefault, lang) : tx(L.eyebrowAvailable, lang);
+      return `
+        <div class="dlc-saved-card${isDefault ? ' dlc-saved-card--default' : ''}" data-dialect-id="${escapeHtml(d.id)}">
+          ${isDefault ? CORNER_MARKS : ''}
+          <div class="dlc-saved-card__head">
+            <div>
+              <span class="dlc-card__eyebrow">${eyebrow}</span>
+              <div class="dlc-card__title">${escapeHtml(d.name || '')}</div>
+            </div>
+            <div class="dlc-saved-card__meta">
+              ${countedHtml(pickCounted(L.mappingsMeta, lang, count), count)}
+            </div>
+          </div>
+          <div class="dlc-saved-card__actions">
+            <button type="button"
+                    class="dlc-btn${isDefault ? ' dlc-btn--active' : ''}"
+                    data-action="toggle-default-dialect"
+                    data-id="${escapeHtml(d.id)}"
+                    data-default="${isDefault ? '1' : '0'}">
+              ${tx(isDefault ? L.deactivateDefault : L.setDefault, lang)}
+            </button>
+            <button type="button"
+                    class="dlc-btn"
+                    data-action="toggle-mappings"
+                    data-id="${escapeHtml(d.id)}"
+                    aria-expanded="${isOpen ? 'true' : 'false'}">
+              ${tx(isOpen ? L.hideMappings : L.showMappings, lang)}
+            </button>
+            <button type="button"
+                    class="dlc-btn"
+                    data-action="export-account-dialect"
+                    data-id="${escapeHtml(d.id)}">
+              ${tx(L.exportJson, lang)}
+            </button>
+            <button type="button"
+                    class="dlc-btn dlc-btn--danger"
+                    data-action="delete-account-dialect"
+                    data-id="${escapeHtml(d.id)}">
+              ${tx(L.deleteAccountDialect, lang)}
+            </button>
+          </div>
+          ${renderMappingRows(lang, entry)}
+        </div>
+      `;
+    })
+    .join('');
+  return head + `<div class="dlc-saved-grid">${cards}</div>`;
+}
+
+function renderCustom(lang, specs, active, now, isSignedIn) {
   const cards = specs
     .map((spec) => {
       const fields = spec.fields || [];
@@ -690,11 +970,15 @@ function renderCustom(lang, specs, active, now) {
       // markup a browser will honour. It is also the only way to get rid of
       // an overlay from the UI — storage.deleteTempDialect() had no caller
       // anywhere in public/ before this.
+      const saveBtn = isSignedIn
+        ? `<button type="button" class="dlc-cardsave" data-action="save-to-account"` +
+          ` data-slug="${escapeHtml(spec.id)}">${tx(L.saveToAccount, lang)}</button>`
+        : '';
       const remove =
         `<button type="button" class="dlc-cardx" data-action="delete-temp"` +
         ` data-slug="${escapeHtml(spec.id)}"` +
         ` aria-label="${tx(L.confirmRemove, lang, { name })}">${tx(L.removeOverlay, lang)}</button>`;
-      return `<div class="dlc-cardwrap">${card}${remove}</div>`;
+      return `<div class="dlc-cardwrap">${card}<div class="dlc-cardactions">${saveBtn}${remove}</div></div>`;
     })
     .join('');
   return renderBlockHead(lang, 'customHeading') + `<div class="dlc-grid">${cards}</div>`;
@@ -818,6 +1102,7 @@ export default {
     root.innerHTML = renderShell(lang);
 
     const shippedRoot = root.querySelector('#dlc-shipped-root');
+    const accountRoot = root.querySelector('#dlc-account-root');
     const customRoot = root.querySelector('#dlc-custom-root');
     const discoveredRoot = root.querySelector('#dlc-discovered-root');
 
@@ -825,12 +1110,24 @@ export default {
     let countsFailed = false;
     let clusters = [];
     let customSpecs = [];
+    let accountState = { status: 'signed-out', dialects: [] };
+    const expandedMappings = new Map();
+
+    async function refreshAccountDialects() {
+      try {
+        accountState = await fetchAccountDialects(ctx.signal);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        accountState = { status: 'error', dialects: [] };
+      }
+    }
 
     async function loadAll() {
-      const [statsResult, clusterResult, customResult] = await Promise.allSettled([
+      const [statsResult, clusterResult, customResult, accountResult] = await Promise.allSettled([
         fetchCatalogStats(ctx.signal),
         fetchClusters(),
         fetchCustomDialects(),
+        fetchAccountDialects(ctx.signal),
       ]);
       if (statsResult.status === 'fulfilled') {
         counts = statsResult.value;
@@ -839,20 +1136,31 @@ export default {
       }
       clusters = clusterResult.status === 'fulfilled' ? clusterResult.value : [];
       customSpecs = customResult.status === 'fulfilled' ? customResult.value : [];
+      if (accountResult.status === 'fulfilled') {
+        accountState = accountResult.value;
+      } else if (accountResult.reason && accountResult.reason.name === 'AbortError') {
+        accountState = { status: 'signed-out', dialects: [] };
+      } else {
+        accountState = { status: 'error', dialects: [] };
+      }
     }
 
     function paint() {
       const active = activeDialect();
       const now = Date.now();
+      const isSignedIn = accountState.status === 'signed-in';
       if (shippedRoot) {
         shippedRoot.innerHTML = countsFailed
           ? renderShipped(lang, counts, active) + `<p class="dlc-error">${tx(L.error, lang)}</p>`
           : renderShipped(lang, counts, active);
       }
+      if (accountRoot) {
+        accountRoot.innerHTML = renderAccountDialects(lang, accountState, expandedMappings);
+      }
       if (customRoot) {
         customRoot.hidden = customSpecs.length === 0;
         customRoot.innerHTML = customSpecs.length
-          ? renderCustom(lang, customSpecs, active, now)
+          ? renderCustom(lang, customSpecs, active, now, isSignedIn)
           : '';
       }
       if (discoveredRoot) discoveredRoot.innerHTML = renderDiscovered(lang, clusters);
@@ -885,6 +1193,17 @@ export default {
       'ortbtools:intel-dialect-changed',
       async () => {
         customSpecs = await fetchCustomDialects();
+        paint();
+      },
+      { signal: ctx.signal },
+    );
+
+    window.addEventListener(
+      'auth:changed',
+      async () => {
+        expandedMappings.clear();
+        await refreshAccountDialects();
+        if (ctx.signal && ctx.signal.aborted) return;
         paint();
       },
       { signal: ctx.signal },
@@ -951,6 +1270,177 @@ export default {
           if (ctx.signal && ctx.signal.aborted) return;
           paint();
           announcer.say(fmt(pick(L.toastRemoved, lang), { name }), 'success');
+          return;
+        }
+
+        if (action === 'open-auth') {
+          e.preventDefault();
+          const mode = btn.dataset.mode || 'login';
+          if (typeof window.openAuthModal === 'function') {
+            window.openAuthModal(mode);
+          } else if (typeof window.lazyOpenAuth === 'function') {
+            window.lazyOpenAuth(mode);
+          } else {
+            const prefix = lang === 'en' ? '' : '/' + lang;
+            const target = prefix + '/inspector?auth=' + encodeURIComponent(mode);
+            if (window.OrtbtoolsShell && typeof window.OrtbtoolsShell.navigateTo === 'function') {
+              window.OrtbtoolsShell.navigateTo(target);
+            } else {
+              window.location.assign(target);
+            }
+          }
+          return;
+        }
+
+        if (action === 'toggle-default-dialect') {
+          e.preventDefault();
+          const id = btn.dataset.id || '';
+          const nextDefault = btn.dataset.default !== '1';
+          const d = (accountState.dialects || []).find((item) => String(item.id) === String(id));
+          const name = (d && d.name) || id;
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/dialects/' + encodeURIComponent(id), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              signal: ctx.signal,
+              body: JSON.stringify({ is_default: nextDefault }),
+            });
+            const data = await r.json().catch(() => null);
+            if (!r.ok || !data || !data.success) throw new Error('patch_failed');
+            await refreshAccountDialects();
+            if (ctx.signal && ctx.signal.aborted) return;
+            paint();
+            announcer.say(
+              fmt(pick(nextDefault ? L.toastDefaultOn : L.toastDefaultOff, lang), { name }),
+              'success',
+            );
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            btn.disabled = false;
+            announcer.say(pick(L.toastActionFailed, lang), 'error');
+          }
+          return;
+        }
+
+        if (action === 'toggle-mappings') {
+          e.preventDefault();
+          const id = String(btn.dataset.id || '');
+          const prev = expandedMappings.get(id);
+          if (prev && prev.open) {
+            expandedMappings.set(id, { ...prev, open: false });
+            paint();
+            return;
+          }
+          if (prev && !prev.error && Array.isArray(prev.mappings)) {
+            expandedMappings.set(id, { ...prev, open: true });
+            paint();
+            return;
+          }
+          expandedMappings.set(id, { open: true, loading: true, error: false, mappings: [] });
+          paint();
+          try {
+            const r = await fetch('/api/dialects/' + encodeURIComponent(id) + '/mappings', {
+              credentials: 'same-origin',
+              signal: ctx.signal,
+            });
+            const data = await r.json().catch(() => null);
+            if (!r.ok || !data || !data.success) throw new Error('mappings_failed');
+            expandedMappings.set(id, {
+              open: true,
+              loading: false,
+              error: false,
+              mappings: Array.isArray(data.mappings) ? data.mappings : [],
+            });
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            expandedMappings.set(id, { open: true, loading: false, error: true, mappings: [] });
+          }
+          if (ctx.signal && ctx.signal.aborted) return;
+          paint();
+          return;
+        }
+
+        if (action === 'export-account-dialect') {
+          e.preventDefault();
+          const id = btn.dataset.id || '';
+          const d = (accountState.dialects || []).find((item) => String(item.id) === String(id));
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/dialects/' + encodeURIComponent(id) + '/export', {
+              credentials: 'same-origin',
+              signal: ctx.signal,
+            });
+            if (!r.ok) throw new Error('export_failed');
+            const data = await r.json();
+            downloadDialectJson((d && d.name) || 'dialect-' + id, data);
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            announcer.say(pick(L.toastActionFailed, lang), 'error');
+          } finally {
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        if (action === 'delete-account-dialect') {
+          e.preventDefault();
+          const id = btn.dataset.id || '';
+          const d = (accountState.dialects || []).find((item) => String(item.id) === String(id));
+          const name = (d && d.name) || id;
+          if (!window.confirm(fmt(pick(L.confirmDeleteAccount, lang), { name }))) return;
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/dialects/' + encodeURIComponent(id), {
+              method: 'DELETE',
+              credentials: 'same-origin',
+              signal: ctx.signal,
+            });
+            const data = await r.json().catch(() => null);
+            if (!r.ok || !data || !data.success) throw new Error('delete_failed');
+            expandedMappings.delete(String(id));
+            await refreshAccountDialects();
+            if (ctx.signal && ctx.signal.aborted) return;
+            paint();
+            announcer.say(fmt(pick(L.toastAccountDeleted, lang), { name }), 'success');
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            btn.disabled = false;
+            announcer.say(pick(L.toastActionFailed, lang), 'error');
+          }
+          return;
+        }
+
+        if (action === 'save-to-account') {
+          e.preventDefault();
+          const slug = btn.dataset.slug || '';
+          const spec = customSpecs.find((s) => s && s.id === slug);
+          if (!spec) return;
+          const name = spec.name || pick(L.untitledOverlay, lang);
+          btn.disabled = true;
+          btn.textContent = pick(L.savingToAccount, lang);
+          try {
+            const payload = buildImportPayloadFromTempSpec(spec, lang);
+            const r = await fetch('/api/dialects/import', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              signal: ctx.signal,
+              body: JSON.stringify(payload),
+            });
+            const data = await r.json().catch(() => null);
+            if (!r.ok || !data || !data.success) throw new Error('import_failed');
+            await refreshAccountDialects();
+            if (ctx.signal && ctx.signal.aborted) return;
+            paint();
+            announcer.say(fmt(pick(L.toastSavedToAccount, lang), { name }), 'success');
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            btn.disabled = false;
+            btn.textContent = pick(L.saveToAccount, lang);
+            announcer.say(fmt(pick(L.toastSaveFailed, lang), { name }), 'error');
+          }
           return;
         }
 
