@@ -486,6 +486,38 @@ function inspectVastCreative(s) {
   return { hasAudioMedia, hasVideoMedia, adTypeAudio, adTypeVideo };
 }
 
+function detectVastFormatAndProtocol(adm, formats, protocols, fallbackMtype) {
+  if (isDaastShape(adm)) {
+    formats.add(FORMATS.AUDIO);
+    protocols.add(PROTOCOLS.DAAST);
+    return;
+  }
+  if (!isVastShape(adm)) return;
+  const vastMedia = inspectVastCreative(adm);
+  if (vastMedia.hasAudioMedia) formats.add(FORMATS.AUDIO);
+  if (vastMedia.hasVideoMedia) formats.add(FORMATS.VIDEO);
+
+  if (!vastMedia.hasAudioMedia && !vastMedia.hasVideoMedia) {
+    if (vastMedia.adTypeAudio) formats.add(FORMATS.AUDIO);
+    if (vastMedia.adTypeVideo) formats.add(FORMATS.VIDEO);
+
+    if (!vastMedia.adTypeAudio && !vastMedia.adTypeVideo) {
+      if (fallbackMtype === FORMATS.AUDIO) {
+        formats.add(FORMATS.AUDIO);
+      } else {
+        formats.add(FORMATS.VIDEO);
+      }
+    }
+  }
+  const ver = detectVastVersion(adm);
+  if (ver) {
+    const major = ver.split('.')[0];
+    if (major === '2') protocols.add(PROTOCOLS.VAST_2);
+    else if (major === '3') protocols.add(PROTOCOLS.VAST_3);
+    else if (major === '4') protocols.add(PROTOCOLS.VAST_4);
+  }
+}
+
 /**
  * @param {unknown} payload
  * @param {{lookupMapping?: Function}|null} [userDialect] - optional user dialect; when present, dialect-mapped ext signals are recognised as format hints
@@ -499,8 +531,11 @@ function detectFormat(payload, userDialect) {
   const contexts = new Set();
   const protocols = new Set();
 
-  // Array payloads → JSON-feed list (push-materials feed, etc.)
-  if (Array.isArray(payload)) {
+  // String payloads → standalone VAST/DAAST XML
+  if (typeof payload === 'string') {
+    detectVastFormatAndProtocol(payload, formats, protocols, null);
+  } else if (Array.isArray(payload)) {
+    // Array payloads → JSON-feed list (push-materials feed, etc.)
     for (const item of payload) detectFeedFormat(item, formats);
   } else if (typeof payload === 'object') {
     /** @type {any} */
@@ -607,37 +642,7 @@ function detectFormat(payload, userDialect) {
             const fam = videoProtocolToFamily(bid.protocol);
             if (fam) protocols.add(fam);
           }
-          if (isDaastShape(bid.adm)) {
-            formats.add(FORMATS.AUDIO);
-            protocols.add(PROTOCOLS.DAAST);
-          }
-          if (isVastShape(bid.adm)) {
-            const vastMedia = inspectVastCreative(bid.adm);
-            if (vastMedia.hasAudioMedia) formats.add(FORMATS.AUDIO);
-            if (vastMedia.hasVideoMedia) formats.add(FORMATS.VIDEO);
-
-            if (!vastMedia.hasAudioMedia && !vastMedia.hasVideoMedia) {
-              if (vastMedia.adTypeAudio) formats.add(FORMATS.AUDIO);
-              if (vastMedia.adTypeVideo) formats.add(FORMATS.VIDEO);
-
-              if (!vastMedia.adTypeAudio && !vastMedia.adTypeVideo) {
-                if (mt === FORMATS.AUDIO) {
-                  formats.add(FORMATS.AUDIO);
-                } else if (mt === FORMATS.VIDEO) {
-                  formats.add(FORMATS.VIDEO);
-                } else {
-                  formats.add(FORMATS.VIDEO);
-                }
-              }
-            }
-            const ver = detectVastVersion(bid.adm);
-            if (ver) {
-              const major = ver.split('.')[0];
-              if (major === '2') protocols.add(PROTOCOLS.VAST_2);
-              else if (major === '3') protocols.add(PROTOCOLS.VAST_3);
-              else if (major === '4') protocols.add(PROTOCOLS.VAST_4);
-            }
-          }
+          detectVastFormatAndProtocol(bid.adm, formats, protocols, mt);
           // Non-IAB hints on the bid itself: `bid.ext.adtype="popunder"` is
           // the most common shape after the request signals the slot. Also
           // sniff bid.adm — pop creatives ship a window.open / redirect URL,

@@ -47,6 +47,22 @@ function crosscheck(req, res, _ctx) {
   if (!reqView) {
     return [C('crosscheck.no_request', false, CROSS_LEVELS.CRIT, 'req')];
   }
+  if (typeof res === 'string' && isVastShape(res)) {
+    const videoImps = reqView.imp.filter((imp) => isObj(imp) && isObj(imp.video));
+    if (!videoImps.length) return [];
+    const media = inspectVastMedia(res);
+    for (const imp of videoImps) {
+      const baseParams = {
+        sNum: 1,
+        bNum: 1,
+        bidId: 'vast',
+        impid: imp.id != null ? imp.id : '',
+      };
+      out.push(C('crosscheck.bid.video_vast', true, CROSS_LEVELS.OK, 'res', baseParams));
+      out.push(...crosscheckVideoMedia(imp.video, { adm: res }, media, 'res', baseParams));
+    }
+    return out;
+  }
   const resView = buildResponseView(res);
   if (!resView) {
     return [C('crosscheck.no_response', false, CROSS_LEVELS.CRIT, 'res')];

@@ -285,7 +285,11 @@ function createAnalyzeModule(deps) {
               pairReq: bidReq, // inject paired request for floor/currency mismatch plugins
               rawText: bidResRaw,
             });
-            attachLocations(resValidation.findings, { side: 'response', kind: 'ortb' });
+            attachLocations(resValidation.findings, {
+              side: 'response',
+              kind:
+                typeof bidRes === 'string' && resValidation.type === 'VAST XML' ? 'vast' : 'ortb',
+            });
             sides.response = resValidation;
             if (resValidation.findings && resValidation.findings.length) {
               validation.findings = validation.findings.concat(
@@ -303,7 +307,10 @@ function createAnalyzeModule(deps) {
             userDialect,
             rawText: bidResRaw,
           });
-          attachLocations(resValidation.findings, { side: 'response', kind: 'ortb' });
+          attachLocations(resValidation.findings, {
+            side: 'response',
+            kind: typeof bidRes === 'string' && resValidation.type === 'VAST XML' ? 'vast' : 'ortb',
+          });
           sides.response = resValidation;
           validation = { ...resValidation, findings: tagResponseSide(resValidation.findings) };
         }
