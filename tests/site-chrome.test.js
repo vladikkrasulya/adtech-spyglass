@@ -179,15 +179,17 @@ test('rail: the Inspector item no longer advertises a ⌘1 that nothing binds', 
   assert.equal(inspector.getAttribute('title'), 'Inspector');
   assert.equal(inspector.getAttribute('aria-label'), 'Inspector');
 
-  // The one badge that carries a real disclosure must NOT have been collateral.
-  assert.ok(
-    root.querySelector('.kt-nav__item[data-route="/live"] .kt-nav__badge--status'),
-    'Streams keeps its preview status dot',
+  const railRoutes = Array.from(root.querySelectorAll('.kt-nav__item[data-route]'), (el) =>
+    el.getAttribute('data-route'),
   );
-  assert.match(
-    root.querySelector('.kt-nav__item[data-route="/live"]').getAttribute('title'),
-    /preview/,
+  assert.deepEqual(
+    railRoutes,
+    ['/inspector', '/library', '/monitor', '/dialects', '/docs'],
+    'focused 5-item rail omits secondary routes',
   );
+  for (const hiddenRoute of ['/behavior', '/live', '/insights', '/blog']) {
+    assert.equal(root.querySelector(`.kt-nav__item[data-route="${hiddenRoute}"]`), null);
+  }
 
   // Nothing in the shipped client binds a digit key — the badge promised one.
   const clientJs = ['public/ortbtools.app.js', 'public/modules/shortcuts/index.js']

@@ -294,3 +294,39 @@ test('RSS stays indexable-editorial-only and never exposes a Blog body', async (
   assert.doesNotMatch(xml, /contract-db/);
   assert.doesNotMatch(xml, new RegExp(SUBSTANTIVE_BODY.slice(0, 80)));
 });
+
+test('Blog list and post quietly treat missing ClickHouse blog_posts table as empty', async () => {
+  global.fetch = async () =>
+    new Response(
+      'Code: 60. DB::Exception: Table analytics.blog_posts does not exist. (UNKNOWN_TABLE)',
+      { status: 404 },
+    );
+
+  const listParsed = requestUrl('/api/v1/blog/list?lang=en&offset=0&limit=10');
+  const listRes = response();
+  await listHandler(
+    { url: listParsed.pathname + listParsed.search, headers: {} },
+    listRes,
+    listParsed,
+  );
+  assert.equal(listRes.status, 200);
+  const listBody = jsonOf(listRes);
+  assert.equal(listBody.ok, true);
+  assert.equal(listBody.count, 1);
+  assert.equal(listBody.items[0].slug, 'contract-editorial');
+  assert.equal(listBody.items[0].source, 'markdown');
+
+  const postParsed = requestUrl('/api/v1/blog/post?slug=missing-from-empty-ch&lang=en');
+  const postRes = response();
+  await postHandler(
+    { url: postParsed.pathname + postParsed.search, headers: {} },
+    postRes,
+    postParsed,
+  );
+  assert.equal(postRes.status, 404);
+  assert.deepEqual(jsonOf(postRes), {
+    success: false,
+    error: 'Post not found',
+    code: 'post_not_found',
+  });
+});

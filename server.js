@@ -1135,9 +1135,10 @@ log.info(
 // ── News Crawler — AdTech RSS feed ingester (Stage blog) ────────────────────
 // Fetches AdExchanger + ExchangeWire RSS feeds hourly and inserts new items
 // as pending blog_drafts for moderation at /admin/blog.
-// Disabled via NEWS_CRAWLER_DISABLED=1 in .env for dev/test runs.
+// Opt-in only via ORTBTOOLS_NEWS_CRAWLER_ENABLED=1 (disabled by default so
+// hosts without analytics.blog_drafts / blog_posts do not spam RSS + ClickHouse 404s).
 const { startScheduled: startNewsCrawler } = require('./lib/news-crawler');
-if (process.env.NEWS_CRAWLER_DISABLED !== '1') {
+if (process.env.ORTBTOOLS_NEWS_CRAWLER_ENABLED === '1') {
   startNewsCrawler();
   log.info({ component: 'news-crawler' }, 'news crawler scheduled (run on +5s, then hourly)');
 }

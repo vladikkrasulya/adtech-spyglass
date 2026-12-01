@@ -250,62 +250,44 @@ test('nav re-renders its item labels and locale-prefixed hrefs on kt:lang-change
   w.close();
 });
 
-// ── 4. What the v2 rail must not lose ───────────────────────────────────
+// ── 4. Focused 5-item rail & deep-link preservation ─────────────────────
 
-test('Streams keeps its "preview" qualifier after the rename', () => {
-  // /live is a preview over synthetic traffic (ROADMAP Decision A), and
-  // contracts/locales-versioning.md forbids dropping a stated limitation.
-  // v2 shortened the label from "Live (preview)" to "Streams", so the
-  // qualifier has to survive somewhere the user actually reads — the
-  // badge, the tooltip and the accessible name — in all three locales.
-  for (const [lang, badge] of [
-    ['en', 'preview'],
-    ['uk', 'прев’ю'],
-    ['ru', 'превью'],
-  ]) {
-    const { w, root, unmount } = setup({ lang });
-    const item = root.querySelector('.kt-nav__item[data-route="/live"]');
-    assert.ok(item, `${lang}: /live must still be in the rail`);
-    // The qualifier no longer renders as a text pill — the mockup marks a
-    // live section with a status dot, and a 52px word was wider than some of
-    // the destination names beside it. What may NOT change is that the
-    // disclosure stays reachable, so it is asserted on the accessible name
-    // and the tooltip below, where a screen reader and a hover both find it.
-    assert.ok(
-      item.querySelector('.kt-nav__badge--status'),
-      `${lang}: /live must carry its status marker`,
-    );
-    assert.match(
-      item.getAttribute('title'),
-      new RegExp(badge.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
-      `${lang}: the preview qualifier must survive in the tooltip`,
-    );
-    assert.match(
-      item.getAttribute('aria-label'),
-      new RegExp(badge.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
-      `${lang}: a screen reader must hear the qualifier too`,
-    );
-    unmount();
-    w.close();
-  }
-});
-
-test('Behavior leaves the rail without taking its route with it', () => {
-  // v2 demotes Behavior to a tab inside the Inspector. Dropping the nav
-  // entry is intended; dropping the route would 404 every existing link.
+test('rail shows the 5 core destinations and omits secondary routes without dropping them', () => {
   const { w, root, unmount } = setup({ lang: 'en' });
-  assert.equal(
-    root.querySelector('.kt-nav__item[data-route="/behavior"]'),
-    null,
-    'Behavior must not be a rail destination in v2',
+  const railRoutes = Array.from(root.querySelectorAll('.kt-nav__item[data-route]'), (el) =>
+    el.getAttribute('data-route'),
   );
+  assert.deepEqual(railRoutes, ['/inspector', '/library', '/monitor', '/dialects', '/docs']);
+
+  for (const hiddenRoute of ['/behavior', '/live', '/insights', '/blog']) {
+    assert.equal(
+      root.querySelector(`.kt-nav__item[data-route="${hiddenRoute}"]`),
+      null,
+      `${hiddenRoute} must not appear in the primary rail`,
+    );
+  }
   unmount();
   w.close();
 
   const routes = fs.readFileSync(path.join(__dirname, '..', 'lib/locale-routes.js'), 'utf8');
-  assert.match(routes, /['"]behavior['"]/, '/behavior must still resolve as a route');
   const boot = fs.readFileSync(path.join(__dirname, '..', 'public/shell-boot.js'), 'utf8');
-  assert.match(boot, /registerLazy\(\s*['"]behavior['"]/, '/behavior must still be registered');
+  for (const [section, bootId] of [
+    ['behavior', 'behavior'],
+    ['live', 'stream'],
+    ['insights', 'insights'],
+    ['blog', 'blog'],
+  ]) {
+    assert.match(
+      routes,
+      new RegExp(`['"]${section}['"]`),
+      `/${section} must still resolve as a route`,
+    );
+    assert.match(
+      boot,
+      new RegExp(`registerLazy\\(\\s*['"]${bootId}['"]`),
+      `/${section} must still be registered in shell-boot.js`,
+    );
+  }
 });
 
 test('the rail renders line icons, not emoji', () => {
@@ -334,7 +316,7 @@ test('the rail renders line icons, not emoji', () => {
   // glyph, not a section icon — scoping by data-route asks the question this
   // test means: does every place you can NAVIGATE to have an icon.
   const items = root.querySelectorAll('.kt-nav__item[data-route]');
-  assert.ok(items.length >= 7, 'every section is still in the rail');
+  assert.equal(items.length, 5, 'all 5 core sections are in the rail');
   for (const item of items) {
     const svg = item.querySelector('.kt-nav__icon svg');
     assert.ok(svg, `${item.getAttribute('data-route')} must carry an svg icon`);

@@ -6,16 +6,20 @@
    stays for the life of the page, updates its `active` highlight
    in response to popstate / pushState navigation.
 
-   Grouping (WORKBENCH / CONFIGURE / LEARN) — v2 groups by what the
+   Grouping (WORKBENCH / CONFIGURE / LEARN) — groups by what the
    operator is DOING, not by what the thing is:
-     WORKBENCH: Inspector / Streams / Samples   — handling a payload
-     CONFIGURE: Dialects / Insights             — tuning what handling means
-     LEARN:     Docs / Blog                     — reading about it
+     WORKBENCH: Inspector / Samples / Monitor   — handling a payload
+     CONFIGURE: Dialects                        — tuning what handling means
+     LEARN:     Docs                            — reading about it
 
    Behavior left the rail in v2: it is a tab inside the Inspector's
    results, not a destination. Its route (/behavior, registered in
    lib/locale-routes.js + shell-boot.js) still resolves, so existing
    links and bookmarks keep working — only the nav entry is gone.
+   Likewise, /live (Streams), /insights, and /blog are omitted from the
+   primary rail to keep it focused on the 5 core destinations, while
+   remaining valid deep-link routes in lib/locale-routes.js,
+   public/shell-boot.js, and lib/seo.js for bookmarks, direct links, and SEO.
 
    Mobile: below 1024px the sidebar collapses to a drawer (off-canvas),
    togglable by a hamburger button injected into the topbar.
@@ -33,18 +37,13 @@
    label instead of leaving a coloured glyph behind. */
 const ICONS = {
   inspector: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',
-  live:
-    '<path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2' +
-    'M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="1.5"/>',
   library:
     '<path d="M4 4v16"/><path d="M8 4v16"/><rect x="12" y="4" width="8" height="16" rx="1"/>',
   monitor: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
   dialects:
     '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/>' +
     '<circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>',
-  insights: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
   docs: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5Z"/><path d="M8 7h8M8 11h6"/>',
-  blog: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',
 };
 
 function icon(id) {
@@ -76,23 +75,6 @@ export const SECTIONS = [
   },
   {
     group: 'workbench',
-    id: 'live',
-    route: '/live',
-    // Decision A (ROADMAP 2026-06-11): inspector-first; the stream is an
-    // explicitly-labeled preview on synthetic traffic, not the headline.
-    // v2 renames the label to Streams but the "preview" qualifier is a
-    // LIMITATION DISCLOSURE, not decoration — contracts/locales-versioning.md
-    // forbids a locale or a redesign from removing one. It moves into the
-    // badge slot so it survives the shorter label and the collapsed rail.
-    label: { en: 'Streams', uk: 'Стріми', ru: 'Стримы' },
-    // The qualifier survives as the item's title/aria-label (asserted by
-    // tests/shell-nav-chrome) while the rail shows the mockup's status dot —
-    // the disclosure is kept, its 52px text pill is not.
-    badge: { en: 'preview', uk: 'прев’ю', ru: 'превью' },
-    badgeKind: 'status',
-  },
-  {
-    group: 'workbench',
     id: 'library',
     route: '/library',
     // Renamed in the rail only. The route stays /library: renaming a live
@@ -113,22 +95,10 @@ export const SECTIONS = [
     label: { en: 'Dialects', uk: 'Діалекти', ru: 'Диалекты' },
   },
   {
-    group: 'configure',
-    id: 'insights',
-    route: '/insights',
-    label: { en: 'Insights', uk: 'Інсайти', ru: 'Аналитика' },
-  },
-  {
     group: 'learn',
     id: 'docs',
     route: '/docs',
     label: { en: 'Docs', uk: 'Доки', ru: 'Доки' },
-  },
-  {
-    group: 'learn',
-    id: 'blog',
-    route: '/blog',
-    label: { en: 'Blog', uk: 'Блог', ru: 'Блог' },
   },
 ];
 
