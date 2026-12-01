@@ -690,6 +690,7 @@
       'badge.valid': 'valid',
       'badge.invalid': 'invalid',
       'badge.url_request': 'URL request',
+      'badge.vast_xml': 'VAST XML',
     },
     ru: {
       // ── action-button flash statuses (post-success label swap) ──
@@ -1009,12 +1010,14 @@
   I18N.uk['badge.valid'] = 'валідний';
   I18N.uk['badge.invalid'] = 'невалідний';
   I18N.uk['badge.url_request'] = 'URL-запит';
+  I18N.uk['badge.vast_xml'] = 'VAST XML';
   I18N.uk['history.empty'] = 'Історія порожня — встав запит щоб почати';
   I18N.en['history.empty'] = 'History empty — paste a request to get started';
   I18N.ru['badge.empty'] = 'пусто';
   I18N.ru['badge.valid'] = 'валидный';
   I18N.ru['badge.invalid'] = 'невалидный';
   I18N.ru['badge.url_request'] = 'URL-запрос';
+  I18N.ru['badge.vast_xml'] = 'VAST XML';
   I18N.ru['history.empty'] = 'История пустая — вставь запрос чтобы начать';
 
   // Ad-preview empty hint — was hardcoded UK in ortbtools.app.js setAdPreview;
@@ -1023,6 +1026,10 @@
   I18N.en['preview.no_adm'] = 'No renderable creative (adm/iurl) in response';
   I18N.uk['preview.no_adm'] = 'У відповіді немає креативу для показу (adm/iurl)';
   I18N.ru['preview.no_adm'] = 'В ответе нет креатива для показа (adm/iurl)';
+
+  I18N.en['toast.routed_to_response'] = 'Moved to Response pane';
+  I18N.uk['toast.routed_to_response'] = 'Перенесено у вкладку Response';
+  I18N.ru['toast.routed_to_response'] = 'Перенесено во вкладку Response';
 
   // ── Tier-2 i18n batch (2026-05-09 v0.15.0) ──
   // 21 strings that were still hardcoded UK in ortbtools.app.js after the

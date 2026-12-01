@@ -31,6 +31,7 @@ import { mountInspector } from '/ortbtools.app.js';
 import { loadSpecimenIntoEditor } from '/modules/inspector/specimen-handoff.js';
 import { extractSmartPayload } from './smart-paste.js';
 import { formatXmlPretty, summarizeVastXml } from './vast-inspect.js';
+import { isVastXmlInput, isUnambiguousResponseJson } from './request-input.js';
 
 // Bundle hash for the inspector module. The literal `__INSPECTOR_BUNDLE_HASH__`
 // is replaced at serve time by server.js → injectModuleBundleHashes() with the
@@ -329,7 +330,39 @@ export function setupWorkbenchPolish(root, ctx) {
     }
   }
 
-  // Smart paste on #bidReq and #bidRes
+  function shouldAutoRouteToResponse(candidateText) {
+    if (!bidRes || bidRes.value.trim().length > 0) return false;
+    if (isVastXmlInput(candidateText)) return true;
+    try {
+      return isUnambiguousResponseJson(JSON.parse(candidateText));
+    } catch {
+      return false;
+    }
+  }
+
+  function routePayloadToResponse(text, extractedFrom) {
+    if (!bidRes) return false;
+    if (bidReq && bidReq.value !== '') {
+      bidReq.value = '';
+      bidReq.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    bidRes.value = text;
+    bidRes.dispatchEvent(new Event('input', { bubbles: true }));
+    if (typeof window.showPayloadSide === 'function') {
+      window.showPayloadSide('res');
+    }
+    if (extractedFrom) notifySmartPaste(extractedFrom);
+    const routedMsg =
+      typeof window.t === 'function'
+        ? window.t('toast.routed_to_response')
+        : 'Moved to Response pane';
+    if (typeof window.showToast === 'function') window.showToast(routedMsg, 'info');
+    else if (typeof ctx?.toast === 'function') ctx.toast(routedMsg, 'info');
+    else window.toast?.(routedMsg, 'info');
+    return true;
+  }
+
+  // Smart paste + response auto-routing on #bidReq and #bidRes
   [bidReq, bidRes].forEach((el) => {
     if (!el) return;
     el.addEventListener(
@@ -337,7 +370,16 @@ export function setupWorkbenchPolish(root, ctx) {
       (e) => {
         if (ctx.signal.aborted) return;
         const pasted = e.clipboardData?.getData('text');
+        if (!pasted) return;
         const res = extractSmartPayload(pasted);
+        const candidate = res ? res.text : pasted;
+        const replacingAll =
+          !el.value.trim() || (el.selectionStart === 0 && el.selectionEnd === el.value.length);
+        if (el === bidReq && replacingAll && shouldAutoRouteToResponse(candidate)) {
+          e.preventDefault();
+          routePayloadToResponse(candidate, res?.extractedFrom || null);
+          return;
+        }
         if (!res) return;
         e.preventDefault();
         el.value = res.text;
@@ -363,7 +405,13 @@ export function setupWorkbenchPolish(root, ctx) {
         if (ctx.signal.aborted) return;
         if (text) {
           const res = extractSmartPayload(text);
-          el.value = res ? res.text : text;
+          const candidate = res ? res.text : text;
+          if (el === bidReq && shouldAutoRouteToResponse(candidate)) {
+            routePayloadToResponse(candidate, res?.extractedFrom || null);
+            bidRes?.focus();
+            return;
+          }
+          el.value = candidate;
           el.focus();
           el.dispatchEvent(new Event('input', { bubbles: true }));
           if (res) notifySmartPaste(res.extractedFrom);

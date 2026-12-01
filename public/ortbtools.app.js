@@ -38,10 +38,15 @@ import { mountInspection } from '/modules/inspector/inspection.js';
 import { session } from '/core/session.js';
 import { enhanceSelectControls } from '/modules/inspector/select-control.js';
 import {
+  isUnambiguousResponseJson,
+  isVastXmlInput,
   parseRequestInput,
+  parseResponseInput,
   renderInputBadge,
   serializeRequestInput,
+  serializeResponseInput,
 } from '/modules/inspector/request-input.js';
+import { formatXmlPretty } from '/modules/inspector/vast-inspect.js';
 
 export async function mountInspector(root, ctx) {
   'use strict';
@@ -250,7 +255,12 @@ export async function mountInspector(root, ctx) {
     format(id, btn) {
       try {
         const el = $(id);
-        setEditorValue(id, JSON.stringify(JSON.parse(el.value), null, 2));
+        if (id === 'bidRes' && isVastXmlInput(el.value)) {
+          const formatted = formatXmlPretty(el.value);
+          setEditorValue(id, formatted || el.value);
+        } else {
+          setEditorValue(id, JSON.stringify(JSON.parse(el.value), null, 2));
+        }
         updateCharCount(id);
         updateJsonBadge(id);
         flashButtonStatus(btn, 'button.status.formatted');
@@ -1058,7 +1068,10 @@ export async function mountInspector(root, ctx) {
     // HTTP(S) feed URL. Give the latter an explicit state instead of the
     // misleading red "invalid JSON" badge. The response editor remains
     // JSON-only.
-    renderInputBadge(el.value, badge, t, { allowUrl: id === 'bidReq' });
+    renderInputBadge(el.value, badge, t, {
+      allowUrl: id === 'bidReq',
+      allowVast: id === 'bidRes',
+    });
   }
 
   // ── Ad preview helpers ────────────────────────────────────────
@@ -4269,6 +4282,16 @@ export async function mountInspector(root, ctx) {
    * @returns {{seatIndex: number, bidIndex: number, marker: string}[]}
    */
   function creativeCandidatesFor(res) {
+    if (typeof res === 'string' && res.trim()) {
+      const vast = window.OrtbtoolsVastShape;
+      const isVast =
+        vast && typeof vast.isVastShape === 'function'
+          ? vast.isVastShape(res)
+          : /<(?:[A-Za-z_][A-Za-z0-9_.-]*:)?VAST(?![A-Za-z0-9_.:-])/i.test(res);
+      if (isVast) {
+        return [{ seatIndex: 0, bidIndex: 0, marker: 'VAST XML' }];
+      }
+    }
     // 031: a 3.0 response nests its seatbid under the envelope. Without this
     // unwrap a multi-bid 3.0 response enumerated ZERO candidates and offered
     // no selector at all, while the resolver below could resolve them.
@@ -4347,6 +4370,45 @@ export async function mountInspector(root, ctx) {
    * }}
    */
   function resolveCreativeAt(req, res, seatIndex, bidIndex) {
+    if (typeof res === 'string' && res.trim() && seatIndex === 0 && bidIndex === 0) {
+      const vast = window.OrtbtoolsVastShape;
+      const isVast =
+        vast && typeof vast.isVastShape === 'function'
+          ? vast.isVastShape(res)
+          : /<(?:[A-Za-z_][A-Za-z0-9_.-]*:)?VAST(?![A-Za-z0-9_.:-])/i.test(res);
+      if (isVast) {
+        const reqEnvelope = unwrapRequestEnvelope(req);
+        return {
+          adm: res,
+          bid: {},
+          seat: null,
+          material: null,
+          pushMaterial: null,
+          identity: null,
+          bidCur: 'USD',
+          priceText: '—',
+          previewDims: null,
+          previewMacroContext: {
+            auctionId: (reqEnvelope && reqEnvelope.id) || '',
+            responseBidId: '',
+            bidId: '',
+            impid: '',
+            seat: '',
+            adid: '',
+            currency: 'USD',
+            bidPrice: '',
+            price: '',
+            lossCode: '',
+            mbr: '',
+            minToWin: '',
+            multiplier: '',
+            impTs: '',
+            discountPct: '',
+            discountCpm: '',
+          },
+        };
+      }
+    }
     const responseView = window.OrtbtoolsAuctionView.buildResponseView(res, { consumer: 'ui' });
     const descriptor =
       responseView &&
@@ -4870,6 +4932,8 @@ export async function mountInspector(root, ctx) {
     // request-only / response-only branches take it from there.
     if (!paneText) return;
     if (allowUrlString && typeof value === 'string') return;
+    if (paneLabelKey === 'peek.label.bid_res' && typeof value === 'string' && isVastXmlInput(value))
+      return;
     // The response pane legitimately holds an ARRAY root: the push-materials
     // feed is a JSON list, the backend validates it as one, and detection has
     // claimed the array shape since before 013. Rejecting it here refused the
@@ -5147,12 +5211,152 @@ export async function mountInspector(root, ctx) {
     resetAnalysisArtifacts();
   }
 
+  function isAutoRoutableResponseText(text) {
+    if (typeof text !== 'string' || !text.trim()) return false;
+    if (isVastXmlInput(text)) return true;
+    try {
+      return isUnambiguousResponseJson(JSON.parse(text));
+    } catch {
+      return false;
+    }
+  }
+
+  function computePlacementStats(imps, req, res, creativeCandidates, detectedFormat) {
+    const counts = { banner: 0, video: 0, native: 0, audio: 0 };
+    if (Array.isArray(imps) && imps.length > 0) {
+      counts.banner = imps.filter((i) => i && i.banner).length;
+      counts.video = imps.filter((i) => i && i.video).length;
+      counts.native = imps.filter((i) => i && i.native).length;
+      counts.audio = imps.filter((i) => i && i.audio).length;
+      return counts;
+    }
+    const fmtList =
+      detectedFormat && Array.isArray(detectedFormat.formats) ? detectedFormat.formats : [];
+    if (typeof res === 'string' && isVastXmlInput(res)) {
+      if (fmtList.includes('audio') && !fmtList.includes('video')) counts.audio = 1;
+      else counts.video = 1;
+      return counts;
+    }
+    if (Array.isArray(creativeCandidates) && creativeCandidates.length > 0) {
+      const classifier = window.OrtbtoolsCreativeClassify;
+      for (const cand of creativeCandidates) {
+        const resolved = resolveCreativeAt(req, res, cand.seatIndex, cand.bidIndex);
+        const bid = resolved && resolved.bid;
+        const mtype = bid && Number(bid.mtype);
+        if (mtype === 1) {
+          counts.banner++;
+          continue;
+        }
+        if (mtype === 2) {
+          counts.video++;
+          continue;
+        }
+        if (mtype === 3) {
+          counts.audio++;
+          continue;
+        }
+        if (mtype === 4) {
+          counts.native++;
+          continue;
+        }
+        const media = bid && bid.media && (bid.media.ad || bid.media);
+        if (media && typeof media === 'object') {
+          if (media.video) {
+            counts.video++;
+            continue;
+          }
+          if (media.audio) {
+            counts.audio++;
+            continue;
+          }
+          if (media.native) {
+            counts.native++;
+            continue;
+          }
+          if (media.display) {
+            if (media.display.native) counts.native++;
+            else counts.banner++;
+            continue;
+          }
+        }
+        if (bid && bid.native) {
+          counts.native++;
+          continue;
+        }
+        const adm = resolved && resolved.adm;
+        if (adm && classifier && typeof classifier.classify === 'function') {
+          const kind = classifier.classify(String(adm)).kind;
+          if (kind === 'vast') {
+            if (fmtList.includes('audio') && !fmtList.includes('video')) counts.audio++;
+            else counts.video++;
+            continue;
+          }
+          if (kind === 'native') {
+            counts.native++;
+            continue;
+          }
+          if (kind === 'markup') {
+            counts.banner++;
+            continue;
+          }
+        }
+        if (resolved && resolved.pushMaterial) {
+          counts.native++;
+        }
+      }
+      if (counts.banner + counts.video + counts.native + counts.audio === 0) {
+        for (const f of ['banner', 'video', 'native', 'audio']) {
+          if (fmtList.includes(f)) counts[f] = 1;
+        }
+      }
+      return counts;
+    }
+    for (const f of ['banner', 'video', 'native', 'audio']) {
+      if (fmtList.includes(f)) counts[f] = 1;
+    }
+    return counts;
+  }
+
+  function renderQuickStats(imps, req, res, creativeCandidates, detectedFormat) {
+    const counts = computePlacementStats(imps, req, res, creativeCandidates, detectedFormat);
+    const el = $('quickStats');
+    if (el) {
+      el.innerHTML =
+        statBox(counts.banner, 'banners') +
+        statBox(counts.video, 'videos') +
+        statBox(counts.native, 'native') +
+        statBox(counts.audio, 'audio');
+    }
+  }
+
   window.runAnalysis = async function (fromHist) {
     // `runAnalysis` is intentionally exposed for share/shortcut/lang-change
     // callers before the module finishes mounting. Every entry point must
     // still wait for the authenticated probe source, or an early external
     // call can create an unmeasured allow-scripts iframe.
     clearResultsForEmpty();
+    // Auto-route an unambiguous BidResponse JSON or raw VAST XML pasted/typed
+    // into Request (#bidReq) while Response (#bidRes) is empty.
+    if (!fromHist) {
+      const preReqVal = $('bidReq').value;
+      const preResVal = $('bidRes').value;
+      if ((!preResVal || !preResVal.trim()) && isAutoRoutableResponseText(preReqVal)) {
+        const preRawBytes =
+          _prettyPrintedReq !== null && preReqVal === _prettyPrintedReq
+            ? _rawBeforePretty
+            : preReqVal;
+        _rawBeforePretty = null;
+        _prettyPrintedReq = null;
+        _rawBeforePrettyRes = preRawBytes;
+        _prettyPrintedRes = preReqVal;
+        setEditorValue('bidRes', preReqVal, true);
+        setEditorValue('bidReq', '', true);
+        updateCharCount('bidReq');
+        updateCharCount('bidRes');
+        showPayloadSide('res');
+        toast(t('toast.routed_to_response'), 'info');
+      }
+    }
     const reqVal = fromHist ? fromHist.req : $('bidReq').value;
     // If the pane still holds our own pretty-print, the bytes the operator
     // pasted are the ones we stashed before rewriting it. See the pretty-print
@@ -5195,7 +5399,7 @@ export async function mountInspector(root, ctx) {
       // fails AND the text looks like a URL, pass it through verbatim;
       // the server's validate() will route it to the URL_REQUEST branch.
       const req = parseRequestInput(reqVal);
-      const res = resVal ? JSON.parse(resVal) : {};
+      const res = parseResponseInput(resVal);
       // `JSON.parse` accepts every JSON value, not just an object: `null`,
       // `[]`, `42` and `"x"` all parse fine. Pre-fix the only gate was
       // `typeof req === 'object'`, and `typeof null === 'object'` — so a pane
@@ -5231,7 +5435,7 @@ export async function mountInspector(root, ctx) {
           setEditorValue('bidReq', JSON.stringify(req, null, 2), true);
           _prettyPrintedReq = $('bidReq').value;
         }
-        if (resVal) {
+        if (resVal && typeof res === 'object') {
           // Same bookkeeping as the request pane above: the pretty-print is
           // what erases a duplicate key or an oversized integer's spelling, so
           // remember the text it replaced or the second analyse reports less
@@ -5449,18 +5653,8 @@ export async function mountInspector(root, ctx) {
             return urlSlotCardHtml(req, null);
           })();
 
-      // Quick stats (right sidebar)
-      const counts = {
-        banner: imps.filter((i) => i.banner).length,
-        video: imps.filter((i) => i.video).length,
-        native: imps.filter((i) => i.native).length,
-        audio: imps.filter((i) => i.audio).length,
-      };
-      $('quickStats').innerHTML =
-        statBox(counts.banner, 'banners') +
-        statBox(counts.video, 'videos') +
-        statBox(counts.native, 'native') +
-        statBox(counts.audio, 'audio');
+      // Quick stats (Creative tab placement stats — updated again once server meta.format arrives)
+      renderQuickStats(imps, req, res, creativeCandidates, null);
       setTabBadge('inspectorBadge', { text: imps.length || '' });
 
       // Backend analysis (validation + semantic crosscheck)
@@ -5626,6 +5820,7 @@ export async function mountInspector(root, ctx) {
           // Painted into the left-sidebar "Підсумок" panel as colour-coded
           // chips. Hidden gracefully when nothing was detected.
           paintFormatSummary((j.meta && j.meta.format) || null);
+          renderQuickStats(imps, req, res, creativeCandidates, (j.meta && j.meta.format) || null);
           // Show humanised status to the user; stash raw canonical status
           // ('errors'/'warnings'/'clean'/'invalid') on a data-attribute so
           // confirmSave can read it without parsing localised text.
@@ -5836,6 +6031,25 @@ export async function mountInspector(root, ctx) {
         setTabBadge('crossBadge', { text: '—', severity: null });
       }
 
+      // Smart result tab auto-selection when starting from the default Impressions tab
+      // (never interrupt users actively working in tDiff, tMigrate, tCreative, etc.).
+      const activeTabPanel = document.querySelector('.tab-content.active');
+      const activeTabId = activeTabPanel ? activeTabPanel.id : '';
+      if (activeTabId === 'tInspector' && !fromHist) {
+        const hasErrorsOrWarnings =
+          validation &&
+          Array.isArray(validation.findings) &&
+          validation.findings.some((f) => f.level === 'error' || f.level === 'warning');
+        if (imps.length === 0 && typeof req !== 'string') {
+          const targetTab = hasErrorsOrWarnings || !adm ? 'tValidation' : 'tCreative';
+          const targetBtn = document.querySelector('.tab-btn[data-target="' + targetTab + '"]');
+          if (targetBtn) window.switchTab(targetBtn, targetTab);
+        } else if (validation && validation.status === 'errors') {
+          const targetBtn = document.querySelector('.tab-btn[data-target="tValidation"]');
+          if (targetBtn) window.switchTab(targetBtn, 'tValidation');
+        }
+      }
+
       outcome = 'success';
 
       // History — push to the in-memory ring + persist to localStorage so
@@ -5849,7 +6063,7 @@ export async function mountInspector(root, ctx) {
           // would persist a quote-wrapped JSON scalar, so loading History
           // would visibly mutate the original request.
           req: serializeRequestInput(req),
-          res: resVal ? JSON.stringify(res, null, 2) : '',
+          res: resVal ? serializeResponseInput(res) : '',
           title: entity,
           status,
           // Superseded by historyTime(), which formats from `ts` at render

@@ -31,6 +31,7 @@ const { validateResponse30 } = require('./rules-response-30');
 const { validateFeedResponse } = require('./rules-feed');
 const { validateExadsRequest } = require('./vendor-exads');
 const { validateUrlRequest } = require('./rules-request-url');
+const { validateVast } = require('./rules-vast');
 const { validateRawJson } = require('./rules-raw-json');
 const { validateUnknownFields } = require('./rules-unknown-fields');
 const { validateConsent } = require('./rules-consent');
@@ -243,7 +244,22 @@ function validate(payload, opts) {
   // Returns early — URL_REQUEST has no oRTB version axis to pin, no
   // plugin pass, no crosscheck input (response side handles that itself).
   if (typeof payload === 'string') {
-    if (detectType(payload) !== TYPES.URL_REQUEST) {
+    const strType = detectType(payload);
+    if (strType === TYPES.VAST_XML) {
+      const vastFindings = runFamily('vast', () => validateVast(payload, ''), []);
+      return finalize(
+        {
+          type: TYPES.VAST_XML,
+          version: { version: VERSIONS.UNKNOWN, confidence: 0, signals: [] },
+          findings: vastFindings,
+        },
+        null,
+        locale,
+        disabledRules,
+        strictness,
+      );
+    }
+    if (strType !== TYPES.URL_REQUEST) {
       return finalize(
         {
           type: TYPES.UNKNOWN,
