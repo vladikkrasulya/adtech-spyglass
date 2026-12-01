@@ -109,7 +109,9 @@ test('ceilings: the model client enforces limits on real returned suggestions in
     globalThis,
     'fetch',
     async () =>
-      new Response(JSON.stringify({ response: JSON.stringify(modelAnswer), model: 'gemma4-prod' })),
+      new Response(
+        JSON.stringify({ response: JSON.stringify(modelAnswer), model: 'qwen-translate:latest' }),
+      ),
   );
   const cases = [
     { key: 'enabled', value: true, label: 'ignore', raw: 0.6, expected: 0.5 },
