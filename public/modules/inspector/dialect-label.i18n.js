@@ -375,6 +375,11 @@
         ru: 'Не удалось сохранить разметку.',
       },
       // ── AI explain findings modal ──
+      'dialect.label.explain.btn': {
+        en: '✦ Explain findings',
+        uk: '✦ Пояснити зауваження',
+        ru: '✦ Объяснить замечания',
+      },
       'dialect.label.explain.title': {
         en: 'AI findings explanation',
         uk: 'AI-пояснення зауважень',

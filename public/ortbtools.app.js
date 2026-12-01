@@ -3513,7 +3513,22 @@ export async function mountInspector(root, ctx) {
           '</section>'
         );
       }).join('');
-      return '<div class="findings-list findings-grouped">' + sections + '</div>';
+      const hasExplainable = findings.some(
+        (f) =>
+          f.level === 'error' ||
+          f.level === 'danger' ||
+          f.level === 'warning' ||
+          f.level === 'question',
+      );
+      const explainBar =
+        hasExplainable &&
+        window.OrtbtoolsDialectLabel &&
+        typeof window.OrtbtoolsDialectLabel.explainCurrentFindings === 'function'
+          ? '<div class="findings-explain-bar" style="display:flex;justify-content:flex-end;margin-bottom:var(--space-2)"><button type="button" class="btn btn-ghost btn-sm" data-action="explain-findings">' +
+            escapeHtml(t('dialect.label.explain.btn')) +
+            '</button></div>'
+          : '';
+      return explainBar + '<div class="findings-list findings-grouped">' + sections + '</div>';
     }
 
     container.innerHTML = (headerHtml || '') + groupsHtml();
@@ -8277,6 +8292,12 @@ export async function mountInspector(root, ctx) {
           // — top bar / chrome —
           case 'analyze':
             return runAnalysis();
+          case 'explain-findings':
+            return (
+              window.OrtbtoolsDialectLabel &&
+              typeof window.OrtbtoolsDialectLabel.explainCurrentFindings === 'function' &&
+              window.OrtbtoolsDialectLabel.explainCurrentFindings()
+            );
           case 'sim-bids': {
             // Lazy-load the simulate module on first click.
             if (typeof window.openSimBidsModal === 'function') {
