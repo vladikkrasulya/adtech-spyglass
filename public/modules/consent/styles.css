@@ -1,0 +1,401 @@
+/* ============================================================
+   public/modules/consent/styles.css — Privacy & Consent Inspector
+   Signal v2 design tokens only. Every font-size uses --fs-*.
+   ============================================================ */
+
+.consent-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* ── Top status strip ─────────────────────────────────────── */
+
+.consent-pill-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.consent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--fs-mono);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.consent-pill__label {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.consent-pill__val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.consent-pill--ok {
+  border-color: var(--success);
+  background: rgba(21, 128, 61, 0.08);
+}
+.consent-pill--ok .consent-pill__val {
+  color: var(--success);
+}
+
+.consent-pill--warn {
+  border-color: var(--warning);
+  background: rgba(245, 158, 11, 0.1);
+}
+.consent-pill--warn .consent-pill__val {
+  color: var(--warning);
+}
+
+.consent-pill--error {
+  border-color: var(--danger);
+  background: rgba(220, 38, 38, 0.1);
+}
+.consent-pill--error .consent-pill__val {
+  color: var(--danger);
+}
+
+.consent-pill--info {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.consent-pill--info .consent-pill__val {
+  color: var(--accent);
+}
+
+/* ── Shared card chrome ───────────────────────────────────── */
+
+.consent-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  min-width: 0;
+}
+
+.consent-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.consent-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.consent-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.consent-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--text-muted);
+}
+
+.consent-badge--ok {
+  border-color: var(--success);
+  background: rgba(21, 128, 61, 0.1);
+  color: var(--success);
+}
+
+.consent-badge--warn {
+  border-color: var(--warning);
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--warning);
+}
+
+.consent-badge--error {
+  border-color: var(--danger);
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--danger);
+}
+
+.consent-badge--info {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.consent-path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+  word-break: break-word;
+}
+
+/* ── Clean / Empty banners ────────────────────────────────── */
+
+.consent-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.consent-banner--clean {
+  border-color: var(--success);
+  background: rgba(21, 128, 61, 0.08);
+  color: var(--success);
+  font-weight: 500;
+}
+
+/* ── Conflicts list ───────────────────────────────────────── */
+
+.consent-conflicts-card {
+  border-color: var(--border-strong);
+}
+
+.consent-conflict-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.consent-conflict-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+}
+
+.consent-conflict-item--error {
+  border-left: 3px solid var(--danger);
+  background: rgba(220, 38, 38, 0.06);
+}
+
+.consent-conflict-item--warning {
+  border-left: 3px solid var(--warning);
+  background: rgba(245, 158, 11, 0.07);
+}
+
+.consent-conflict-item--info {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.consent-conflict-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.consent-conflict-item__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.consent-conflict-item__detail {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.consent-conflict-item__paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.consent-path-chip {
+  display: inline-block;
+  padding: 1px var(--space-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+}
+
+/* ── Metadata grids ───────────────────────────────────────── */
+
+.consent-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+
+.consent-meta-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  min-width: 0;
+}
+
+.consent-meta-cell__label {
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.consent-meta-cell__value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* ── Purposes & Special Features tables ───────────────────── */
+
+.consent-subhead {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.consent-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.consent-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.consent-table th {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.consent-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.consent-table tr:last-child td {
+  border-bottom: none;
+}
+
+.consent-table__id {
+  width: 3rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.consent-table__flag {
+  width: 5.5rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.consent-flag--yes {
+  color: var(--success);
+}
+
+.consent-flag--no {
+  color: var(--text-dim);
+}
+
+/* ── Vendor & GPP section chips ───────────────────────────── */
+
+.consent-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.consent-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text);
+}
+
+.consent-raw-preview {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ── Two-column layout for GPP & US Privacy when both exist ─ */
+
+.consent-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
