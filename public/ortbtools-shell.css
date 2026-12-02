@@ -353,3 +353,37 @@
 .kt-shell:has(#app-root.workbench) .kt-nav__status {
   display: none;
 }
+
+/* Slim top progress bar during SPA section activation */
+.kt-route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--accent, #0284c7) 50%, transparent 100%);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  transition: opacity 0.15s ease;
+}
+.kt-route-progress.is-active {
+  opacity: 1;
+  animation: kt-route-slide 1.1s ease-in-out infinite;
+}
+@keyframes kt-route-slide {
+  0% {
+    background-position: -40% 0;
+  }
+  100% {
+    background-position: 140% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kt-route-progress.is-active {
+    animation: none;
+    background: var(--accent, #0284c7);
+  }
+}

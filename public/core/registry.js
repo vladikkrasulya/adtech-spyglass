@@ -138,10 +138,15 @@ export async function activate(id, root) {
       modules.set(id, mod);
     }
     next.mod = mod;
-    // Required resources load before teardown. A stale deferred import, failed
-    // stylesheet or rejected template leaves the current editor and handlers live.
-    const sheet = mod.css ? await ensureStylesheet(mod.css, controller.signal) : null;
-    const prepared = typeof mod.prepare === 'function' ? await mod.prepare(ctx) : undefined;
+    // Required resources load in parallel before teardown. A stale deferred import,
+    // failed stylesheet or rejected template leaves the current editor and handlers live.
+    const deferMedia = active !== null;
+    const [sheet, prepared] = await Promise.all([
+      mod.css
+        ? ensureStylesheet(mod.css, controller.signal, { deferMedia })
+        : Promise.resolve(null),
+      typeof mod.prepare === 'function' ? mod.prepare(ctx) : Promise.resolve(undefined),
+    ]);
     controller.signal.throwIfAborted();
     if (attempt !== activation) throw new DOMException('Navigation replaced', 'AbortError');
     await deactivateCurrent();
@@ -215,7 +220,7 @@ function runCleanups(list) {
 // Required section styles are prepared before the old section is removed.
 // Successful links persist; failed and aborted new links never become ready.
 const cssReady = new Map();
-function ensureStylesheet(href, signal) {
+function ensureStylesheet(href, signal, { deferMedia = true } = {}) {
   signal.throwIfAborted();
   const abs = new URL(href, window.location.href).href;
   if (cssReady.has(abs)) return Promise.resolve(cssReady.get(abs));
@@ -250,7 +255,7 @@ function ensureStylesheet(href, signal) {
     if (!existing) {
       link.rel = 'stylesheet';
       link.href = abs;
-      link.media = 'not all';
+      if (deferMedia) link.media = 'not all';
       document.head.appendChild(link);
     }
   });
