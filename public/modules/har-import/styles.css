@@ -1,0 +1,671 @@
+/* ============================================================
+   public/modules/har-import/styles.css — HAR / NDJSON Batch
+   Importer modal + Prebid ext.prebid diagnostic card styles.
+
+   Type scale: strictly --fs-* tokens (zero raw px font-size).
+   ============================================================ */
+
+.har-modal-card {
+  width: min(980px, 96vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-y: auto;
+}
+
+.har-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.har-modal-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.har-modal-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  letter-spacing: 0.04em;
+}
+
+.har-privacy-note {
+  margin: 0;
+  font-size: var(--fs-mono);
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+}
+
+.har-close-btn {
+  flex-shrink: 0;
+  font-size: var(--fs-md);
+  line-height: 1;
+}
+
+.har-dropzone {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  transition:
+    border-color var(--t-fast, 120ms ease),
+    background var(--t-fast, 120ms ease);
+}
+
+.har-dropzone.is-dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.har-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.har-dropzone-text {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.har-paste-row {
+  margin-bottom: 0;
+}
+
+.har-paste-input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--fs-chip);
+  line-height: 1.45;
+  min-height: 96px;
+}
+
+.har-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.har-error-banner {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(220, 38, 38, 0.32);
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--badge-danger-ink, var(--danger));
+  font-size: var(--fs-sm);
+}
+
+.har-error-banner[hidden],
+.har-results[hidden] {
+  display: none;
+}
+
+.har-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.har-results-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.har-summary-stats {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+}
+
+.har-filter-input {
+  min-width: min(280px, 100%);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-chip);
+}
+
+.har-filter-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.har-kind-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.har-kind-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-chip, 3px);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  cursor: pointer;
+}
+
+.har-kind-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+  font-weight: 600;
+}
+
+.har-kind-count {
+  opacity: 0.78;
+}
+
+.har-table-wrap {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+.har-tx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.har-tx-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-2, var(--bg));
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.har-tx-row {
+  cursor: pointer;
+  transition: background var(--t-fast, 120ms ease);
+}
+
+.har-tx-row:hover {
+  background: var(--bg);
+}
+
+.har-tx-row td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.har-host-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.har-method-pill {
+  padding: 1px 6px;
+  border-radius: var(--r-chip, 3px);
+  border: 1px solid var(--border);
+  background: var(--bg-2, var(--bg));
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.har-host-name {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.har-path-line {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 290px;
+}
+
+.har-kind-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.har-kind-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: var(--r-chip, 3px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 600;
+}
+
+.har-kind--prebid {
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+}
+
+.har-kind--ortb {
+  background: rgba(21, 128, 61, 0.12);
+  color: var(--badge-success-ink, var(--success));
+}
+
+.har-kind--vast {
+  background: rgba(109, 40, 217, 0.12);
+  color: var(--badge-reference-ink, var(--accent));
+}
+
+.har-kind--nobid {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--badge-warning-ink, var(--warning-text, var(--warning)));
+}
+
+.har-kind--single {
+  background: var(--bg-2, var(--bg));
+  color: var(--text-muted);
+}
+
+.har-bidders-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.har-bidder-chip,
+.har-bidder-more {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--r-chip, 3px);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+}
+
+.har-cell-counts {
+  font-family: var(--font-mono);
+  font-size: var(--fs-chip);
+  white-space: nowrap;
+}
+
+.har-counts-main {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.har-price-chip {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-mono);
+  color: var(--badge-success-ink, var(--success));
+}
+
+.har-status-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--r-chip, 3px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 600;
+}
+
+.har-status-pill.is-ok {
+  background: rgba(21, 128, 61, 0.12);
+  color: var(--badge-success-ink, var(--success));
+}
+
+.har-status-pill.is-warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--badge-warning-ink, var(--warning-text, var(--warning)));
+}
+
+.har-status-pill.is-danger {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--badge-danger-ink, var(--danger));
+}
+
+.har-status-pill.is-muted {
+  background: var(--bg-2, var(--bg));
+  color: var(--text-dim);
+}
+
+.har-cell-latency {
+  font-family: var(--font-mono);
+  font-size: var(--fs-chip);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.har-empty-row td {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+/* ── Prebid Server / ext.prebid Diagnostic Panel ────────────────── */
+
+.prebid-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.prebid-panel--empty {
+  gap: var(--space-2);
+  background: var(--bg);
+}
+
+.prebid-empty-title,
+.prebid-panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prebid-empty-hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.prebid-panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.prebid-flag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.prebid-flag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-chip, 3px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  border: 1px solid var(--border);
+}
+
+.prebid-flag--info {
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+.prebid-flag--ok {
+  background: rgba(21, 128, 61, 0.1);
+  color: var(--badge-success-ink, var(--success));
+  border-color: rgba(21, 128, 61, 0.25);
+}
+
+.prebid-flag--muted {
+  background: var(--bg);
+  color: var(--text-dim);
+}
+
+.prebid-flag--alias {
+  background: rgba(109, 40, 217, 0.1);
+  color: var(--badge-reference-ink, var(--accent));
+  border-color: rgba(109, 40, 217, 0.25);
+}
+
+.prebid-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.prebid-section-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.prebid-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.prebid-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+
+.prebid-alert--danger {
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  color: var(--badge-danger-ink, var(--danger));
+}
+
+.prebid-alert--warn {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: var(--badge-warning-ink, var(--warning-text, var(--warning)));
+}
+
+.prebid-alert-bidder {
+  font-family: var(--font-mono);
+  font-size: var(--fs-chip);
+  font-weight: 700;
+}
+
+.prebid-alert-msg {
+  font-size: var(--fs-sm);
+}
+
+.prebid-latency-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prebid-latency-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.prebid-latency-bidder {
+  font-family: var(--font-mono);
+  font-size: var(--fs-chip);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prebid-latency-track {
+  height: 8px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--bg-2, var(--bg));
+  overflow: hidden;
+}
+
+.prebid-latency-fill {
+  height: 100%;
+  border-radius: var(--r-pill, 999px);
+}
+
+.prebid-latency-fill.is-accent {
+  background: var(--accent);
+}
+
+.prebid-latency-fill.is-warn {
+  background: var(--warning);
+}
+
+.prebid-latency-fill.is-danger {
+  background: var(--danger);
+}
+
+.prebid-latency-ms {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.prebid-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prebid-matrix-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.prebid-matrix-imp {
+  font-family: var(--font-mono);
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  color: var(--text);
+  min-width: 96px;
+}
+
+.prebid-matrix-bidders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.prebid-targeting-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.prebid-targeting-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+}
+
+.prebid-targeting-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+}
+
+.prebid-meta-pill {
+  padding: 1px 6px;
+  border-radius: var(--r-chip, 3px);
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+}
+
+.prebid-kv-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prebid-kv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--r-chip, 3px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+}
+
+.prebid-kv-key {
+  color: var(--accent-text, var(--accent));
+  font-weight: 600;
+}
+
+.prebid-kv-sep {
+  color: var(--text-dim);
+}
+
+.prebid-kv-val {
+  color: var(--text);
+}
+
+.prebid-muted-text {
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+}
