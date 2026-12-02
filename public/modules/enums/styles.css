@@ -1,0 +1,287 @@
+/* ============================================================
+   modules/enums/styles.css — Human View Enum Decoder UI.
+   Signal v2 craft: crisp hairlines, tabular mono paths, amber
+   warning highlight for non-standard codes, zero raw px font sizes.
+   ============================================================ */
+
+.enums-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* ── Header toolbar ──────────────────────────────────────────── */
+
+.enums-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.enums-toolbar-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.enums-toolbar-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.enums-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs, var(--fs-mono));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb, 2, 132, 199), 0.25);
+  white-space: nowrap;
+}
+
+.enums-filter-wrap {
+  flex: 1 1 220px;
+  max-width: 340px;
+  min-width: 160px;
+}
+
+.enums-filter-input {
+  width: 100%;
+  padding: 6px 10px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  transition:
+    border-color var(--t-fast, 150ms),
+    box-shadow var(--t-fast, 150ms);
+}
+
+.enums-filter-input::placeholder {
+  color: var(--text-dim);
+}
+
+.enums-filter-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* ── Groups container ────────────────────────────────────────── */
+
+.enums-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.enums-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.enums-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.enums-group-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.enums-group-count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs, var(--fs-mono));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.enums-group-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Row ─────────────────────────────────────────────────────── */
+
+.enums-row {
+  display: grid;
+  grid-template-columns: auto minmax(140px, 1.3fr) auto minmax(180px, 2fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--t-fast, 150ms);
+}
+
+.enums-row:last-child {
+  border-bottom: 0;
+}
+
+.enums-row:hover {
+  background: var(--bg-2);
+}
+
+.enums-row--unknown {
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.enums-side-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 6px;
+  border-radius: var(--r-chip, 3px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs, var(--fs-mono));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.enums-side-pill--req {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb, 2, 132, 199), 0.28);
+}
+
+.enums-side-pill--res {
+  background: rgba(21, 128, 61, 0.1);
+  color: var(--text-ok, #15803d);
+  border: 1px solid rgba(21, 128, 61, 0.28);
+}
+
+.enums-path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs, var(--fs-mono));
+  color: var(--text-muted);
+  word-break: break-word;
+  min-width: 0;
+}
+
+.enums-raw-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--r-chip, 3px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs, var(--fs-mono));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.enums-meanings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.enums-meaning-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--r-chip, 3px);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  background: var(--bg-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.enums-meaning-badge--unknown {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--text-warning, #92400e);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.enums-badge-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs, var(--fs-mono));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.enums-unknown-tag {
+  padding: 1px 5px;
+  border-radius: var(--r-chip, 3px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs, var(--fs-mono));
+  font-weight: 600;
+  text-transform: uppercase;
+  background: rgba(245, 158, 11, 0.22);
+  color: var(--text-warning, #92400e);
+}
+
+/* ── Empty state ─────────────────────────────────────────────── */
+
+.enums-empty {
+  padding: var(--space-5);
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-sm);
+}
+
+.enums-empty-title {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.enums-empty-hint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+@media (max-width: 720px) {
+  .enums-row {
+    grid-template-columns: auto 1fr auto;
+  }
+  .enums-meanings {
+    grid-column: 1 / -1;
+  }
+}
