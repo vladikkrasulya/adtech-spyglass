@@ -13,7 +13,10 @@
  * JSON/feed shapes so standard detection is never altered.
  */
 
-const { isObj } = require('./helpers');
+/** @param {unknown} v */
+function isObj(v) {
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+}
 
 /**
  * @typedef {Object} StandaloneNativeRequestResult
@@ -150,4 +153,9 @@ function detectStandaloneNative(input) {
   };
 }
 
-module.exports = { detectStandaloneNative };
+if (typeof module === 'object' && module.exports) {
+  module.exports = { detectStandaloneNative };
+}
+if (typeof globalThis === 'object') {
+  globalThis.OrtbtoolsStandaloneNative = { detectStandaloneNative };
+}

@@ -291,6 +291,13 @@
         </svg>
       </summary>
       <div class="tools-menu-list">
+        <button
+          type="button"
+          data-action="open-har-import"
+          title="Импортировать .har-архив или многострочный NDJSON-лог для просмотра пар RTB-транзакций"
+        >
+          импорт HAR / логов
+        </button>
         <button type="button" data-action="inspect-schain">SChain и маршрут</button>
         <span id="inspectionContextSummary" role="status" hidden=""></span>
         <button
@@ -619,6 +626,14 @@
               <button
                 type="button"
                 class="editor-empty-chip"
+                data-action="open-har-import"
+                title="Импортировать .har-архив или многострочный NDJSON-лог для просмотра пар RTB-транзакций"
+              >
+                HAR / Логи
+              </button>
+              <button
+                type="button"
+                class="editor-empty-chip"
                 data-action="load-demo"
                 data-type="iab-banner-valid"
                 title="Валидный запрос OpenRTB 2.6 с баннером"
@@ -868,6 +883,30 @@
           <button
             class="tab-btn"
             data-action="switch-tab"
+            data-target="tEnums"
+            title="Человекочитаемая расшифровка всех числовых кодов полей OpenRTB и AdCOM в этом payload"
+          >
+            коды полей <span class="tab-badge" id="enumsBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tConsent"
+            title="Аудит TCF v2.2, GPP, US Privacy, COPPA и передачи чувствительных идентификаторов"
+          >
+            приватность и согласие <span class="tab-badge" id="consentBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tPrebid"
+            title="Диагностика Prebid.js / Prebid Server ext.prebid: задержки биддеров, ошибки и таргетинг"
+          >
+            Prebid <span class="tab-badge" id="prebidBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
             data-target="tCategories"
             title="IAB content-категории найденные в BidRequest (site.cat, app.cat, bcat и т.д.)"
           >
@@ -931,6 +970,28 @@
       <div class="empty-hint">
         Сверка request↔response (id match · floor · bcat · native assets · format) — нужны обе
         стороны
+      </div>
+    </div>
+    <div class="tab-content" id="tEnums">
+      <div id="enumsContainer">
+        <div class="empty-hint">
+          Расшифрованные числовые коды OpenRTB и AdCOM появятся здесь после анализа.
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="tConsent">
+      <div id="consentContainer">
+        <div class="empty-hint">
+          Диагностика приватности и согласия (TCF v2.2, GPP, US Privacy, идентификаторы) появится
+          здесь после анализа BidRequest.
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="tPrebid">
+      <div id="prebidContainer">
+        <div class="empty-hint">
+          Диагностика Prebid Server и ext.prebid появится здесь при наличии расширений Prebid.
+        </div>
       </div>
     </div>
     <div class="tab-content" id="tCategories">
@@ -1031,7 +1092,7 @@
     <span class="footer-sep">·</span>
     <span style="color: var(--text-dim)"
       >engine
-      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.28.0</span></span
+      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.29.0</span></span
     >
     <span class="footer-extras">
       <span class="footer-sep">·</span>

@@ -327,6 +327,12 @@ export async function mountInspector(root, ctx) {
     _currentSampleMeta = null;
     _isDirty = false;
     clearMacros();
+    setTabBadge('enumsBadge', { text: '', severity: null });
+    setTabBadge('consentBadge', { text: '', severity: null });
+    setTabBadge('prebidBadge', { text: '', severity: null });
+    if (window.OrtbtoolsEnums && typeof window.OrtbtoolsEnums.resetState === 'function') {
+      window.OrtbtoolsEnums.resetState();
+    }
     // Assigning .value fires no `input` event (per the HTML spec), and the
     // gutter is only rebuilt on that event — so it kept numbering the lines
     // of the payload we just deleted: 31 line numbers beside an empty
@@ -681,25 +687,33 @@ export async function mountInspector(root, ctx) {
         //    with the freshly-loaded pane: same count, same tagName/className
         //    per index. If analysed content is present (different shape),
         //    leave alone — runAnalysis below will repaint in the new locale.
-        ['tInspector', 'tValidation', 'tCross', 'tCategories', 'tBehavior', 'tMacros'].forEach(
-          function (id) {
-            const cur = document.getElementById(id);
-            const fresh = doc.getElementById(id);
-            if (!cur || !fresh) return;
-            if (cur.children.length !== fresh.children.length) return;
-            let untouched = true;
-            for (let i = 0; i < cur.children.length; i++) {
-              if (
-                cur.children[i].tagName !== fresh.children[i].tagName ||
-                cur.children[i].className !== fresh.children[i].className
-              ) {
-                untouched = false;
-                break;
-              }
+        [
+          'tInspector',
+          'tValidation',
+          'tCross',
+          'tCategories',
+          'tBehavior',
+          'tMacros',
+          'tEnums',
+          'tConsent',
+          'tPrebid',
+        ].forEach(function (id) {
+          const cur = document.getElementById(id);
+          const fresh = doc.getElementById(id);
+          if (!cur || !fresh) return;
+          if (cur.children.length !== fresh.children.length) return;
+          let untouched = true;
+          for (let i = 0; i < cur.children.length; i++) {
+            if (
+              cur.children[i].tagName !== fresh.children[i].tagName ||
+              cur.children[i].className !== fresh.children[i].className
+            ) {
+              untouched = false;
+              break;
             }
-            if (untouched) cur.innerHTML = fresh.innerHTML;
-          },
-        );
+          }
+          if (untouched) cur.innerHTML = fresh.innerHTML;
+        });
       }
 
       // 3) Re-render the dynamic chrome that holds translated strings. Toasts
@@ -797,6 +811,70 @@ export async function mountInspector(root, ctx) {
         ? macros.mergeMacroContext(_currentPreviewBaseContext, overrides)
         : { ..._currentPreviewBaseContext, price: overrides.price || '' };
     setAdPreview(_currentPreviewAdm, context, _currentPreviewDims, _currentPreviewIdentity);
+  }
+
+  function currentDocLocale() {
+    return (document.documentElement && document.documentElement.getAttribute('lang')) || 'en';
+  }
+
+  function renderEnums(enumsData) {
+    const el = $('enumsContainer');
+    if (!el || !window.OrtbtoolsEnums || typeof window.OrtbtoolsEnums.render !== 'function') return;
+    const total = enumsData && typeof enumsData.total === 'number' ? enumsData.total : 0;
+    const hasUnknown =
+      enumsData &&
+      Array.isArray(enumsData.groups) &&
+      enumsData.groups.some((g) =>
+        (g.items || []).some((it) => (it.decoded || []).some((d) => d && d.unknown)),
+      );
+    setTabBadge('enumsBadge', {
+      text: total > 0 ? String(total) : '',
+      severity: hasUnknown ? 'warn' : total > 0 ? 'info' : null,
+    });
+    window.OrtbtoolsEnums.render(el, enumsData || { total: 0, groups: [] }, currentDocLocale());
+  }
+
+  function renderConsent(consentData) {
+    const el = $('consentContainer');
+    if (!el || !window.OrtbtoolsConsent || typeof window.OrtbtoolsConsent.render !== 'function')
+      return;
+    const conflicts =
+      (consentData && Array.isArray(consentData.conflicts) && consentData.conflicts) || [];
+    const hasErr = conflicts.some((c) => c.severity === 'error');
+    const hasWarn = conflicts.some((c) => c.severity === 'warning');
+    const hasSig = Boolean(consentData && consentData.hasAnySignal);
+    setTabBadge('consentBadge', {
+      text: conflicts.length ? String(conflicts.length) : hasSig ? '✓' : '',
+      severity: hasErr ? 'danger' : hasWarn ? 'warn' : hasSig ? 'ok' : null,
+    });
+    window.OrtbtoolsConsent.render(el, consentData || null, currentDocLocale());
+  }
+
+  function renderPrebid(reqObj, resObj) {
+    const el = $('prebidContainer');
+    if (
+      !el ||
+      !window.OrtbtoolsHarImport ||
+      typeof window.OrtbtoolsHarImport.renderPrebidPanel !== 'function' ||
+      typeof window.OrtbtoolsHarImport.inspectPrebidExt !== 'function'
+    ) {
+      return;
+    }
+    const safeReq = reqObj && typeof reqObj === 'object' ? reqObj : null;
+    const safeRes = resObj && typeof resObj === 'object' ? resObj : null;
+    const info = window.OrtbtoolsHarImport.inspectPrebidExt(safeReq, safeRes);
+    const detected = Boolean(info && info.detected);
+    const errCount = info && Array.isArray(info.errors) ? info.errors.length : 0;
+    const warnCount = info && Array.isArray(info.warnings) ? info.warnings.length : 0;
+    const bidderCount =
+      info && Array.isArray(info.bidders)
+        ? new Set(info.bidders.flatMap((b) => b.bidders || [])).size
+        : 0;
+    setTabBadge('prebidBadge', {
+      text: detected ? (errCount ? String(errCount) : bidderCount ? String(bidderCount) : '✓') : '',
+      severity: errCount ? 'danger' : warnCount ? 'warn' : detected ? 'info' : null,
+    });
+    window.OrtbtoolsHarImport.renderPrebidPanel(el, safeReq, safeRes, currentDocLocale());
   }
 
   function renderMacros(res, req) {
@@ -4971,7 +5049,16 @@ export async function mountInspector(root, ctx) {
    * locales inside the templates; a second set of strings here would be a
    * second thing to keep in sync, and it would drift.
    */
-  const PRISTINE_PANEL_IDS = ['tValidation', 'tCross', 'tBehavior', 'slotGrid', 'quickStats'];
+  const PRISTINE_PANEL_IDS = [
+    'tValidation',
+    'tCross',
+    'tBehavior',
+    'slotGrid',
+    'quickStats',
+    'enumsContainer',
+    'consentContainer',
+    'prebidContainer',
+  ];
   let _pristinePanels = null;
   function capturePristinePanels() {
     if (_pristinePanels) return;
@@ -5370,6 +5457,59 @@ export async function mountInspector(root, ctx) {
         updateCharCount('bidRes');
         showPayloadSide('res');
         toast(t('toast.routed_to_response'), 'info');
+      }
+    }
+    if (
+      !fromHist &&
+      window.OrtbtoolsStandaloneNative &&
+      typeof window.OrtbtoolsStandaloneNative.detectStandaloneNative === 'function'
+    ) {
+      const curReqText = ($('bidReq') && $('bidReq').value) || '';
+      const curResText = ($('bidRes') && $('bidRes').value) || '';
+      if (curReqText.trim()) {
+        try {
+          const parsedReq = JSON.parse(curReqText);
+          const snReq = window.OrtbtoolsStandaloneNative.detectStandaloneNative(parsedReq);
+          if (snReq && snReq.side === 'request') {
+            const wrappedStr = JSON.stringify(snReq.wrapped, null, 2);
+            _rawBeforePretty = wrappedStr;
+            _prettyPrintedReq = wrappedStr;
+            setEditorValue('bidReq', wrappedStr, true);
+            updateCharCount('bidReq');
+            toast(t('toast.wrapped_standalone_native'), 'info');
+          } else if (snReq && snReq.side === 'response' && !curResText.trim()) {
+            const wrappedStr = JSON.stringify(snReq.wrapped, null, 2);
+            _rawBeforePretty = null;
+            _prettyPrintedReq = null;
+            _rawBeforePrettyRes = wrappedStr;
+            _prettyPrintedRes = wrappedStr;
+            setEditorValue('bidRes', wrappedStr, true);
+            setEditorValue('bidReq', '', true);
+            updateCharCount('bidReq');
+            updateCharCount('bidRes');
+            showPayloadSide('res');
+            toast(t('toast.wrapped_standalone_native'), 'info');
+          }
+        } catch (_e) {
+          /* non-JSON or malformed JSON continues to standard parseRequestInput */
+        }
+      }
+      const nextResText = ($('bidRes') && $('bidRes').value) || '';
+      if (nextResText.trim()) {
+        try {
+          const parsedRes = JSON.parse(nextResText);
+          const snRes = window.OrtbtoolsStandaloneNative.detectStandaloneNative(parsedRes);
+          if (snRes && snRes.side === 'response') {
+            const wrappedStr = JSON.stringify(snRes.wrapped, null, 2);
+            _rawBeforePrettyRes = wrappedStr;
+            _prettyPrintedRes = wrappedStr;
+            setEditorValue('bidRes', wrappedStr, true);
+            updateCharCount('bidRes');
+            toast(t('toast.wrapped_standalone_native'), 'info');
+          }
+        } catch (_e) {
+          /* non-JSON or VAST XML continues to parseResponseInput */
+        }
       }
     }
     const reqVal = fromHist ? fromHist.req : $('bidReq').value;
@@ -5830,6 +5970,9 @@ export async function mountInspector(root, ctx) {
           // category fields present in the payload.
           renderCategories((j.meta && j.meta.categories) || {});
           renderMacros(res, req);
+          renderEnums((j.meta && j.meta.enums) || null);
+          renderConsent((j.meta && j.meta.consent) || null);
+          renderPrebid(req, res);
           // Phase 10b — third detection axis. Server returns
           // meta.format = { formats, contexts, protocols, tags, confidence }.
           // Painted into the left-sidebar "Підсумок" panel as colour-coded
@@ -8292,6 +8435,12 @@ export async function mountInspector(root, ctx) {
           // — top bar / chrome —
           case 'analyze':
             return runAnalysis();
+          case 'open-har-import':
+            return (
+              window.OrtbtoolsHarImport &&
+              typeof window.OrtbtoolsHarImport.openModal === 'function' &&
+              window.OrtbtoolsHarImport.openModal()
+            );
           case 'explain-findings':
             return (
               window.OrtbtoolsDialectLabel &&

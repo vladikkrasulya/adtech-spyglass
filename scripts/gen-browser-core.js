@@ -32,6 +32,7 @@ const PAIRS = [
   // VAST. vast-shape.js is the two sniffing helpers only — the timeline
   // extractor reads them from the browser global, so it must load first.
   ['packages/core/vast-shape.js', 'public/core/vast-shape.js'],
+  ['packages/core/standalone-native.js', 'public/core/standalone-native.js'],
 ];
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');

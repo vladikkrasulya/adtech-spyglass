@@ -123,6 +123,9 @@
     '#categoriesBadge',
     '#behaviorBadge',
     '#crossBadge',
+    '#enumsBadge',
+    '#consentBadge',
+    '#prebidBadge',
     // Format / status pills near the top of inspector
     '#formatBar',
     // Tab content panes — populated dynamically by analyze() / runAnalysis().
@@ -135,6 +138,9 @@
     '#tCategories',
     '#tBehavior',
     '#tRef',
+    '#tEnums',
+    '#tConsent',
+    '#tPrebid',
     // Persisted lists driven by localStorage (history) and signed-in API
     // (saved samples). Counts diverge between sessions — must not morph.
     '#hList',

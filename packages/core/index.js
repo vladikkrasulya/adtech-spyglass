@@ -679,6 +679,9 @@ const {
 const { adviseMigration25To26, MIGRATION_RULES } = require('./migrate');
 const { parseVastTimeline, VAST_DIAGNOSTICS } = require('./vast-timeline');
 const { inspectSchain, listInspectionProfiles, evaluateDeclaredRoute } = require('./inspection');
+const { extractDecodedEnums } = require('./enums');
+const { detectStandaloneNative } = require('./standalone-native');
+const { inspectPrivacyAndConsent } = require('./consent-inspector');
 
 module.exports = {
   validate,
@@ -696,6 +699,9 @@ module.exports = {
   decodeCategory,
   decodeCategories,
   extractAllCategories,
+  extractDecodedEnums,
+  detectStandaloneNative,
+  inspectPrivacyAndConsent,
   // Pure raw/semantic JSON comparison. Semantic behavior is constrained to
   // the exported, explicit OpenRTB array registries.
   diffJson,

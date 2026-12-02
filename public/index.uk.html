@@ -88,6 +88,9 @@
     <link rel="stylesheet" href="/modules/macros/styles.css" />
     <link rel="stylesheet" href="/modules/diff/styles.css" />
     <link rel="stylesheet" href="/modules/migrate/styles.css" />
+    <link rel="stylesheet" href="/modules/enums/styles.css" />
+    <link rel="stylesheet" href="/modules/consent/styles.css" />
+    <link rel="stylesheet" href="/modules/har-import/styles.css" />
     <script>
       (function () {
         try {
@@ -348,6 +351,10 @@
     <script src="/modules/migrate/index.js" defer></script>
     <script src="/modules/macros/i18n.js" defer></script>
     <script src="/modules/macros/index.js" defer></script>
+    <script src="/core/standalone-native.js?v=1" defer></script>
+    <script src="/modules/enums/index.js" defer></script>
+    <script src="/modules/consent/index.js" defer></script>
+    <script type="module" src="/modules/har-import/index.js"></script>
     <!-- Phase 7a — ortbtools Intelligence (Discovery Mode). Loads in order:
          storage → banner → observer → entry. All four expose IIFE-scoped
          globals (OrtbtoolsIntelStorage / OrtbtoolsIntelBanner /

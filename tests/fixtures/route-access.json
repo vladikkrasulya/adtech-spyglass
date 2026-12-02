@@ -368,5 +368,13 @@
   "POST /api/dialects/explain-findings": {
     "access": "user",
     "limit": "aiLabelLimiter"
+  },
+  "POST /api/vast/unwrap": {
+    "access": "user",
+    "limit": "assetLimiter"
+  },
+  "POST /api/inspection/verify-sellers": {
+    "access": "user",
+    "limit": "assetLimiter"
   }
 }

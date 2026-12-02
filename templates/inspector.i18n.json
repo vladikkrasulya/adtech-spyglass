@@ -137,7 +137,18 @@
     "open-builder.text": "Dialect:",
     "reset-layout.title": "Reset panel layout (show all)",
     "reset-layout.aria-label": "Reset panel layout",
-    "statustext.text": "online"
+    "statustext.text": "online",
+    "harimport.title": "Import a .har capture or multi-line NDJSON log bundle to inspect paired RTB transactions",
+    "harimport.text": "import HAR / logs",
+    "harimport.chip": "HAR / Logs",
+    "switch-tab.title_enums": "Human-readable translations of all numeric OpenRTB & AdCOM field codes in this payload",
+    "switch-tab.text_enums": "Human view",
+    "switch-tab.title_consent": "TCF v2.2, GPP, US Privacy, COPPA & cross-signal identifier exposure audit",
+    "switch-tab.text_consent": "privacy & consent",
+    "switch-tab.title_prebid": "Prebid.js / Prebid Server ext.prebid bidder latencies, errors & targeting diagnostics",
+    "tenums.text": "Decoded OpenRTB & AdCOM numeric codes appear here after analysis.",
+    "tconsent.text": "Privacy & consent diagnostics (TCF v2.2, GPP, US Privacy, ID exposure) appear here after analyzing a BidRequest.",
+    "tprebid.text": "Prebid Server & ext.prebid diagnostics appear here when Prebid extensions are present."
   },
   "uk": {
     "verifybanner.text": "Підтверди свою email-адресу — це покращує захист акаунту.",
@@ -277,7 +288,18 @@
     "open-builder.text": "Діалект:",
     "reset-layout.title": "Скинути layout панелей (показати всі)",
     "reset-layout.aria-label": "Скинути layout панелей",
-    "statustext.text": "онлайн"
+    "statustext.text": "онлайн",
+    "harimport.title": "Імпортувати .har-архів або багаторядковий NDJSON-лог для перегляду пар RTB-транзакцій",
+    "harimport.text": "імпорт HAR / логів",
+    "harimport.chip": "HAR / Логи",
+    "switch-tab.title_enums": "Людиночитабельна розшифровка всіх числових кодів полів OpenRTB та AdCOM у цьому payload",
+    "switch-tab.text_enums": "людською",
+    "switch-tab.title_consent": "Аудит TCF v2.2, GPP, US Privacy, COPPA та передачі чутливих ідентифікаторів",
+    "switch-tab.text_consent": "приватність і згода",
+    "switch-tab.title_prebid": "Діагностика Prebid.js / Prebid Server ext.prebid: затримки бідерів, помилки та таргетинг",
+    "tenums.text": "Розшифровані числові коди OpenRTB та AdCOM зʼявляться тут після аналізу.",
+    "tconsent.text": "Діагностика приватності та згоди (TCF v2.2, GPP, US Privacy, ідентифікатори) зʼявиться тут після аналізу BidRequest.",
+    "tprebid.text": "Діагностика Prebid Server та ext.prebid зʼявиться тут за наявності розширень Prebid."
   },
   "ru": {
     "verifybanner.text": "Подтверди свой email — это улучшает защиту аккаунта.",
@@ -417,6 +439,17 @@
     "open-builder.text": "Диалект:",
     "reset-layout.title": "Сбросить layout панелей (показать все)",
     "reset-layout.aria-label": "Сбросить layout панелей",
-    "statustext.text": "онлайн"
+    "statustext.text": "онлайн",
+    "harimport.title": "Импортировать .har-архив или многострочный NDJSON-лог для просмотра пар RTB-транзакций",
+    "harimport.text": "импорт HAR / логов",
+    "harimport.chip": "HAR / Логи",
+    "switch-tab.title_enums": "Человекочитаемая расшифровка всех числовых кодов полей OpenRTB и AdCOM в этом payload",
+    "switch-tab.text_enums": "коды полей",
+    "switch-tab.title_consent": "Аудит TCF v2.2, GPP, US Privacy, COPPA и передачи чувствительных идентификаторов",
+    "switch-tab.text_consent": "приватность и согласие",
+    "switch-tab.title_prebid": "Диагностика Prebid.js / Prebid Server ext.prebid: задержки биддеров, ошибки и таргетинг",
+    "tenums.text": "Расшифрованные числовые коды OpenRTB и AdCOM появятся здесь после анализа.",
+    "tconsent.text": "Диагностика приватности и согласия (TCF v2.2, GPP, US Privacy, идентификаторы) появится здесь после анализа BidRequest.",
+    "tprebid.text": "Диагностика Prebid Server и ext.prebid появится здесь при наличии расширений Prebid."
   }
 }

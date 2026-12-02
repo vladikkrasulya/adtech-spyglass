@@ -597,8 +597,11 @@ export function mountInspection(root, ctx, { onContextChange = () => {} } = {}) 
     });
 
     on('#inspectionResult', 'click', async (event) => {
-      const btn = event.target?.closest?.('[data-action="verify-sellers"]');
-      if (!btn || !lastSchainNodes.length) return;
+      const btn = /** @type {HTMLButtonElement | null} */ (
+        event.target?.closest?.('[data-action]')
+      );
+      const action = btn?.dataset?.action;
+      if (!btn || action !== 'verify-sellers' || !lastSchainNodes.length) return;
       const resultBox = q('#inspectionSellersResult');
       if (!resultBox) return;
 
