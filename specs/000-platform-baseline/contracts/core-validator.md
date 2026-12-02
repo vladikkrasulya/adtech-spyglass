@@ -1,7 +1,7 @@
 # Contract: Core Validator and CLI
 
 **Owner**: `packages/core/` and `packages/cli/`
-**Current versions**: Core `0.49.0`; CLI `0.1.5`
+**Current versions**: Core `0.50.0`; CLI `0.1.5`
 
 ## Public Core Surface
 

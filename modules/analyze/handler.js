@@ -31,7 +31,9 @@ const { TextDecoder } = require('node:util');
  *     ANALYZE_MAX_PER_WINDOW, BEHAVIOR_MAX_PER_WINDOW,
  *     resolveLocale, resolveDialect,
  *     validate, crosscheck, analyzeBehavior,
- *     extractAllCategories, detectFormat, unionFormat,
+ *     extractAllCategories,
+    extractDecodedEnums,
+    inspectPrivacyAndConsent, detectFormat, unionFormat,
  *     AnalyzeLog,
  *   }));
  */
@@ -102,6 +104,8 @@ function decodeBehaviorAdm(adm, admB64) {
  *   crosscheck: Function,
  *   analyzeBehavior: Function,
  *   extractAllCategories: Function,
+ *   extractDecodedEnums?: Function,
+ *   inspectPrivacyAndConsent?: Function,
  *   detectFormat: Function,
  *   unionFormat: Function,
  *   rollupStatus?: (findings: Array<{level: string}>) => string,
@@ -127,6 +131,8 @@ function createAnalyzeModule(deps) {
     crosscheck,
     analyzeBehavior,
     extractAllCategories,
+    extractDecodedEnums,
+    inspectPrivacyAndConsent,
     detectFormat,
     unionFormat,
     rollupStatus,
@@ -414,7 +420,24 @@ function createAnalyzeModule(deps) {
           validation,
           sides,
           crosscheck: cross,
-          meta: { locale, dialect, categories, format },
+          meta: {
+            locale,
+            dialect,
+            categories,
+            format,
+            ...(typeof extractDecodedEnums === 'function'
+              ? {
+                  enums: extractDecodedEnums(
+                    hasReqObj ? bidReq : null,
+                    hasRes && typeof bidRes === 'object' ? bidRes : null,
+                    locale,
+                  ),
+                }
+              : {}),
+            ...(typeof inspectPrivacyAndConsent === 'function' && hasReqObj
+              ? { consent: inspectPrivacyAndConsent(bidReq, locale) }
+              : {}),
+          },
           ...(declaredSender || declaredRoute
             ? {
                 inspection: {

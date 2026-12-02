@@ -5490,7 +5490,7 @@ body:has(.app-footer) .toast-container {
     right: 0;
     width: min(200px, calc(100vw - 16px));
     min-width: 0;
-    max-height: min(50dvh, 320px);
+    max-height: min(40dvh, 240px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }

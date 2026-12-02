@@ -285,6 +285,13 @@
         </svg>
       </summary>
       <div class="tools-menu-list">
+        <button
+          type="button"
+          data-action="open-har-import"
+          title="Import a .har capture or multi-line NDJSON log bundle to inspect paired RTB transactions"
+        >
+          import HAR / logs
+        </button>
         <button type="button" data-action="inspect-schain">SChain and route</button>
         <span id="inspectionContextSummary" role="status" hidden=""></span>
         <button
@@ -613,6 +620,14 @@ press ? for the shortcuts"
               <button
                 type="button"
                 class="editor-empty-chip"
+                data-action="open-har-import"
+                title="Import a .har capture or multi-line NDJSON log bundle to inspect paired RTB transactions"
+              >
+                HAR / Logs
+              </button>
+              <button
+                type="button"
+                class="editor-empty-chip"
                 data-action="load-demo"
                 data-type="iab-banner-valid"
                 title="Valid OpenRTB 2.6 banner request"
@@ -899,6 +914,30 @@ press ? for the shortcuts"
           </button>
           <button
             class="tab-btn"
+            data-action="switch-tab"
+            data-target="tEnums"
+            title="Human-readable translations of all numeric OpenRTB & AdCOM field codes in this payload"
+          >
+            Human view <span class="tab-badge" id="enumsBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tConsent"
+            title="TCF v2.2, GPP, US Privacy, COPPA & cross-signal identifier exposure audit"
+          >
+            privacy & consent <span class="tab-badge" id="consentBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tPrebid"
+            title="Prebid.js / Prebid Server ext.prebid bidder latencies, errors & targeting diagnostics"
+          >
+            Prebid <span class="tab-badge" id="prebidBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
             id="vendorRefTab"
             data-action="switch-tab"
             data-target="tRef"
@@ -923,6 +962,28 @@ press ? for the shortcuts"
       <div class="empty-hint">
         Crosscheck request↔response (id match · floor · bcat · native assets · format) — both sides
         required
+      </div>
+    </div>
+    <div class="tab-content" id="tEnums">
+      <div id="enumsContainer">
+        <div class="empty-hint">
+          Decoded OpenRTB & AdCOM numeric codes appear here after analysis.
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="tConsent">
+      <div id="consentContainer">
+        <div class="empty-hint">
+          Privacy & consent diagnostics (TCF v2.2, GPP, US Privacy, ID exposure) appear here after
+          analyzing a BidRequest.
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="tPrebid">
+      <div id="prebidContainer">
+        <div class="empty-hint">
+          Prebid Server & ext.prebid diagnostics appear here when Prebid extensions are present.
+        </div>
       </div>
     </div>
     <div class="tab-content" id="tCategories">
@@ -1024,7 +1085,7 @@ press ? for the shortcuts"
     <span class="footer-sep">·</span>
     <span style="color: var(--text-dim)"
       >engine
-      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.28.0</span></span
+      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.29.0</span></span
     >
     <span class="footer-extras">
       <span class="footer-sep">·</span>

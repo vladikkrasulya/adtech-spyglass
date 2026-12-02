@@ -68,6 +68,8 @@ const {
   listLocales,
   listDialects,
   extractAllCategories,
+  extractDecodedEnums,
+  inspectPrivacyAndConsent,
   detectFormat,
   rollupStatus,
   inspectSchain,
@@ -764,6 +766,8 @@ const { createGistsModule } = require('./modules/gists/handler');
 const { createDialectsModule } = require('./modules/dialects/handler');
 const { createAiLabelModule } = require('./modules/ai-label/handler');
 const { createCreativeAssetModule } = require('./modules/creative-asset/handler');
+const { createVastUnwrapModule } = require('./modules/vast-unwrap/handler');
+const { createSellersVerifyModule } = require('./modules/sellers-verify/handler');
 const {
   loadUserDialect,
   getDefaultDialectForUser,
@@ -825,6 +829,8 @@ router.register(
     crosscheck,
     analyzeBehavior,
     extractAllCategories,
+    extractDecodedEnums,
+    inspectPrivacyAndConsent,
     detectFormat,
     unionFormat,
     rollupStatus,
@@ -867,6 +873,8 @@ router.register(createAccountModule({ auth, AnalyzeLog }));
 router.register(guardLibrary(createDialectsModule({ auth, db, libraryWriteLimiter })));
 router.register(createAiLabelModule({ auth, aiLabelLimiter, db }));
 router.register(createCreativeAssetModule({ auth, assetLimiter }));
+router.register(createVastUnwrapModule({ auth, assetLimiter }));
+router.register(createSellersVerifyModule({ auth, assetLimiter }));
 router.register(createAdminModule({ db, Users, auth }));
 router.register(createAdminBlogModule());
 router.register(createBlogModule({ readLimiter, auth, READ_MAX_PER_WINDOW }));

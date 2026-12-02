@@ -275,6 +275,9 @@
         </svg>
       </summary>
       <div class="tools-menu-list">
+        <button type="button" data-action="open-har-import" title="{{harimport.title}}">
+          {{harimport.text}}
+        </button>
         <button type="button" data-action="inspect-schain">{{inspect-schain.text}}</button>
         <span id="inspectionContextSummary" role="status" hidden=""></span>
         <button data-action="sim-bids" id="simBidsBtn" title="{{simbidsbtn.title}}">
@@ -583,6 +586,14 @@
               <button
                 type="button"
                 class="editor-empty-chip"
+                data-action="open-har-import"
+                title="{{harimport.title}}"
+              >
+                {{harimport.chip}}
+              </button>
+              <button
+                type="button"
+                class="editor-empty-chip"
                 data-action="load-demo"
                 data-type="iab-banner-valid"
                 title="{{load-demo.title}}"
@@ -857,6 +868,30 @@
           </button>
           <button
             class="tab-btn"
+            data-action="switch-tab"
+            data-target="tEnums"
+            title="{{switch-tab.title_enums}}"
+          >
+            {{switch-tab.text_enums}} <span class="tab-badge" id="enumsBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tConsent"
+            title="{{switch-tab.title_consent}}"
+          >
+            {{switch-tab.text_consent}} <span class="tab-badge" id="consentBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
+            data-action="switch-tab"
+            data-target="tPrebid"
+            title="{{switch-tab.title_prebid}}"
+          >
+            Prebid <span class="tab-badge" id="prebidBadge" hidden=""></span>
+          </button>
+          <button
+            class="tab-btn"
             id="vendorRefTab"
             data-action="switch-tab"
             data-target="tRef"
@@ -877,6 +912,21 @@
     </div>
     <div class="tab-content" id="tCross">
       <div class="empty-hint">{{tcross.text}}</div>
+    </div>
+    <div class="tab-content" id="tEnums">
+      <div id="enumsContainer">
+        <div class="empty-hint">{{tenums.text}}</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tConsent">
+      <div id="consentContainer">
+        <div class="empty-hint">{{tconsent.text}}</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tPrebid">
+      <div id="prebidContainer">
+        <div class="empty-hint">{{tprebid.text}}</div>
+      </div>
     </div>
     <div class="tab-content" id="tCategories">
       <div class="empty-hint">{{tcategories.text}}</div>
@@ -961,7 +1011,7 @@
     <span class="footer-sep">·</span>
     <span style="color: var(--text-dim)"
       >engine
-      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.28.0</span></span
+      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.29.0</span></span
     >
     <span class="footer-extras">
       <span class="footer-sep">·</span>
