@@ -53,6 +53,13 @@ All notable changes to ortbtools are documented here. Format follows
 - `/.well-known/security.txt` (RFC 9116) added; `tests/api-hardening.test.js` fails once its `Expires` date has passed, as a renewal reminder.
 - Storage quotas. Anonymous share links (`POST /api/v1/gists`) are now capped globally (`ORTBTOOLS_GIST_MAX_TOTAL_BYTES`, default 256 MiB of live ciphertext, `507 gist_storage_full`) and per address (`ORTBTOOLS_GIST_IP_DAILY_BYTES`, default 24 MiB per rolling 24 h, `429 gist_quota_exceeded`). Each account's library is capped (`ORTBTOOLS_LIBRARY_MAX_SAMPLES`/`_PARTNERS`/`_CORPUS`/`_DIALECTS`/`_MAPPINGS`/`_BYTES`; `413 quota_exceeded`), partner name and notes are length-bounded, and library writes share a per-user limiter (`LIBRARY_WRITE_MAX_PER_WINDOW`, default 120/min, `429 rate_limited`).
 
+### v1.29.1 — Faster SPA boot, responsive section switching & clean anonymous /dialects (2026-12-02)
+
+- **Eliminated duplicate chrome stylesheet requests**: `public/shell-boot.js` now reuses already-loaded `nav.css` and `topbar.css` links from `index.*.html` instead of appending duplicate `<link>` nodes.
+- **Parallelized section activation**: `public/core/registry.js` loads section CSS and runs `mod.prepare(ctx)` in parallel and uses `media="all"` (highest fetch priority) when `#app-root` is initially empty; `public/modules/inspector/index.js` parallelizes `inspector.css` + `template.<lang>.html` and overlaps `?sample=` prefetch with `mountInspector()`.
+- **Prevented sticking navigation clicks + added route progress feedback**: `public/shell-boot.js` renders a slim top progress bar (`#kt-route-progress`) with `aria-busy` while activating a section and allows clicking the active nav link to retry when `#app-root` is blank.
+- **Eliminated anonymous `401` noise on `/dialects`**: `public/modules/dialects/index.js` checks `OrtbtoolsSession.ensureBooted()` before requesting `GET /api/dialects`.
+
 ### v1.29.0 — Human View enum decoder, Privacy & Consent auditor, HAR/NDJSON + Prebid workbench & VAST/sellers.json verifiers (2026-12-02)
 
 - **Human View OpenRTB/AdCOM enum decoder & standalone Native JSON (`@ortbtools/core` 0.50.0, `enums.js`, `standalone-native.js`, `modules/enums/`)**: Decodes all numeric OpenRTB 2.5/2.6/3.0 & AdCOM field codes (`at`, `pos`, `battr`, `api`, `protocols`, `plcmt`, `playbackmethod`, `startdelay`, `devicetype`, `connectiontype`, `nbr`, `lmt`, Native asset types) in `en`/`uk`/`ru` with live search, and auto-wraps standalone Native 1.x Request/Response JSON pasted without an outer OpenRTB envelope.

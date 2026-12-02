@@ -37,15 +37,26 @@ import { installModalHost } from '/core/modal-host.js';
 
 // ── Initial dependency loading ───────────────────────────────────
 async function loadStylesheet(href) {
+  const targetPath = new URL(href, location.href).pathname;
+  const existing = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).find((el) => {
+    try {
+      return new URL(el.href, location.href).pathname === targetPath;
+    } catch {
+      return false;
+    }
+  });
+  if (existing && existing.sheet) return existing;
   return new Promise((resolve, reject) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
+    const link = existing || document.createElement('link');
     link.addEventListener('load', () => resolve(link), { once: true });
     link.addEventListener('error', () => reject(new Error('failed to load ' + href)), {
       once: true,
     });
-    document.head.appendChild(link);
+    if (!existing) {
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.appendChild(link);
+    }
   });
 }
 
@@ -130,7 +141,27 @@ function showActivationFailure(root, error) {
   root.before(notice);
 }
 
+let activeLoads = 0;
+function setRouteLoading(root, loading) {
+  let bar = document.getElementById('kt-route-progress');
+  if (loading && !bar) {
+    bar = document.createElement('div');
+    bar.id = 'kt-route-progress';
+    bar.className = 'kt-route-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+  }
+  if (bar) bar.classList.toggle('is-active', loading);
+  if (root) {
+    if (loading) root.setAttribute('aria-busy', 'true');
+    else root.removeAttribute('aria-busy');
+    root.classList.toggle('is-section-loading', loading);
+  }
+}
+
 async function activateSection(id, root) {
+  activeLoads++;
+  setRouteLoading(root, true);
   try {
     await registry.activate(id, root);
     document.getElementById('section-load-recovery')?.remove();
@@ -138,6 +169,9 @@ async function activateSection(id, root) {
     if (error && error.name === 'AbortError') return;
     console.error('[shell-boot] section load failed:', error);
     showActivationFailure(root, error);
+  } finally {
+    activeLoads = Math.max(0, activeLoads - 1);
+    if (activeLoads === 0) setRouteLoading(root, false);
   }
 }
 
@@ -233,9 +267,14 @@ function updateSectionTitle() {
 
 // ── pushState navigation ─────────────────────────────────────────
 async function navigateTo(path) {
-  if (path === location.pathname + location.search) return;
-  history.pushState({ path }, '', path);
-  window.dispatchEvent(new CustomEvent('kt:pushstate', { detail: { path } }));
+  const sameUrl = path === location.pathname + location.search;
+  const root = document.getElementById('app-root');
+  const isMounted = Boolean(registry.current() && root && root.childElementCount > 0);
+  if (sameUrl && isMounted) return;
+  if (!sameUrl) {
+    history.pushState({ path }, '', path);
+    window.dispatchEvent(new CustomEvent('kt:pushstate', { detail: { path } }));
+  }
   await activateFromUrl();
   updateSectionTitle();
 }

@@ -624,6 +624,11 @@ async function fetchCatalogStats(signal) {
 // ── Saved account dialects (/api/dialects) ────────────────────────
 
 async function fetchAccountDialects(signal) {
+  const sess = typeof window !== 'undefined' ? window.OrtbtoolsSession : null;
+  if (sess && typeof sess.ensureBooted === 'function') {
+    const bootState = await sess.ensureBooted();
+    if (!bootState || !bootState.user) return { status: 'signed-out', dialects: [] };
+  }
   const r = await fetch('/api/dialects', { signal, credentials: 'same-origin' });
   if (r.status === 401) return { status: 'signed-out', dialects: [] };
   if (!r.ok) throw new Error('dialects HTTP ' + r.status);

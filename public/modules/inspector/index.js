@@ -45,9 +45,13 @@ async function loadStylesheet(href, ctx) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = href;
-  // Prepare without changing the currently visible section. The registry only
-  // removes its existing mount once both this sheet and the template are ready.
-  link.media = 'not all';
+  // Prepare without changing an already-visible section. On an empty initial
+  // #app-root, load at normal media='all' so Chrome fetches at Highest priority
+  // instead of deferring media='not all' behind lower-priority assets.
+  const appRoot = document.getElementById('app-root');
+  if (appRoot && appRoot.childElementCount > 0) {
+    link.media = 'not all';
+  }
   ctx.addCleanup(() => link.remove());
   await new Promise((resolve, reject) => {
     const finish = (error) => {
@@ -844,18 +848,19 @@ export default {
   },
 
   async prepare(ctx) {
-    const cssLink = await loadStylesheet(
-      `/modules/inspector/inspector.css?v=${ASSET_VERSION}`,
-      ctx,
-    );
     const lang = ['en', 'uk', 'ru'].includes(ctx.lang) ? ctx.lang : 'en';
-    let html;
-    try {
-      html = await fetchTemplate(lang, ctx.signal);
-    } catch (error) {
-      if (error.status !== 404 || lang === 'en') throw error;
-      html = await fetchTemplate('en', ctx.signal);
-    }
+    const fetchWithFallback = async () => {
+      try {
+        return await fetchTemplate(lang, ctx.signal);
+      } catch (error) {
+        if (error.status !== 404 || lang === 'en') throw error;
+        return await fetchTemplate('en', ctx.signal);
+      }
+    };
+    const [cssLink, html] = await Promise.all([
+      loadStylesheet(`/modules/inspector/inspector.css?v=${ASSET_VERSION}`, ctx),
+      fetchWithFallback(),
+    ]);
     return { cssLink, html, lang };
   },
 
@@ -874,6 +879,20 @@ export default {
     // 3. Inject markup. From this point on, #bidReq / #bidRes / #modalRoot
     //    et al. exist and can be queried by legacy code.
     root.innerHTML = html;
+
+    // Kick off ?sample=SLUG fetch in parallel with mountInspector() so the
+    // sample payload is ready as soon as the editor finishes wiring.
+    const initialParams = new URLSearchParams(location.search);
+    const initialSample = initialParams.get('sample');
+    const prefetchedSample =
+      initialSample && /^[a-z0-9-]+$/.test(initialSample)
+        ? fetch(`/api/v1/sample?type=${encodeURIComponent(initialSample)}`, {
+            signal: ctx.signal,
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') throw err;
+            return null;
+          })
+        : null;
 
     // 4. Hand off to legacy mountInspector — it wires the central
     //    dispatcher, auth widget, history list, etc. against the
@@ -900,10 +919,12 @@ export default {
       const params = new URLSearchParams(location.search);
       const sample = params.get('sample');
       if (sample && /^[a-z0-9-]+$/.test(sample)) {
-        const resp = await fetch(`/api/v1/sample?type=${encodeURIComponent(sample)}`, {
-          signal: ctx.signal,
-        });
-        if (resp.ok) {
+        const resp =
+          (prefetchedSample && sample === initialSample ? await prefetchedSample : null) ||
+          (await fetch(`/api/v1/sample?type=${encodeURIComponent(sample)}`, {
+            signal: ctx.signal,
+          }));
+        if (resp && resp.ok) {
           const data = await resp.json();
           const reqEl = document.getElementById('bidReq');
           const resEl = document.getElementById('bidRes');
