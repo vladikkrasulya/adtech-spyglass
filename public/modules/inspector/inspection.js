@@ -50,6 +50,21 @@ const WORDS = {
     validated: 'Validated',
     conditional: 'Conditional',
     optional: 'Optional',
+    verifySellers: 'Verify sellers.json',
+    verifyingSellers: 'Verifying sellers.json…',
+    sellersSignIn: 'Sign in required for live sellers.json lookup.',
+    sellersRateLimited: 'Too many verification requests. Try again shortly.',
+    sellersFailed: 'Live sellers.json lookup failed. Try again shortly.',
+    sellerVerified: '✓ Verified',
+    sellerConfidential: '🔒 Confidential',
+    sellerNotFound: '⚠ sid not in sellers.json',
+    sellerTypeWarning: '⚠ Type warning',
+    sellerInvalidJson: '✕ Invalid sellers.json',
+    sellerUnreachable: '✕ Unreachable',
+    noteHpZero: 'hp=0 (no payment flow)',
+    noteIntermPublisher: 'Intermediate hop is PUBLISHER-only',
+    noteSellerTypeInvalid: 'Missing or invalid seller_type',
+    noteConfidential: 'Confidential seller',
   },
   uk: {
     title: 'SChain і заявлений маршрут',
@@ -100,6 +115,21 @@ const WORDS = {
     validated: 'Перевіряється',
     conditional: 'Умовне',
     optional: 'Необов’язкове',
+    verifySellers: 'Перевірити sellers.json',
+    verifyingSellers: 'Перевірка sellers.json…',
+    sellersSignIn: 'Потрібен вхід для живої перевірки sellers.json.',
+    sellersRateLimited: 'Забагато запитів на перевірку. Спробуй трохи пізніше.',
+    sellersFailed: 'Не вдалося перевірити sellers.json. Спробуй ще раз.',
+    sellerVerified: '✓ Підтверджено',
+    sellerConfidential: '🔒 Конфіденційно',
+    sellerNotFound: '⚠ sid не знайдено в sellers.json',
+    sellerTypeWarning: '⚠ Попередження типу',
+    sellerInvalidJson: '✕ Невалідний sellers.json',
+    sellerUnreachable: '✕ Недоступний',
+    noteHpZero: 'hp=0 (без передачі оплати)',
+    noteIntermPublisher: 'Проміжний вузол має тип PUBLISHER',
+    noteSellerTypeInvalid: 'Відсутній або некоректний seller_type',
+    noteConfidential: 'Конфіденційний продавець',
   },
   ru: {
     title: 'SChain и заявленный маршрут',
@@ -150,8 +180,121 @@ const WORDS = {
     validated: 'Проверяется',
     conditional: 'Условное',
     optional: 'Необязательное',
+    verifySellers: 'Проверить sellers.json',
+    verifyingSellers: 'Проверка sellers.json…',
+    sellersSignIn: 'Требуется вход для живой проверки sellers.json.',
+    sellersRateLimited: 'Слишком много запросов на проверку. Попробуй позже.',
+    sellersFailed: 'Не удалось проверить sellers.json. Попробуй ещё раз.',
+    sellerVerified: '✓ Подтверждено',
+    sellerConfidential: '🔒 Конфиденциально',
+    sellerNotFound: '⚠ sid не найден в sellers.json',
+    sellerTypeWarning: '⚠ Предупреждение типа',
+    sellerInvalidJson: '✕ Невалидный sellers.json',
+    sellerUnreachable: '✕ Недоступен',
+    noteHpZero: 'hp=0 (без передачи оплаты)',
+    noteIntermPublisher: 'Промежуточный узел имеет тип PUBLISHER',
+    noteSellerTypeInvalid: 'Отсутствует или некорректный seller_type',
+    noteConfidential: 'Конфиденциальный продавец',
   },
 };
+
+function wordsFor(locale) {
+  const norm = String(locale || 'en')
+    .toLowerCase()
+    .split('-')[0];
+  return WORDS[norm] || WORDS.en;
+}
+
+/**
+ * Extract `{ asi, sid, hp }` nodes from an `inspectSchain()` result.
+ * @param {any} result
+ * @returns {Array<{ asi: string, sid: string, hp?: number }>}
+ */
+export function extractSchainNodes(result) {
+  const copies = Array.isArray(result?.copies) ? result.copies : [];
+  const out = [];
+  for (const copy of copies) {
+    const nodes = Array.isArray(copy?.chain?.nodes) ? copy.chain.nodes : [];
+    for (const node of nodes) {
+      if (!node || typeof node !== 'object') continue;
+      const asi = typeof node.asi === 'string' ? node.asi.trim() : '';
+      const sid = node.sid !== undefined && node.sid !== null ? String(node.sid).trim() : '';
+      if (!asi || !sid) continue;
+      const item = { asi, sid };
+      if (node.hp === 0 || node.hp === 1) item.hp = node.hp;
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function formatNote(note, w) {
+  switch (note) {
+    case 'hp_zero_no_payment':
+      return w.noteHpZero;
+    case 'intermediate_publisher_only':
+      return w.noteIntermPublisher;
+    case 'seller_type_invalid':
+      return w.noteSellerTypeInvalid;
+    case 'confidential_seller':
+      return w.noteConfidential;
+    default:
+      return String(note || '');
+  }
+}
+
+/**
+ * Render per-node sellers.json verification verdicts as HTML.
+ * @param {Array<any>} results
+ * @param {string} [locale]
+ * @returns {string}
+ */
+export function renderSellersVerificationHtml(results, locale = 'en') {
+  const w = wordsFor(locale);
+  const rows = Array.isArray(results) ? results : [];
+  if (!rows.length) return '';
+
+  return `<ul class="inspection-sellers-list">${rows
+    .map((r) => {
+      let badgeClass = 'inspection-seller-badge--error';
+      let badgeLabel = w.sellerUnreachable;
+      if (r.status === 'verified') {
+        badgeClass = 'inspection-seller-badge--verified';
+        badgeLabel = r.sellerType ? `${w.sellerVerified} (${r.sellerType})` : w.sellerVerified;
+      } else if (r.status === 'confidential') {
+        badgeClass = 'inspection-seller-badge--confidential';
+        badgeLabel = r.sellerType
+          ? `${w.sellerConfidential} (${r.sellerType})`
+          : w.sellerConfidential;
+      } else if (r.status === 'sid_not_found') {
+        badgeClass = 'inspection-seller-badge--warning';
+        badgeLabel = w.sellerNotFound;
+      } else if (r.status === 'type_warning') {
+        badgeClass = 'inspection-seller-badge--warning';
+        badgeLabel = r.sellerType
+          ? `${w.sellerTypeWarning} (${r.sellerType})`
+          : w.sellerTypeWarning;
+      } else if (r.status === 'invalid_json') {
+        badgeClass = 'inspection-seller-badge--error';
+        badgeLabel = w.sellerInvalidJson;
+      }
+
+      const identityParts = [r.name, r.domain].filter(Boolean);
+      const noteParts = (Array.isArray(r.notes) ? r.notes : [])
+        .map((n) => formatNote(n, w))
+        .filter(Boolean);
+      const meta = [...identityParts, ...noteParts].join(' · ');
+
+      return (
+        `<li class="inspection-sellers-item">` +
+        `<span class="inspection-seller-badge ${badgeClass}">${escapeHtml(badgeLabel)}</span> ` +
+        `<code>${escapeHtml(r.asi || '')}</code> · <code>${escapeHtml(r.sid || '')}</code>` +
+        (meta ? ` <span class="inspection-seller-meta">${escapeHtml(meta)}</span>` : '') +
+        `</li>`
+      );
+    })
+    .join('')}</ul>`;
+}
 
 function sourceLinks(sources) {
   return (sources || [])
@@ -273,10 +416,15 @@ export function mountInspection(root, ctx, { onContextChange = () => {} } = {}) 
       q(selector).addEventListener(event, fn, { signal: controller.signal });
     let runGeneration = 0;
     let runController = null;
+    let sellersController = null;
+    let lastSchainNodes = [];
     function invalidateInspection() {
       runGeneration++;
       runController?.abort();
       runController = null;
+      sellersController?.abort();
+      sellersController = null;
+      lastSchainNodes = [];
       q('#inspectionRun').disabled = false;
       q('#inspectionResult').textContent = '';
       q('#inspectionError').textContent = '';
@@ -413,6 +561,13 @@ export function mountInspection(root, ctx, { onContextChange = () => {} } = {}) 
         if (!r.ok || data.success !== true || !data.inspection) throw new Error('inspection');
         if (!isCurrent()) return;
         const result = data.inspection;
+        lastSchainNodes = extractSchainNodes(result);
+        const verifyBlock = lastSchainNodes.length
+          ? `<div class="inspection-sellers-verify">` +
+            `<button class="btn btn-secondary btn-sm" type="button" id="inspectionVerifySellers" data-action="verify-sellers">${escapeHtml(w.verifySellers)}</button>` +
+            `<div id="inspectionSellersResult" class="inspection-sellers-result" aria-live="polite"></div>` +
+            `</div>`
+          : '';
         q('#inspectionResult').innerHTML =
           `<p><strong>${escapeHtml(result.status === 'unknown' ? w.unknownState : w[result.status] || w.unknownState)}</strong></p>` +
           `<p>${escapeHtml(w.inputKind)}: ${escapeHtml(w[result.kind] || w.unknownState)}</p>` +
@@ -428,6 +583,7 @@ export function mountInspection(root, ctx, { onContextChange = () => {} } = {}) 
           (result.findings.length
             ? `<ul>${result.findings.map((f) => `<li><code>${escapeHtml(f.path || '')}</code> ${escapeHtml(f.msg || f.id)}</li>`).join('')}</ul>`
             : `<p>${escapeHtml(w.noFindings)}</p>`) +
+          verifyBlock +
           `<p>${escapeHtml(w.source)}: ${sourceLinks(result.sources)}</p>`;
       } catch (_e) {
         if (isCurrent()) {
@@ -437,6 +593,58 @@ export function mountInspection(root, ctx, { onContextChange = () => {} } = {}) 
       } finally {
         controller.signal.removeEventListener('abort', abortRequest);
         if (isCurrent()) q('#inspectionRun').disabled = false;
+      }
+    });
+
+    on('#inspectionResult', 'click', async (event) => {
+      const btn = event.target?.closest?.('[data-action="verify-sellers"]');
+      if (!btn || !lastSchainNodes.length) return;
+      const resultBox = q('#inspectionSellersResult');
+      if (!resultBox) return;
+
+      sellersController?.abort();
+      const generation = runGeneration;
+      const requestController = new AbortController();
+      sellersController = requestController;
+      const abortRequest = () => requestController.abort();
+      controller.signal.addEventListener('abort', abortRequest, { once: true });
+      const isCurrent = () =>
+        !controller.signal.aborted &&
+        !requestController.signal.aborted &&
+        generation === runGeneration;
+
+      btn.disabled = true;
+      resultBox.textContent = w.verifyingSellers;
+
+      try {
+        const r = await fetch('/api/inspection/verify-sellers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nodes: lastSchainNodes.slice(0, 25) }),
+          signal: requestController.signal,
+        });
+        if (!isCurrent()) return;
+        if (r.status === 401) {
+          resultBox.innerHTML = `<p class="inspection-sellers-hint">${escapeHtml(w.sellersSignIn)}</p>`;
+          return;
+        }
+        if (r.status === 429) {
+          resultBox.innerHTML = `<p class="inspection-sellers-hint">${escapeHtml(w.sellersRateLimited)}</p>`;
+          return;
+        }
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || data.ok !== true || !Array.isArray(data.results)) {
+          resultBox.innerHTML = `<p class="inspection-sellers-hint">${escapeHtml(w.sellersFailed)}</p>`;
+          return;
+        }
+        resultBox.innerHTML = renderSellersVerificationHtml(data.results, lang());
+      } catch (_e) {
+        if (isCurrent()) {
+          resultBox.innerHTML = `<p class="inspection-sellers-hint">${escapeHtml(w.sellersFailed)}</p>`;
+        }
+      } finally {
+        controller.signal.removeEventListener('abort', abortRequest);
+        if (isCurrent()) btn.disabled = false;
       }
     });
   }
