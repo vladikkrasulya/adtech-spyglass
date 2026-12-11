@@ -6712,3 +6712,616 @@ body:has(.app-footer) .toast-container {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Linear / Vercel Full Redesign (v2) ────────────────────────────────── */
+
+.workbar {
+  min-height: 44px;
+  padding: 6px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+
+.workbar .format-pill-select,
+.workbar .btn-sm,
+.workbar .kt-example-menu > summary,
+.workbar .kt-tools-menu > summary {
+  height: 30px;
+  min-height: 30px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.workbar .btn-primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  padding: 0 14px;
+}
+
+.workbar .btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.workbar-drawer-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.workbar-drawer-btn:hover,
+.workbar-drawer-btn[aria-expanded='true'] {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* Clean 2-pane split when History is closed (default); docks cleanly below .workbar when opened so it NEVER covers the toolbar or editor */
+@media (min-width: 1101px) {
+  .workbench-split {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, min(46%, 720px));
+  }
+
+  body:not(.sb-left-hidden) .workbench-split {
+    grid-template-columns: 240px minmax(0, 1.15fr) minmax(0, min(46%, 720px));
+  }
+
+  body:not(.sb-left-hidden) .sidebar-left {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: auto;
+    min-width: 0;
+    max-height: 100%;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    box-shadow: none;
+    padding: 12px;
+    overflow-y: auto;
+  }
+}
+
+/* Flush left editor pane */
+.workbench-payload {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.workbench-payload .input-section {
+  padding: 0;
+  margin: 0;
+  gap: 0;
+}
+
+.workbench-payload .input-card {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+  background: var(--surface);
+}
+
+.workbench-payload .input-card:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Unified 40px underline tab bar across BOTH panes — zero scrollbar */
+.payload-switch,
+.tab-bar {
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  box-sizing: border-box;
+  width: 100%;
+  align-self: stretch;
+}
+
+.payload-switch {
+  gap: 2px;
+}
+
+.tab-bar {
+  gap: 0;
+  overflow: visible;
+}
+
+.tab-list-scroll {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tab-list-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.payload-switch-btn,
+.tab-bar .tab-list-scroll > .tab-btn,
+.tab-bar > .tab-more-menu > .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 11px;
+  margin: 0;
+  border: 0;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.payload-switch-btn:hover,
+.tab-bar .tab-list-scroll > .tab-btn:hover,
+.tab-bar > .tab-more-menu > .tab-btn:hover {
+  color: var(--text);
+  background: transparent;
+}
+
+.payload-switch-btn.is-active,
+.tab-bar .tab-list-scroll > .tab-btn.active {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+  background: transparent;
+  box-shadow: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.tab-more {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.tab-more > summary.tab-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 10px;
+  margin: 0;
+  border: 0;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.tab-more > summary.tab-more-toggle:hover {
+  color: var(--text);
+  background: transparent;
+}
+
+.tab-more-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  min-width: 224px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 65;
+}
+
+.tab-more-menu > .tab-btn {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  justify-content: space-between;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.tab-more-menu > .tab-btn:hover,
+.tab-more-menu > .tab-btn.active {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-bottom-color: transparent;
+}
+
+/* Slim editor utility bar */
+.workbench-payload .input-card-header {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 10px 0 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Linear / Vercel centered Empty Hero inside the empty editor */
+#cardReq:not(.has-content) .json-input::placeholder {
+  color: transparent;
+}
+
+.editor-empty-cta {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.editor-empty-hero {
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.editor-empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.editor-empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.editor-empty-sub {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 390px;
+}
+
+.editor-empty-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.editor-empty-chip {
+  justify-content: center;
+  padding: 10px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    transform 120ms ease;
+}
+
+.editor-empty-chip:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+/* Right pane empty checklist cards (01 / 02 / 03) */
+.center-panel {
+  background: var(--bg);
+}
+
+.tab-content > .empty-hint {
+  max-width: 380px;
+  margin: 44px auto;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.empty-checklist {
+  max-width: 400px;
+  margin: 44px auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.empty-checklist__heading {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.empty-checklist__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty-checklist__card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.empty-checklist__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  padding-top: 1px;
+  flex-shrink: 0;
+}
+
+.empty-checklist__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.empty-checklist__desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+/* Clean Linear/Vercel Findings & Cards */
+.validation-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sidebar-left .history-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 120ms ease;
+}
+
+.sidebar-left .history-item:hover {
+  border-color: var(--accent);
+}
+
+/* Unclipped 32px status bar */
+.app-footer {
+  height: 32px;
+  min-height: 32px;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 0 16px;
+}
+
+/* Mobile & Tablet responsiveness */
+@media (max-width: 760px) {
+  .workbar {
+    padding: 6px 12px;
+  }
+  .payload-switch,
+  .tab-bar {
+    padding: 0 8px;
+  }
+  .payload-switch-btn,
+  .tab-bar .tab-list-scroll > .tab-btn,
+  .tab-bar > .tab-more-menu > .tab-btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  #cardReq:not(.has-content) .json-editor {
+    min-height: 220px;
+  }
+  .editor-empty-cta {
+    padding: 12px;
+  }
+  .editor-empty-icon,
+  .editor-empty-sub {
+    display: none;
+  }
+  .editor-empty-hero {
+    gap: 8px;
+  }
+  .editor-empty-title {
+    font-size: 13px;
+  }
+  .editor-empty-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .editor-empty-chip {
+    padding: 7px 8px;
+  }
+  .empty-checklist {
+    margin: 20px auto;
+  }
+}
+
+/* Clean bare Linear-style tabular numbers on tabs (no clunky square box) */
+.tab-badge,
+.tab-btn .tab-badge,
+.tab-btn.active .tab-badge,
+[data-theme='dark'] .tab-badge {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  line-height: 1;
+}
+
+.tab-btn.active .tab-badge {
+  color: var(--text);
+}
+
+.tab-btn .tab-badge.danger,
+.tab-btn .tab-badge.sev-danger,
+.tab-badge.sev-danger,
+[data-theme='dark'] .tab-btn .tab-badge.sev-danger,
+[data-theme='dark'] .tab-badge.sev-danger {
+  background: transparent;
+  box-shadow: none;
+  color: var(--danger);
+}
+
+.tab-btn .tab-badge.warn,
+.tab-btn .tab-badge.sev-warning,
+.tab-badge.sev-warning {
+  background: transparent;
+  box-shadow: none;
+  color: var(--warning);
+}
+
+.tab-btn .tab-badge.ok {
+  background: transparent;
+  box-shadow: none;
+  color: var(--success);
+}
+
+.tab-btn .tab-badge.info {
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+/* Full-bleed edge-to-edge workbench + exact flex height so bottom footer is never clipped */
+.kt-shell #app-root.workbench {
+  flex: 1 1 0%;
+  height: auto;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* QA Polish: footer flex separation (no overlap at 390px or 1280px) & CTA shortcut contrast */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-footer .footer-status-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-footer > :last-child {
+  flex-shrink: 0;
+}
+
+.workbar .btn-primary kbd,
+.workbar .btn-primary .kbd,
+.workbar .btn-primary .shortcut-hint {
+  color: var(--text-on-accent);
+  opacity: 0.78;
+}
+
+/* Mobile <= 480px: fit all 4 tabs + More and full footer without clipping */
+@media (max-width: 480px) {
+  .tab-bar {
+    padding: 0 6px;
+    gap: 2px;
+  }
+  .tab-list-scroll {
+    gap: 0;
+  }
+  .tab-bar .tab-list-scroll > .tab-btn,
+  .tab-more > summary.tab-more-toggle {
+    padding: 0 6px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .app-footer {
+    padding: 0 10px;
+    gap: 8px;
+    font-size: 10.5px;
+  }
+  .app-footer .footer-status-row {
+    gap: 6px;
+  }
+}

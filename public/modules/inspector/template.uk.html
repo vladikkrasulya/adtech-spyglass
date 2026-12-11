@@ -613,59 +613,67 @@
           ></textarea>
           <!-- Quick-start overlay — visible when editor is empty -->
           <div class="editor-empty-cta" id="emptyCtaReq" hidden="">
-            <div class="editor-empty-chips">
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="paste-input"
-                data-target="bidReq"
-                title="Вставити з буфера обміну"
-              >
-                Вставити
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="open-har-import"
-                title="Імпортувати .har-архів або багаторядковий NDJSON-лог для перегляду пар RTB-транзакцій"
-              >
-                HAR / Логи
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="iab-banner-valid"
-                title="Валідний запит OpenRTB 2.6 з банером"
-              >
-                oRTB 2.6 Банер
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="vast-clean-inline"
-                title="Чистий VAST 4.2 з inline-креативами"
-              >
-                VAST 4.2 Відео
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="frame-bust-form"
-                title="Форма з frame-busting — тест безпеки"
-              >
-                Frame-bust
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                title="Випадковий зразок із каталогу"
-              >
-                Випадковий
-              </button>
+            <div class="editor-empty-hero">
+              <div class="editor-empty-icon" aria-hidden="true">{ }</div>
+              <h2 class="editor-empty-title">Вставте OpenRTB BidRequest або BidResponse</h2>
+              <p class="editor-empty-sub">
+                Підтримуються OpenRTB 2.5 / 2.6 / 3.0, VAST 4.2, Native та HAR-дампи. Натисніть ⌘V
+                або оберіть приклад:
+              </p>
+              <div class="editor-empty-chips">
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="paste-input"
+                  data-target="bidReq"
+                  title="Вставити з буфера обміну"
+                >
+                  Вставити
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="open-har-import"
+                  title="Імпортувати .har-архів або багаторядковий NDJSON-лог для перегляду пар RTB-транзакцій"
+                >
+                  HAR / Логи
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="iab-banner-valid"
+                  title="Валідний запит OpenRTB 2.6 з банером"
+                >
+                  oRTB 2.6 Банер
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="vast-clean-inline"
+                  title="Чистий VAST 4.2 з inline-креативами"
+                >
+                  VAST 4.2 Відео
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="frame-bust-form"
+                  title="Форма з frame-busting — тест безпеки"
+                >
+                  Frame-bust
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  title="Випадковий зразок із каталогу"
+                >
+                  Випадковий
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -958,8 +966,37 @@
     </div>
     <div class="tab-content active" id="tInspector">
       <div class="slot-grid" id="slotGrid">
-        <div class="empty-hint" style="grid-column: 1/-1">
-          Встав BidRequest — тут зʼявляться слоти imp[]
+        <div class="empty-hint empty-checklist" style="grid-column: 1/-1">
+          <div class="empty-checklist__heading">Що перевірить інспектор</div>
+          <div class="empty-checklist__list">
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">01</span>
+              <div>
+                <div class="empty-checklist__title">Схема та IAB-довідники</div>
+                <div class="empty-checklist__desc">
+                  Типи OpenRTB 2.5/2.6/3.0, обовʼязкові поля, коди AdCOM
+                </div>
+              </div>
+            </div>
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">02</span>
+              <div>
+                <div class="empty-checklist__title">Слоти imp[] та звірка Req ↔ Res</div>
+                <div class="empty-checklist__desc">
+                  Відповідність floor, розмірів, валюти та dealid
+                </div>
+              </div>
+            </div>
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">03</span>
+              <div>
+                <div class="empty-checklist__title">Privacy, SChain і превʼю креативу</div>
+                <div class="empty-checklist__desc">
+                  Аудит TCF v2.2 / GPP, sellers.json та безпечний sandbox
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

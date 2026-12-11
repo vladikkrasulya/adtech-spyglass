@@ -573,59 +573,64 @@
           ></textarea>
           <!-- Quick-start overlay — visible when editor is empty -->
           <div class="editor-empty-cta" id="emptyCtaReq" hidden="">
-            <div class="editor-empty-chips">
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="paste-input"
-                data-target="bidReq"
-                title="{{paste-input.title}}"
-              >
-                {{paste-input.text}}
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="open-har-import"
-                title="{{harimport.title}}"
-              >
-                {{harimport.chip}}
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="iab-banner-valid"
-                title="{{load-demo.title}}"
-              >
-                {{load-demo.text_16}}
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="vast-clean-inline"
-                title="{{load-demo.title_2}}"
-              >
-                {{load-demo.text_17}}
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="frame-bust-form"
-                title="{{load-demo.title_3}}"
-              >
-                Frame-bust
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                title="{{load-demo.title_4}}"
-              >
-                {{load-demo.text_18}}
-              </button>
+            <div class="editor-empty-hero">
+              <div class="editor-empty-icon" aria-hidden="true">{ }</div>
+              <h2 class="editor-empty-title">{{emptyhero.title}}</h2>
+              <p class="editor-empty-sub">{{emptyhero.subtitle}}</p>
+              <div class="editor-empty-chips">
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="paste-input"
+                  data-target="bidReq"
+                  title="{{paste-input.title}}"
+                >
+                  {{paste-input.text}}
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="open-har-import"
+                  title="{{harimport.title}}"
+                >
+                  {{harimport.chip}}
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="iab-banner-valid"
+                  title="{{load-demo.title}}"
+                >
+                  {{load-demo.text_16}}
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="vast-clean-inline"
+                  title="{{load-demo.title_2}}"
+                >
+                  {{load-demo.text_17}}
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="frame-bust-form"
+                  title="{{load-demo.title_3}}"
+                >
+                  Frame-bust
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  title="{{load-demo.title_4}}"
+                >
+                  {{load-demo.text_18}}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -904,7 +909,32 @@
     </div>
     <div class="tab-content active" id="tInspector">
       <div class="slot-grid" id="slotGrid">
-        <div class="empty-hint" style="grid-column: 1/-1">{{slotgrid.text}}</div>
+        <div class="empty-hint empty-checklist" style="grid-column: 1/-1">
+          <div class="empty-checklist__heading">{{emptyright.heading}}</div>
+          <div class="empty-checklist__list">
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">01</span>
+              <div>
+                <div class="empty-checklist__title">{{emptyright.c1_title}}</div>
+                <div class="empty-checklist__desc">{{emptyright.c1_desc}}</div>
+              </div>
+            </div>
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">02</span>
+              <div>
+                <div class="empty-checklist__title">{{emptyright.c2_title}}</div>
+                <div class="empty-checklist__desc">{{emptyright.c2_desc}}</div>
+              </div>
+            </div>
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">03</span>
+              <div>
+                <div class="empty-checklist__title">{{emptyright.c3_title}}</div>
+                <div class="empty-checklist__desc">{{emptyright.c3_desc}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="tab-content" id="tValidation">
