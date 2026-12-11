@@ -53,6 +53,18 @@ All notable changes to ortbtools are documented here. Format follows
 - `/.well-known/security.txt` (RFC 9116) added; `tests/api-hardening.test.js` fails once its `Expires` date has passed, as a renewal reminder.
 - Storage quotas. Anonymous share links (`POST /api/v1/gists`) are now capped globally (`ORTBTOOLS_GIST_MAX_TOTAL_BYTES`, default 256 MiB of live ciphertext, `507 gist_storage_full`) and per address (`ORTBTOOLS_GIST_IP_DAILY_BYTES`, default 24 MiB per rolling 24 h, `429 gist_quota_exceeded`). Each account's library is capped (`ORTBTOOLS_LIBRARY_MAX_SAMPLES`/`_PARTNERS`/`_CORPUS`/`_DIALECTS`/`_MAPPINGS`/`_BYTES`; `413 quota_exceeded`), partner name and notes are length-bounded, and library writes share a per-user limiter (`LIBRARY_WRITE_MAX_PER_WINDOW`, default 120/min, `429 rate_limited`).
 
+### v1.30.0 — Linear/Vercel monochrome redesign, Monitor replay & Dialects fixes (2026-12-11)
+
+- **Linear / Vercel Monochrome UI Redesign (`ortbtools-v2.css`, `ortbtools-shell.css`, `inspector.css`)**:
+  - Unified light (`#fafafa` ground, `#ffffff` surfaces, `#f6f6f7` sidebar, `#111827` primary CTA) and dark (`#09090b` / `#111114` / `#f4f4f5`) design tokens with crisp `1px` hairline borders across all sections (`Inspector`, `Library`, `Monitor`, `Dialects`, `Docs`).
+  - Full-bleed edge-to-edge desktop workbench (`max-width: none`) with exact flex viewport height (`100dvh`, `flex: 1 1 0%`) so the `32px` bottom status bar never clips on ultrawide or laptop monitors.
+  - Unified `40px` underline tab bars across `.payload-switch` (`Request | Response`) and `.tab-bar` (`Findings | Impressions | Cross-check | Creative | More`) with zero scrollbars and clean bare tabular counter numbers instead of boxed badges.
+  - Centered onboarding Empty State in the editor (`{ }` monogram + 2×3 preset grid) and 3-step checklist cards (`01 / 02 / 03`) in the right pane, localized in `en`, `uk`, and `ru`.
+  - History & Summary (`#inspectorSidebarLeft`) defaults to closed (`spy-sb-left-hidden-v2`) and docks cleanly below `.workbar` beside the editor when opened, preventing toolbar/editor overlap.
+- **Monitor Replay (`/monitor`)**: Fixed `buildCatalogEnvelopes` reading `listRes.items` (was `listRes.samples`) and `sRes.bid_request`/`sRes.bid_response` (was `sRes.request`/`sRes.response`), restoring batch replay over built-in catalog filters. Fixed Dark Theme contrast on `.mon-btn--primary` and `.mon-scope-btn.is-active`.
+- **Dialects (`/dialects`)**: Exposed `ensureBooted` on `window.OrtbtoolsSession` (`public/core/session.js`) so anonymous visits no longer fire a failing `401` request to `GET /api/dialects`.
+- **Search (`⌘K`), Dropdowns & Mobile (`390×844`)**: Fixed black-on-black `<mark class="search-hit">` highlights in Light Theme, fixed `.tab-more-menu` dropdown clipping in both themes, raised mobile nav drawer `z-index` above `.kt-topbar`, and tightened `≤480px` tab and footer spacing.
+
 ### v1.29.1 — Faster SPA boot, responsive section switching & clean anonymous /dialects (2026-12-02)
 
 - **Eliminated duplicate chrome stylesheet requests**: `public/shell-boot.js` now reuses already-loaded `nav.css` and `topbar.css` links from `index.*.html` instead of appending duplicate `<link>` nodes.
