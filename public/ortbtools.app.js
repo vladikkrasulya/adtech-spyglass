@@ -7893,7 +7893,7 @@ export async function mountInspector(root, ctx) {
   // keep the persistence (deliberate hides should survive refreshes)
   // but add a health-check at mount that reclaims the panel for users
   // who almost certainly aren't using a hidden state on purpose anymore.
-  const SB_HIDDEN_KEYS = { left: 'spy-sb-left-hidden', right: 'spy-sb-right-hidden' };
+  const SB_HIDDEN_KEYS = { left: 'spy-sb-left-hidden-v2', right: 'spy-sb-right-hidden' };
   const SB_HIDDEN_TS_KEYS = { left: 'spy-sb-left-hidden-ts', right: 'spy-sb-right-hidden-ts' };
   // 7 days. A user actively using a hidden-panel layout re-toggles often
   // enough that the timestamp stays fresh; one-off forgetting decays.

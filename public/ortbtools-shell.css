@@ -106,11 +106,8 @@
    above the active section's main content (#app-root). */
 .kt-shell {
   display: flex;
-  /* Desktop: height: 100vh constrains flex children so #app-root
-     (flex:1, overflow:auto, min-height:0) can actually clip + scroll
-     when content overflows. Previously min-height let the shell grow
-     under the content → #app-root grew with it → no scroll. */
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
@@ -119,7 +116,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 0; /* allow flex children to shrink below their intrinsic width */
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
 }
 #app-root {
   flex: 1;
@@ -139,6 +138,7 @@
     overflow: visible;
   }
   .kt-shell__column {
+    height: auto;
     min-height: 100vh;
   }
 }
@@ -156,10 +156,12 @@
 /* The shell owns the viewport; the inspector owns a bounded work canvas.
    Width:100% keeps grid intrinsic sizing from stretching it on long JSON. */
 .kt-shell #app-root.workbench {
-  height: 100%;
+  flex: 1 1 0%;
+  height: auto;
+  min-height: 0;
   width: 100%;
-  max-width: 2200px;
-  margin-inline: auto;
+  max-width: none;
+  margin: 0;
 }
 
 /* ── Sidebar collapse (desktop) ────────────────────────────────────

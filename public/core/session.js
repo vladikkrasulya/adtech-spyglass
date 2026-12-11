@@ -331,6 +331,7 @@ export function installSessionFacade() {
   window.signOut = signOut;
   window.OrtbtoolsSession = {
     __shellOwned: true,
+    ensureBooted,
     // session state
     get user() {
       return _user;

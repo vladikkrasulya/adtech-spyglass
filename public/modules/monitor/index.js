@@ -1473,7 +1473,11 @@ export default {
     async function buildCatalogEnvelopes(facet) {
       if (!state.catalogList.length) {
         const listRes = await fetchJson('/api/v1/sample/list', { signal });
-        state.catalogList = Array.isArray(listRes.samples) ? listRes.samples : [];
+        state.catalogList = Array.isArray(listRes.items)
+          ? listRes.items
+          : Array.isArray(listRes.samples)
+            ? listRes.samples
+            : [];
       }
       const matched = state.catalogList.filter(
         (item) => facet === 'all' || item.category === facet,
@@ -1486,8 +1490,8 @@ export default {
         envelopes.push({
           key: `catalog:${item.slug}`,
           label: `catalog:${item.slug}`,
-          bidReq: sRes.request !== undefined ? sRes.request : undefined,
-          bidRes: sRes.response !== undefined ? sRes.response : undefined,
+          bidReq: sRes.bid_request !== undefined ? sRes.bid_request : sRes.request,
+          bidRes: sRes.bid_response !== undefined ? sRes.bid_response : sRes.response,
         });
       }
       return envelopes;

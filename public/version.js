@@ -24,7 +24,7 @@
   'use strict';
 
   // ⚠ Single source of truth — bump this on a release.
-  const VERSION = 'v1.29.1';
+  const VERSION = 'v1.30.0';
 
   window.OrtbtoolsVersion = VERSION;
 

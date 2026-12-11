@@ -607,59 +607,67 @@ press ? for the shortcuts"
           ></textarea>
           <!-- Quick-start overlay — visible when editor is empty -->
           <div class="editor-empty-cta" id="emptyCtaReq" hidden="">
-            <div class="editor-empty-chips">
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="paste-input"
-                data-target="bidReq"
-                title="Paste from clipboard"
-              >
-                Paste
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="open-har-import"
-                title="Import a .har capture or multi-line NDJSON log bundle to inspect paired RTB transactions"
-              >
-                HAR / Logs
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="iab-banner-valid"
-                title="Valid OpenRTB 2.6 banner request"
-              >
-                oRTB 2.6 Banner
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="vast-clean-inline"
-                title="Clean VAST 4.2 video inline creatives"
-              >
-                VAST 4.2 Video
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                data-type="frame-bust-form"
-                title="Frame-busting form — security test"
-              >
-                Frame-bust
-              </button>
-              <button
-                type="button"
-                class="editor-empty-chip"
-                data-action="load-demo"
-                title="Load a random specimen from the sample catalog"
-              >
-                Random
-              </button>
+            <div class="editor-empty-hero">
+              <div class="editor-empty-icon" aria-hidden="true">{ }</div>
+              <h2 class="editor-empty-title">Paste an OpenRTB BidRequest or BidResponse</h2>
+              <p class="editor-empty-sub">
+                Supports OpenRTB 2.5 / 2.6 / 3.0, VAST 4.2, Native and HAR dumps. Press ⌘V anywhere
+                or pick a preset:
+              </p>
+              <div class="editor-empty-chips">
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="paste-input"
+                  data-target="bidReq"
+                  title="Paste from clipboard"
+                >
+                  Paste
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="open-har-import"
+                  title="Import a .har capture or multi-line NDJSON log bundle to inspect paired RTB transactions"
+                >
+                  HAR / Logs
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="iab-banner-valid"
+                  title="Valid OpenRTB 2.6 banner request"
+                >
+                  oRTB 2.6 Banner
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="vast-clean-inline"
+                  title="Clean VAST 4.2 video inline creatives"
+                >
+                  VAST 4.2 Video
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  data-type="frame-bust-form"
+                  title="Frame-busting form — security test"
+                >
+                  Frame-bust
+                </button>
+                <button
+                  type="button"
+                  class="editor-empty-chip"
+                  data-action="load-demo"
+                  title="Load a random specimen from the sample catalog"
+                >
+                  Random
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -950,8 +958,37 @@ press ? for the shortcuts"
     </div>
     <div class="tab-content active" id="tInspector">
       <div class="slot-grid" id="slotGrid">
-        <div class="empty-hint" style="grid-column: 1/-1">
-          Paste a BidRequest — imp[] slots will show here
+        <div class="empty-hint empty-checklist" style="grid-column: 1/-1">
+          <div class="empty-checklist__heading">What the inspector checks</div>
+          <div class="empty-checklist__list">
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">01</span>
+              <div>
+                <div class="empty-checklist__title">Schema & IAB dictionaries</div>
+                <div class="empty-checklist__desc">
+                  OpenRTB 2.5/2.6/3.0 types, required fields, AdCOM enums
+                </div>
+              </div>
+            </div>
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">02</span>
+              <div>
+                <div class="empty-checklist__title">imp[] slots & Req ↔ Res crosscheck</div>
+                <div class="empty-checklist__desc">
+                  Floor, dimensions, currency, dealid and seatbid matching
+                </div>
+              </div>
+            </div>
+            <div class="empty-checklist__card">
+              <span class="empty-checklist__num">03</span>
+              <div>
+                <div class="empty-checklist__title">Privacy, SChain & creative preview</div>
+                <div class="empty-checklist__desc">
+                  TCF v2.2 / GPP audit, sellers.json and sandboxed preview
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1085,7 +1122,7 @@ press ? for the shortcuts"
     <span class="footer-sep">·</span>
     <span style="color: var(--text-dim)"
       >engine
-      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.29.1</span></span
+      <span id="engineVer" style="color: var(--text)" data-ortbtools-version>v1.30.0</span></span
     >
     <span class="footer-extras">
       <span class="footer-sep">·</span>

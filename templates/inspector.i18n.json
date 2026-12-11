@@ -113,7 +113,6 @@
     "switch-tab.title_5": "Compare the payload in the editor against another one — OpenRTB-aware or raw JSON. Read-only: nothing is modified.",
     "switch-tab.title_6": "Proposed OpenRTB 2.5 → 2.6 changes for this BidRequest. Nothing is applied until you click Apply, and Undo restores your text exactly.",
     "switch-tab.text_8": "2.6 migration",
-    "slotgrid.text": "Paste a BidRequest — imp[] slots will show here",
     "tvalidation.text": "Validation findings appear here after analysis",
     "tcross.text": "Crosscheck request↔response (id match · floor · bcat · native assets · format) — both sides required",
     "tcategories.text": "Decoded IAB categories from cat[] / bcat[] / pcat[] — appear when codes are present in payload",
@@ -148,7 +147,16 @@
     "switch-tab.title_prebid": "Prebid.js / Prebid Server ext.prebid bidder latencies, errors & targeting diagnostics",
     "tenums.text": "Decoded OpenRTB & AdCOM numeric codes appear here after analysis.",
     "tconsent.text": "Privacy & consent diagnostics (TCF v2.2, GPP, US Privacy, ID exposure) appear here after analyzing a BidRequest.",
-    "tprebid.text": "Prebid Server & ext.prebid diagnostics appear here when Prebid extensions are present."
+    "tprebid.text": "Prebid Server & ext.prebid diagnostics appear here when Prebid extensions are present.",
+    "emptyhero.title": "Paste an OpenRTB BidRequest or BidResponse",
+    "emptyhero.subtitle": "Supports OpenRTB 2.5 / 2.6 / 3.0, VAST 4.2, Native and HAR dumps. Press ⌘V anywhere or pick a preset:",
+    "emptyright.heading": "What the inspector checks",
+    "emptyright.c1_title": "Schema & IAB dictionaries",
+    "emptyright.c1_desc": "OpenRTB 2.5/2.6/3.0 types, required fields, AdCOM enums",
+    "emptyright.c2_title": "imp[] slots & Req ↔ Res crosscheck",
+    "emptyright.c2_desc": "Floor, dimensions, currency, dealid and seatbid matching",
+    "emptyright.c3_title": "Privacy, SChain & creative preview",
+    "emptyright.c3_desc": "TCF v2.2 / GPP audit, sellers.json and sandboxed preview"
   },
   "uk": {
     "verifybanner.text": "Підтверди свою email-адресу — це покращує захист акаунту.",
@@ -264,7 +272,6 @@
     "switch-tab.title_5": "Порівняти payload у редакторі з іншим — з урахуванням OpenRTB або як сирий JSON. Лише читання: нічого не змінюється.",
     "switch-tab.title_6": "Пропозиції переходу цього BidRequest з OpenRTB 2.5 на 2.6. Нічого не застосовується, доки ти не натиснеш «Застосувати», а «Скасувати» повертає твій текст точно таким, яким він був.",
     "switch-tab.text_8": "міграція 2.6",
-    "slotgrid.text": "Встав BidRequest — тут зʼявляться слоти imp[]",
     "tvalidation.text": "Знахідки валідації зʼявляться тут після аналізу",
     "tcross.text": "Звірка request↔response (id match · floor · bcat · native assets · format) — потрібні обидві сторони",
     "tcategories.text": "Декодовані IAB-категорії з cat[] / bcat[] / pcat[] — зʼявляться коли коди є в payload",
@@ -299,7 +306,16 @@
     "switch-tab.title_prebid": "Діагностика Prebid.js / Prebid Server ext.prebid: затримки бідерів, помилки та таргетинг",
     "tenums.text": "Розшифровані числові коди OpenRTB та AdCOM зʼявляться тут після аналізу.",
     "tconsent.text": "Діагностика приватності та згоди (TCF v2.2, GPP, US Privacy, ідентифікатори) зʼявиться тут після аналізу BidRequest.",
-    "tprebid.text": "Діагностика Prebid Server та ext.prebid зʼявиться тут за наявності розширень Prebid."
+    "tprebid.text": "Діагностика Prebid Server та ext.prebid зʼявиться тут за наявності розширень Prebid.",
+    "emptyhero.title": "Вставте OpenRTB BidRequest або BidResponse",
+    "emptyhero.subtitle": "Підтримуються OpenRTB 2.5 / 2.6 / 3.0, VAST 4.2, Native та HAR-дампи. Натисніть ⌘V або оберіть приклад:",
+    "emptyright.heading": "Що перевірить інспектор",
+    "emptyright.c1_title": "Схема та IAB-довідники",
+    "emptyright.c1_desc": "Типи OpenRTB 2.5/2.6/3.0, обовʼязкові поля, коди AdCOM",
+    "emptyright.c2_title": "Слоти imp[] та звірка Req ↔ Res",
+    "emptyright.c2_desc": "Відповідність floor, розмірів, валюти та dealid",
+    "emptyright.c3_title": "Privacy, SChain і превʼю креативу",
+    "emptyright.c3_desc": "Аудит TCF v2.2 / GPP, sellers.json та безпечний sandbox"
   },
   "ru": {
     "verifybanner.text": "Подтверди свой email — это улучшает защиту аккаунта.",
@@ -415,7 +431,6 @@
     "switch-tab.title_5": "Сравнить payload в редакторе с другим — с учётом OpenRTB или как сырой JSON. Только чтение: ничего не меняется.",
     "switch-tab.title_6": "Предложения перехода этого BidRequest с OpenRTB 2.5 на 2.6. Ничего не применяется, пока ты не нажмёшь «Применить», а «Отменить» вернёт твой текст ровно таким, каким он был.",
     "switch-tab.text_8": "миграция 2.6",
-    "slotgrid.text": "Вставь BidRequest — здесь появятся слоты imp[]",
     "tvalidation.text": "Результаты валидации появятся здесь после анализа",
     "tcross.text": "Сверка request↔response (id match · floor · bcat · native assets · format) — нужны обе стороны",
     "tcategories.text": "Декодированные IAB-категории из cat[] / bcat[] / pcat[] — появятся когда коды есть в payload",
@@ -450,6 +465,15 @@
     "switch-tab.title_prebid": "Диагностика Prebid.js / Prebid Server ext.prebid: задержки биддеров, ошибки и таргетинг",
     "tenums.text": "Расшифрованные числовые коды OpenRTB и AdCOM появятся здесь после анализа.",
     "tconsent.text": "Диагностика приватности и согласия (TCF v2.2, GPP, US Privacy, идентификаторы) появится здесь после анализа BidRequest.",
-    "tprebid.text": "Диагностика Prebid Server и ext.prebid появится здесь при наличии расширений Prebid."
+    "tprebid.text": "Диагностика Prebid Server и ext.prebid появится здесь при наличии расширений Prebid.",
+    "emptyhero.title": "Вставьте OpenRTB BidRequest или BidResponse",
+    "emptyhero.subtitle": "Поддерживаются OpenRTB 2.5 / 2.6 / 3.0, VAST 4.2, Native и HAR-дампы. Нажмите ⌘V или выберите пример:",
+    "emptyright.heading": "Что проверит инспектор",
+    "emptyright.c1_title": "Схема и IAB-справочники",
+    "emptyright.c1_desc": "Типы OpenRTB 2.5/2.6/3.0, обязательные поля, коды AdCOM",
+    "emptyright.c2_title": "Слоты imp[] и сверка Req ↔ Res",
+    "emptyright.c2_desc": "Соответствие floor, размеров, валюты и dealid",
+    "emptyright.c3_title": "Privacy, SChain и превью креатива",
+    "emptyright.c3_desc": "Аудит TCF v2.2 / GPP, sellers.json и безопасный sandbox"
   }
 }
